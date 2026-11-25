@@ -580,7 +580,7 @@ void do_simuL1(const std::string& beam, const std::string& target, const std::st
     // Set whether is PS or not
     bool isPS {(neutronPS > 0) || (protonPS > 0)};
     // Set number of iterations
-    const int niter {static_cast<int>(inspect ? 1e5 : (isPS ? 8e5 : 4e5))};
+    const int niter {static_cast<int>(inspect ? 1e5 : (isPS ? 8e5 : 2e6))};
     gRandom->SetSeed(0);
     // Angular resolution (FWHM, deg) depending on the light particle (1H -> 6, otherwise 3.5)
     const double thetaResFWHM {GetThetaResFWHM(light)};

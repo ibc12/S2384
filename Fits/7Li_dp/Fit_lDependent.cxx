@@ -55,6 +55,7 @@ void Fit_lDependent()
     inter.AddState("v1", {5, 2.85, sigma, 0.4});
     inter.AddState("v2", {20, 3.3, sigma, 1});
     inter.AddState("v3", {15, 3.9, sigma, 0.65});
+    // inter.AddState("v9", {15, 4.5, sigma, 0.65});
     inter.AddState("v4", {15, 5.2, sigma, 0.65});
     inter.AddState("v5", {15, 5.7, sigma, 1});
     inter.AddState("v6", {10, 6.3, sigma, 0.035});
@@ -78,6 +79,7 @@ void Fit_lDependent()
     inter.SetBounds("v1", 3, {0.1, 0.8});
     inter.SetBounds("v2", 3, {0.5, 1.5}); // gamma bounds
     inter.SetBounds("v3", 3, {0.01, 1});
+    // inter.SetBounds("v9", 3, {0.01, 1});
     inter.SetBounds("v4", 3, {0.3, 1});
     inter.SetBounds("v5", 3, {0.5, 1.5});
     inter.SetBounds("v6", 3, {0.01, 0.1});
@@ -107,6 +109,7 @@ void Fit_lDependent()
     model.AddBWL(6, 2, 2.03262, mu, R);
     model.AddBWL(7, 1, 2.03262, mu, R);
     model.AddBWL(8, 1, 2.03262, mu, R);
+    // model.AddBWL(9, 1, 2.03262, mu, R);
 
     // Fitters::ToggleIsLogL();
 

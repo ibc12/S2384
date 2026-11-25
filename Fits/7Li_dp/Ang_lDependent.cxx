@@ -40,8 +40,8 @@ void Ang_lDependent(bool isLab = false)
     auto hCM {def.Histo2D({"hCM", "CM;#theta_{CM};E [MeV]", 300, 0, 120, 300, 0, 60}, "ThetaCM", "EVertex")};
 
     // Init intervals
-    double thetaMin {32};
-    double thetaMax {80}; // It was 80
+    double thetaMin {15};
+    double thetaMax {100}; // It was 80
     double thetaStep {5};
     Angular::Intervals ivs {thetaMin, thetaMax, S2384Fit::Exdp_7Li, thetaStep, 1};
     def.Foreach([&](double thetacm, double ex) { ivs.Fill(thetacm, ex); }, {"ThetaCM", "Ex"});
@@ -86,7 +86,7 @@ void Ang_lDependent(bool isLab = false)
             isLab ? "effLabside" : "effCMside");
     eff.Add("v0", "../../Simulation/Outputs/7Li/2H_1H_TRIUMF_Eex_2.255_nPS_0_pPS_0.root",
             isLab ? "effLabside" : "effCMside");
-    eff.Add("v1", "../../Simulation/Outputs/7Li/2H_1H_TRIUMF_Eex_3.210_nPS_0_pPS_0.root",
+    eff.Add("v1", "../../Simulation/Outputs/7Li/2H_1H_TRIUMF_Eex_2.700_nPS_0_pPS_0.root",
             isLab ? "effLabside" : "effCMside");
     eff.Add("v2", "../../Simulation/Outputs/7Li/2H_1H_TRIUMF_Eex_3.210_nPS_0_pPS_0.root",
             isLab ? "effLabside" : "effCMside");
@@ -100,7 +100,7 @@ void Ang_lDependent(bool isLab = false)
             isLab ? "effLabside" : "effCMside");
     eff.Add("v7", "../../Simulation/Outputs/7Li/2H_1H_TRIUMF_Eex_7.100_nPS_0_pPS_0.root",
             isLab ? "effLabside" : "effCMside");
-    eff.Add("v8", "../../Simulation/Outputs/7Li/2H_1H_TRIUMF_Eex_7.100_nPS_0_pPS_0.root",
+    eff.Add("v8", "../../Simulation/Outputs/7Li/2H_1H_TRIUMF_Eex_8.000_nPS_0_pPS_0.root",
             isLab ? "effLabside" : "effCMside");
     // Scale the efficiencies
     eff.Scale(0.946);
@@ -116,6 +116,28 @@ void Ang_lDependent(bool isLab = false)
     // And compute differential xs!
     Angular::DifferentialXS xs {&ivs, &fitter, &eff, &exp};
     xs.DoFor(peaks);
+    xs.TrimX("g0", 64, false);
+    xs.TrimX("g0", 29, true); // maybe 6.5 is fine but 8 is safer
+    xs.TrimX("g1", 67.5, false);
+    xs.TrimX("g1", 28.5, true);
+    xs.TrimX("v0", 72.5, false);
+    xs.TrimX("v0", 33.5, true);
+    xs.TrimX("v1", 77.6, false); 
+    xs.TrimX("v1", 36, true);
+    xs.TrimX("v2", 78, false);
+    xs.TrimX("v2", 35.5, true);
+    xs.TrimX("v3", 83, false);
+    xs.TrimX("v3", 37.75, true);
+    xs.TrimX("v4", 94, false);
+    xs.TrimX("v4", 41, true);
+    xs.TrimX("v5", 97, false);
+    xs.TrimX("v5", 43, true);
+    xs.TrimX("v6", 98, false);
+    xs.TrimX("v6", 44, true);
+    xs.TrimX("v7", 94, false);
+    xs.TrimX("v7", 45.75, true);
+    xs.TrimX("v8", 86, false);
+    xs.TrimX("v8", 46, true); 
     xs.Write("./Outputs/", "xs_lDependent");
 
     // Plot

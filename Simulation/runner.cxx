@@ -21,10 +21,10 @@ void runner(TString what = "simu", bool inspect = false)
     int protonPS {0};  // number of protons in final state
     bool isPS {neutronPS > 0 || protonPS > 0};
     // Particles
-    std::string beam {"11Li"};
+    std::string beam {"7Li"};
     std::string target {"2H"};
-    std::string light {"2H"};
-    std::string heavy {"11Li"};
+    std::string light {"1H"};
+    std::string heavy {"8Li"};
     // Beam energy
     double Tbeam {};
     if(beam == "7Li")
@@ -42,7 +42,8 @@ void runner(TString what = "simu", bool inspect = false)
             // Exs = {5.400, 6.100, 6.530, 7.100};
             // Exs = {0, 0.981, 2.255};
             // Exs = {0, 0.981, 2.255, 3.210, 4.100, 5.400, 6.100, 6.530, 7.100};
-            Exs = {0, 0.981, 2.255, 3.210, 4.100, 6.100, 7.100};
+            // Exs = {0, 0.981, 2.255, 3.210, 4.100, 6.100, 7.100};
+            Exs = {0, 0.981, 2.255, 2.700, 3.210, 4.100, 4.600, 5.400, 6.100, 6.530, 7.100, 8.000, 8.600};
         // Exs = {0.981};
     }
 

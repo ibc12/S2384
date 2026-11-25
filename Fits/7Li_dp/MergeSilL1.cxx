@@ -9,6 +9,7 @@
 #include "TROOT.h"
 #include "TString.h"
 #include "TStyle.h"
+#include "TVirtualPad.h"
 
 #include "AngComparator.h"
 #include "AngDifferentialXS.h"
@@ -22,10 +23,13 @@
 #include <fstream>
 #include <iostream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../../PrettyStyle.C"
 #include "../Histos.h"
+
+using Models = std::vector<std::pair<std::string, std::string>>; // {nombre, fichero}
 
 // Lee un fichero con columnas x y sy y devuelve un TGraphErrors (vacio si no existe)
 TGraphErrors* ReadXS(const std::string& path)
@@ -65,8 +69,41 @@ TGraphErrors* MergeGraphs(TGraphErrors* gL1, TGraphErrors* gSil)
     return g;
 }
 
+// Crea un Comparator, le anade los modelos, ajusta y dibuja en el pad dado
+void RunComparator(const std::string& title, TGraphErrors* g, const Models& models, TVirtualPad* pad)
+{
+    // En el heap para que no se destruya al salir de la funcion
+    auto* comp {new Angular::Comparator(title, g)};
+    for(const auto& [name, path] : models)
+        comp->Add(name, path);
+    comp->Fit();
+    // Draw dibuja en gPad, asi que hay que seleccionar el pad antes
+    // (ademas Draw hace SetSelectedPad(nullptr) al final)
+    pad->cd();
+    comp->Draw("", true, true, 3, pad);
+}
+
+// Un canvas por estado: Merged | Sil | L1  (o solo Merged si onlyMerged)
+void DrawState(const std::string& label, TGraphErrors* gMerged, TGraphErrors* gSil, TGraphErrors* gL1,
+               const Models& modelsMerged, const Models& modelsSingle, bool onlyMerged)
+{
+    static int idx {};
+    auto* c {new TCanvas {TString::Format("cState%d", idx), label.c_str(), onlyMerged ? 700 : 1800, 600}};
+    idx++;
+
+    if(onlyMerged)
+    {
+        RunComparator("Merged " + label, gMerged, modelsMerged, c->cd());
+        return;
+    }
+    c->Divide(3, 1);
+    RunComparator("Merged " + label, gMerged, modelsMerged, c->cd(1));
+    RunComparator("Sil " + label, gSil, modelsSingle, c->cd(2));
+    RunComparator("L1 " + label, gL1, modelsSingle, c->cd(3));
+}
+
 // Pipeline para los picos v0..v8: lectura, fusion, comparacion con p-wave y d-wave
-void ProcessUnbound(const std::string& peak)
+void ProcessUnbound(const std::string& peak, bool onlyMerged)
 {
     const std::string silPath {"./Outputs/xs/" + peak + "_xs_lDependent.dat"};
     const std::string l1Path {"../7Li_dp_testL1/Outputs/xs/" + peak + "_xs_lDependent.dat"};
@@ -82,28 +119,13 @@ void ProcessUnbound(const std::string& peak)
     }
     auto* gMerged {MergeGraphs(gL1, gSil)};
 
-    // Se crean en el heap para que no se destruyan al salir de la funcion
-    // (igual que quedaban vivos al final de MergeSilL1 en la version original)
-    auto* comp {new Angular::Comparator("Merged " + peak, gMerged)};
-    comp->Add("p-wave", pWave);
-    comp->Add("d-wave", dWave);
-    comp->Fit();
-    comp->Draw("", true);
-
-    auto* compSil {new Angular::Comparator("Sil " + peak, gSil)};
-    compSil->Add("p-wave", pWave);
-    compSil->Add("d-wave", dWave);
-    compSil->Fit();
-    compSil->Draw("", true);
-
-    auto* compL1 {new Angular::Comparator("L1 " + peak, gL1)};
-    compL1->Add("p-wave", pWave);
-    compL1->Add("d-wave", dWave);
-    compL1->Fit();
-    compL1->Draw("", true);
+    Models models {{"p-wave", pWave}, {"d-wave", dWave}};
+    DrawState(peak, gMerged, gSil, gL1, models, models, onlyMerged);
 }
 
-void MergeSilL1()
+// onlyMerged = true  -> un canvas por estado con solo el merged
+// onlyMerged = false -> un canvas por estado con Merged | Sil | L1
+void MergeSilL1(bool onlyMerged = false)
 {
     PrettyStyle();
 
@@ -112,49 +134,24 @@ void MergeSilL1()
     auto* g_L1_xs {ReadXS("../7Li_dp_testL1/Outputs/xs/g0_xs_lDependent.dat")};
     auto* g_merged {MergeGraphs(g_L1_xs, g_sil_xs)};
 
+    // OJO: en el original el merged de g.s. no llevaba DA1pcorr, pero Sil y L1 si
+    Models gsMerged {{"ADWA", "../7Li_dp/Inputs/gs_ADWA/fort.202"},
+                     {"ADWA DWUCK", "../FranckCalculations/DWUCK4_personal_calculations/good_calculations/gs/xs_dw4.n"}};
+    Models gsSingle {{"DA1pcorr", "./Inputs/gs_DA1pcorr_Delaroche/21.g0"}};
+    gsSingle.insert(gsSingle.end(), gsMerged.begin(), gsMerged.end());
+    DrawState("g.s", g_merged, g_sil_xs, g_L1_xs, gsMerged, gsSingle, onlyMerged);
+
     // ---------- g1 (1st excited state) ----------
     auto* g_sil_xs_1st {ReadXS("./Outputs/xs/g1_xs_lDependent.dat")};
     auto* g_L1_xs_1st {ReadXS("../7Li_dp_testL1/Outputs/xs/g1_xs_lDependent.dat")};
     auto* g_merged_1st {MergeGraphs(g_L1_xs_1st, g_sil_xs_1st)};
 
-    Angular::Comparator comp {"Merged g.s", g_merged};
-    comp.Add("ADWA", "../7Li_dp/Inputs/gs_ADWA/fort.202");
-    comp.Add("ADWA DWUCK", "../FranckCalculations/DWUCK4_personal_calculations/good_calculations/gs/xs_dw4.n");
-    comp.Fit();
-    comp.Draw("", true);
-    Angular::Comparator compSil {"Sil g.s", g_sil_xs};
-    compSil.Add("DA1pcorr", "./Inputs/gs_DA1pcorr_Delaroche/21.g0");
-    compSil.Add("ADWA", "../7Li_dp/Inputs/gs_ADWA/fort.202");
-    compSil.Add("ADWA DWUCK", "../FranckCalculations/DWUCK4_personal_calculations/good_calculations/gs/xs_dw4.n");
-    compSil.Fit();
-    compSil.Draw("", true);
-    Angular::Comparator compL1 {"L1 g.s", g_L1_xs};
-    compL1.Add("DA1pcorr", "./Inputs/gs_DA1pcorr_Delaroche/21.g0");
-    compL1.Add("ADWA", "../7Li_dp/Inputs/gs_ADWA/fort.202");
-    compL1.Add("ADWA DWUCK", "../FranckCalculations/DWUCK4_personal_calculations/good_calculations/gs/xs_dw4.n");
-    compL1.Fit();
-    compL1.Draw("", true);
-
-    Angular::Comparator comp1 {"Merged 1st Ex", g_merged_1st};
-    comp1.Add("DA1pcorr", "./Inputs/g1_DA1pcorr_Delaroche/21.g1");
-    comp1.Add("ADWA", "../7Li_dp/Inputs/gs_ADWA/fort.203");
-    comp1.Add("ADWA DWUCK", "../FranckCalculations/DWUCK4_personal_calculations/good_calculations/g1/xs_dw4.n");
-    comp1.Fit();
-    comp1.Draw("", true);
-    Angular::Comparator compSil1 {"Sil 1st Ex", g_sil_xs_1st};
-    compSil1.Add("DA1pcorr", "./Inputs/g1_DA1pcorr_Delaroche/21.g1");
-    compSil1.Add("ADWA", "../7Li_dp/Inputs/gs_ADWA/fort.203");
-    compSil1.Add("ADWA DWUCK", "../FranckCalculations/DWUCK4_personal_calculations/good_calculations/g1/xs_dw4.n");
-    compSil1.Fit();
-    compSil1.Draw("", true);
-    Angular::Comparator compL11 {"L1 1st Ex", g_L1_xs_1st};
-    compL11.Add("DA1pcorr", "./Inputs/g1_DA1pcorr_Delaroche/21.g1");
-    compL11.Add("ADWA", "../7Li_dp/Inputs/gs_ADWA/fort.203");
-    compL11.Add("ADWA DWUCK", "../FranckCalculations/DWUCK4_personal_calculations/good_calculations/g1/xs_dw4.n");
-    compL11.Fit();
-    compL11.Draw("", true);
+    Models g1Models {{"DA1pcorr", "./Inputs/g1_DA1pcorr_Delaroche/21.g1"},
+                     {"ADWA", "../7Li_dp/Inputs/gs_ADWA/fort.203"},
+                     {"ADWA DWUCK", "../FranckCalculations/DWUCK4_personal_calculations/good_calculations/g1/xs_dw4.n"}};
+    DrawState("1st Ex", g_merged_1st, g_sil_xs_1st, g_L1_xs_1st, g1Models, g1Models, onlyMerged);
 
     // ---------- v0 ... v8 (estados no ligados) ----------
     for(int i = 0; i <= 8; ++i)
-        ProcessUnbound("v" + std::to_string(i));
+        ProcessUnbound("v" + std::to_string(i), onlyMerged);
 }

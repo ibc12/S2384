@@ -26,8 +26,8 @@ void runnerL1(TString what = "simu", bool inspect = false)
     // Particles
     std::string beam {"7Li"};
     std::string target {"2H"};
-    std::string light {"2H"};
-    std::string heavy {"7Li"};
+    std::string light {"1H"};
+    std::string heavy {"8Li"};
     // Beam energy
     double Tbeam {};
     if(beam == "7Li")
@@ -47,8 +47,8 @@ void runnerL1(TString what = "simu", bool inspect = false)
             // Exs = {4.100, 5.400, 6.100, 6.530, 7.100};
             // Exs = {2.255};
             // Exs = {0.};
-            // Exs = {0, 0.981, 2.255, 3.210, 4.100, 5.400, 6.100, 6.530, 7.100, 8.000, 9.000, 10.000};
-            Exs = {0.000, 2.700, 4.600, 8.100, 8.600};
+            Exs = {0, 0.981, 2.255, 2.700, 3.210, 4.100, 4.600, 5.400, 6.100, 6.530, 7.100, 8.000, 8.600, 9.000, 10.000};
+            // Exs = {0.000, 2.700, 4.600, 8.100, 8.600};
     }
 
     else if(neutronPS == 0 && protonPS == 0 && target == "2H" && light == "2H") // Elastic and Inelastic scattering
@@ -96,7 +96,7 @@ void runnerL1(TString what = "simu", bool inspect = false)
         else
         {
             // Number of parts in which each Ex is split (granularity of the work)
-            const int nParts {isPS ? 8 : 2};
+            const int nParts {isPS ? 8 : 4};
             // Maximum number of simultaneous ROOT processes (global, across all Ex)
             const int maxJobs {12};
 
