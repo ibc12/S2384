@@ -107,8 +107,10 @@ void ProcessUnbound(const std::string& peak, bool onlyMerged)
 {
     const std::string silPath {"./Outputs/xs/" + peak + "_xs_lDependent.dat"};
     const std::string l1Path {"../7Li_dp_testL1/Outputs/xs/" + peak + "_xs_lDependent.dat"};
-    const std::string pWave {"./Inputs/Preliminary_xs_p_d_waves_unbound/p_wave/fresco/fort.202"};
-    const std::string dWave {"./Inputs/Preliminary_xs_p_d_waves_unbound/d_wave/fresco/fort.202"};
+    // const std::string pWave {"./Inputs/Preliminary_xs_p_d_waves_unbound/p_wave/fresco/fort.202"};
+    // const std::string dWave {"./Inputs/Preliminary_xs_p_d_waves_unbound/d_wave/fresco/fort.202"};
+    const std::string pWave {"../MarioCalculations/7Li(d,p)Prior_L3narrow_L1wide/personal_calculations/L1/ADWA_prior_FR_L1_big_bin/fort.202"};
+    const std::string dWave {"../MarioCalculations/7Li(d,p)Prior_L3narrow_L1wide/personal_calculations/L2/ADWA_prior_FR_L2_big_bin/fort.202"};
 
     auto* gSil {ReadXS(silPath)};
     auto* gL1 {ReadXS(l1Path)};
@@ -135,8 +137,9 @@ void MergeSilL1(bool onlyMerged = false)
     auto* g_merged {MergeGraphs(g_L1_xs, g_sil_xs)};
 
     // OJO: en el original el merged de g.s. no llevaba DA1pcorr, pero Sil y L1 si
-    Models gsMerged {{"ADWA", "../7Li_dp/Inputs/gs_ADWA/fort.202"},
-                     {"ADWA DWUCK", "../FranckCalculations/DWUCK4_personal_calculations/good_calculations/gs/xs_dw4.n"}};
+    Models gsMerged {
+        {"ADWA", "../7Li_dp/Inputs/gs_ADWA/fort.202"},
+        {"ADWA DWUCK", "../FranckCalculations/DWUCK4_personal_calculations/good_calculations/gs/xs_dw4.n"}};
     Models gsSingle {{"DA1pcorr", "./Inputs/gs_DA1pcorr_Delaroche/21.g0"}};
     gsSingle.insert(gsSingle.end(), gsMerged.begin(), gsMerged.end());
     DrawState("g.s", g_merged, g_sil_xs, g_L1_xs, gsMerged, gsSingle, onlyMerged);
@@ -146,9 +149,10 @@ void MergeSilL1(bool onlyMerged = false)
     auto* g_L1_xs_1st {ReadXS("../7Li_dp_testL1/Outputs/xs/g1_xs_lDependent.dat")};
     auto* g_merged_1st {MergeGraphs(g_L1_xs_1st, g_sil_xs_1st)};
 
-    Models g1Models {{"DA1pcorr", "./Inputs/g1_DA1pcorr_Delaroche/21.g1"},
-                     {"ADWA", "../7Li_dp/Inputs/gs_ADWA/fort.203"},
-                     {"ADWA DWUCK", "../FranckCalculations/DWUCK4_personal_calculations/good_calculations/g1/xs_dw4.n"}};
+    Models g1Models {
+        {"DA1pcorr", "./Inputs/g1_DA1pcorr_Delaroche/21.g1"},
+        {"ADWA", "../7Li_dp/Inputs/gs_ADWA/fort.203"},
+        {"ADWA DWUCK", "../FranckCalculations/DWUCK4_personal_calculations/good_calculations/g1/xs_dw4.n"}};
     DrawState("1st Ex", g_merged_1st, g_sil_xs_1st, g_L1_xs_1st, g1Models, g1Models, onlyMerged);
 
     // ---------- v0 ... v8 (estados no ligados) ----------

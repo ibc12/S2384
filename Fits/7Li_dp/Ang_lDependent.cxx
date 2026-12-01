@@ -60,7 +60,7 @@ void Ang_lDependent(bool isLab = false)
         [mu, R](Fitters::Model& m)
         {
             m.AddBWL(0, 1, 2.03262, mu, R);
-            m.AddBWL(1, 1, 2.03262, mu, R);
+            m.AddBWL(1, 2, 2.03262, mu, R);
             m.AddBWL(2, 1, 2.03262, mu, R);
             m.AddBWL(3, 1, 2.03262, mu, R);
             m.AddBWL(4, 2, 2.03262, mu, R);

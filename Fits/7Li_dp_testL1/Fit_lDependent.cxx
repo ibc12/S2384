@@ -57,7 +57,7 @@ void Fit_lDependent()
     inter.AddState("g1", {30, 0.981, sigma_g1});
     double sigma {0.1};
     inter.AddState("v0", {60, 2.2, sigma, 0.1});
-    inter.AddState("v1", {5, 2.9, sigma, 0.4});
+    inter.AddState("v1", {5, 2.9, sigma, 0.01});
     inter.AddState("v2", {20, 3.4, sigma, 1});
     inter.AddState("v3", {15, 3.8, sigma, 0.65});
     inter.AddState("v4", {15, 4.7, sigma, 0.65});
@@ -72,7 +72,7 @@ void Fit_lDependent()
     inter.EvalSigma(sigmas.GetGraph());
     inter.SetFixAll(2, true); // fix all sigmas
     inter.SetBounds("v0", 3, {0.005, 0.3}); // gamma bounds
-    inter.SetBounds("v1", 3, {0.005, 0.3});
+    inter.SetBounds("v1", 3, {0.001, 0.1});
     inter.SetBounds("v2", 3, {0.5, 1.5});   // gamma bounds
     inter.SetBounds("v3", 3, {0.01, 1});
     inter.SetBounds("v4", 3, {0.3, 1});
@@ -103,7 +103,7 @@ void Fit_lDependent()
     double R {(std::pow(7, 1. / 3.) + std::pow(1, 1. / 3.)) * 1.25}; // interaction radius in fm, with r0 = 1.25 fm
     double mu {7 * 1. / (7 + 1) * 931.5};                            // reduced mass in MeV/c^2
     model.AddBWL(0, 1, 2.03262, mu, R);
-    model.AddBWL(1, 1, 2.03262, mu, R);
+    model.AddBWL(1, 2, 2.03262, mu, R);
     model.AddBWL(2, 1, 2.03262, mu, R);
     model.AddBWL(3, 2, 2.03262, mu, R);
     model.AddBWL(4, 2, 2.03262, mu, R);

@@ -193,8 +193,8 @@ void TestGammaConvolutionLDependent()
 
     // Parámetros físicos para 7Li(d,p)
     double Sn = 2.03262;                                             // MeV - threshold energy
-    double Er = 2.2;                                                 // MeV - resonance energy (v1)
-    double Gamma0 = 1;                                               // MeV - resonance width
+    double Er = 3.;                                                 // MeV - resonance energy (v1)
+    double Gamma0 = 1.24;                                               // MeV - resonance width
     double sigma = 0.14;                                             // MeV - experimental resolution
     double mu = 7 * 1. / (7 + 1) * 931.5;                            // MeV/c^2 - reduced mass
     double R = (std::pow(7, 1. / 3.) + std::pow(1, 1. / 3.)) * 1.25; // fm - interaction radius

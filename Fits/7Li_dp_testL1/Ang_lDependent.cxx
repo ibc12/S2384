@@ -84,7 +84,7 @@ void Ang_lDependent(bool isLab = false)
         [mu, R](Fitters::Model& m)
         {
             m.AddBWL(0, 1, 2.03262, mu, R);
-            m.AddBWL(1, 1, 2.03262, mu, R);
+            m.AddBWL(1, 2, 2.03262, mu, R);
             m.AddBWL(2, 1, 2.03262, mu, R);
             m.AddBWL(3, 2, 2.03262, mu, R);
             m.AddBWL(4, 2, 2.03262, mu, R);
@@ -186,7 +186,7 @@ void Ang_lDependent(bool isLab = false)
     xs.TrimX("v0", 22.5, false);
     xs.TrimX("v0", 16, true);
     xs.TrimX("v1", 23, false);
-    xs.TrimX("v1", 13, true);
+    xs.TrimX("v1", 15.5, true);
     xs.TrimX("v2", 24.5, false);
     xs.TrimX("v2", 18, true);
     xs.TrimX("v3", 26.5, false);

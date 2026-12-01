@@ -312,21 +312,57 @@ void Compare_different_calculations()
 {
     using namespace CompCalc;
 
-    // --- All Mario calculations---
+    // --- L=1 calculations ---
     std::vector<Calc> calc_L1_personal = {
-        Calc("./personal_calculations/ADWA_prior_ZR_L1_dwuck/xs_dw4.n", "DWUCK4",
-             Format::DWUCK4, AutoColor(0), 1)
-            .Tag("ADWA L=1 Ex=3 MEV"),
-        Calc("./personal_calculations/ADWA_prior_ZR_L1/fort.202", "FRESCO", Format::FRESCO, AutoColor(2), 1)
-            .Tag("ADWA  L=1 Ex=3 MeV ZR-LEA"),
-        Calc("./personal_calculations/ADWA_prior_FR_L1/fort.202", "FRESCO", Format::FRESCO, AutoColor(3), 1)
-            .Tag("ADWA  L=1 Ex=3 MeV FR"),
+        Calc("./personal_calculations/L1/ADWA_prior_ZR_L1_dwuck/xs_dw4.n", "DWUCK4", Format::DWUCK4, AutoColor(0), 1)
+            .Tag("ADWA L=1 Ex=3 MeV"),
+        // Calc("./personal_calculations/L1/ADWA_prior_ZR_L1_dwuck_myVersion/xs_dw4.n", "DWUCK4", Format::DWUCK4,
+        //      AutoColor(1), 1)
+        //     .Tag("ADWA L=1 Ex=3 MeV (my version)"),
+        Calc("./personal_calculations/L1/ADWA_prior_ZR_L1/fort.202", "FRESCO", Format::FRESCO, AutoColor(2), 1)
+            .Tag("ADWA  L=1 Ex=3 MeV ZR-LEA bin = 1 MeV"),
+        Calc("./personal_calculations/L1/ADWA_prior_FR_L1/fort.202", "FRESCO", Format::FRESCO, AutoColor(3), 1)
+            .Tag("ADWA  L=1 Ex=3 MeV FR bin = 1 MeV"),
+        Calc("./personal_calculations/L1/ADWA_prior_FR_L1_big_bin/fort.202", "FRESCO", Format::FRESCO, AutoColor(4), 1)
+            .Tag("ADWA  L=1 Ex=3 MeV FR bin = 12 MeV"),
     };
     PlotOptions optL1personal;
-    optL1personal.title = "All Mario calculations";
-    optL1personal.canvasName = "cMario";
-    optL1personal.saveAs = "./Figures/compare_mario.png";
+    optL1personal.title = "L=1 Gamma = 1.24 MeV";
+    optL1personal.canvasName = "cL1";
+    optL1personal.saveAs = "./Figures/L1_personal_3MeV.png";
     DrawComparison(calc_L1_personal, optL1personal);
 
+    // --- L=2 calculations ---
+    std::vector<Calc> calc_L2_personal = {
+        Calc("./personal_calculations/L2/ADWA_prior_ZR_L2_dwuck/xs_dw4.n", "DWUCK4", Format::DWUCK4, AutoColor(0), 1)
+            .Tag("ADWA L=2 Ex=3 MeV"),
+        Calc("./personal_calculations/L2/ADWA_prior_ZR_L2/fort.202", "FRESCO", Format::FRESCO, AutoColor(2), 1)
+            .Tag("ADWA  L=2 Ex=3 MeV ZR-LEA bin = 0.48 MeV"),
+        Calc("./personal_calculations/L2/ADWA_prior_FR_L2/fort.202", "FRESCO", Format::FRESCO, AutoColor(3), 1)
+            .Tag("ADWA  L=2 Ex=3 MeV FR bin = 0.48 MeV"),
+        Calc("./personal_calculations/L2/ADWA_prior_FR_L2_big_bin/fort.202", "FRESCO", Format::FRESCO, AutoColor(4), 1)
+            .Tag("ADWA  L=2 Ex=3 MeV FR bin = 3. MeV"),
+    };
+    PlotOptions optL2personal;
+    optL2personal.title = "L=2 Gamma = 0.08 MeV";
+    optL2personal.canvasName = "cL2";
+    optL2personal.saveAs = "./Figures/L2_personal_3MeV.png";
+    DrawComparison(calc_L2_personal, optL2personal);
 
+    // --- L=3 calculations ---
+    std::vector<Calc> calc_L3_personal = {
+        Calc("./personal_calculations/L3/ADWA_prior_ZR_L3_dwuck/xs_dw4.n", "DWUCK4", Format::DWUCK4, AutoColor(0), 1)
+            .Tag("ADWA L=3 Ex=3 MeV"),
+        Calc("./personal_calculations/L3/ADWA_prior_ZR_L3/fort.202", "FRESCO", Format::FRESCO, AutoColor(2), 1)
+            .Tag("ADWA  L=3 Ex=3 MeV ZR-LEA bin = 0.015 MeV"),
+        Calc("./personal_calculations/L3/ADWA_prior_FR_L3/fort.202", "FRESCO", Format::FRESCO, AutoColor(3), 1)
+            .Tag("ADWA  L=3 Ex=3 MeV FR bin = 0.01 MeV"),
+        Calc("./personal_calculations/L3/ADWA_prior_FR_L3_big_bin/fort.202", "FRESCO", Format::FRESCO, AutoColor(4), 1)
+            .Tag("ADWA  L=3 Ex=3 MeV FR bin = 0.115 MeV"),
+    };
+    PlotOptions optL3personal;
+    optL3personal.title = "L=3 Gamma = 0.0023 MeV";
+    optL3personal.canvasName = "cL3";
+    optL3personal.saveAs = "./Figures/L3_personal_3MeV.png";
+    DrawComparison(calc_L3_personal, optL3personal);
 }
