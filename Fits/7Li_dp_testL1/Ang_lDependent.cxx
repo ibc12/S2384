@@ -24,6 +24,42 @@
 #include "../../PrettyStyle.C"
 #include "../Histos.h"
 
+// Align the lower limit to the next interval boundary.
+double AlignMin(double x, double thetaMin, double thetaMax, double thetaStep)
+{
+    if(x <= thetaMin)
+        return thetaMin;
+
+    if(x >= thetaMax)
+        return thetaMax;
+
+    double n {(x - thetaMin) / thetaStep};
+    double nearest {std::round(n)};
+
+    if(std::abs(n - nearest) < 1.e-9)
+        n = nearest;
+
+    return std::min(thetaMax, thetaMin + std::ceil(n) * thetaStep);
+}
+
+// Align the upper limit to the previous interval boundary.
+double AlignMax(double x, double thetaMin, double thetaMax, double thetaStep)
+{
+    if(x >= thetaMax)
+        return thetaMax;
+
+    if(x <= thetaMin)
+        return thetaMin;
+
+    double n {(x - thetaMin) / thetaStep};
+    double nearest {std::round(n)};
+
+    if(std::abs(n - nearest) < 1.e-9)
+        n = nearest;
+
+    return std::max(thetaMin, thetaMin + std::floor(n) * thetaStep);
+}
+
 void Ang_lDependent(bool isLab = false)
 {
     // PrettyStyle(false);
@@ -75,14 +111,15 @@ void Ang_lDependent(bool isLab = false)
 
     // Init fitter
     Angular::Fitter fitter {&ivs};
-    // fitter.SetAllowFreeMean(true);
-    // fitter.SetFreeMeanRange(0.1);
+    fitter.SetAllowFreeMean(true);
+    fitter.SetFreeMeanRange(0.15);
     fitter.Configure("./Outputs/fit_lDependent.root");
     double R {(std::pow(7, 1. / 3.) + std::pow(1, 1. / 3.)) * 1.25}; // interaction radius in fm, with r0 = 1.25 fm
     double mu {7 * 1. / (7 + 1) * 931.5};                            // reduced mass in MeV/c^2
     fitter.ApplyLambdaToModels(
         [mu, R](Fitters::Model& m)
         {
+            m.SetNConvolutionPoints(4096);
             m.AddBWL(0, 1, 2.03262, mu, R);
             m.AddBWL(1, 2, 2.03262, mu, R);
             m.AddBWL(2, 1, 2.03262, mu, R);
@@ -179,30 +216,44 @@ void Ang_lDependent(bool isLab = false)
     // And compute differential xs!
     Angular::DifferentialXS xs {&ivs, &fitter, &eff, &exp};
     xs.DoFor(peaks);
-    xs.TrimX("g0", 15.5, false);
-    xs.TrimX("g0", 7, true); // maybe 6.5 is fine but 8 is safer
-    xs.TrimX("g1", 18.5, false);
-    xs.TrimX("g1", 11, true);
-    xs.TrimX("v0", 22.5, false);
-    xs.TrimX("v0", 16, true);
-    xs.TrimX("v1", 23, false);
-    xs.TrimX("v1", 15.5, true);
-    xs.TrimX("v2", 24.5, false);
-    xs.TrimX("v2", 18, true);
-    xs.TrimX("v3", 26.5, false);
-    xs.TrimX("v3", 20.75, true);
-    xs.TrimX("v4", 27.75, false);
-    xs.TrimX("v4", 22.5, true);
-    xs.TrimX("v5", 31.25, false);
-    xs.TrimX("v5", 24.5, true);
-    xs.TrimX("v6", 32, false);
-    xs.TrimX("v6", 25, true);
-    xs.TrimX("v7", 32.75, false);
-    xs.TrimX("v7", 25, true);
-    xs.TrimX("v8", 34.5, false);
-    xs.TrimX("v8", 22.75, true);
-    xs.TrimX("v9", 35, false);
-    xs.TrimX("v9", 22.75, true);
+    std::map<std::string, std::pair<double, double>> xsRanges {
+        {"g0", {7, 15.5}},  {"g1", {11, 18.5}},    {"v0", {16, 22.5}},    {"v1", {15.5, 23}},
+        {"v2", {18, 24.5}}, {"v3", {20.75, 26.5}}, {"v4", {22.5, 27.75}}, {"v5", {24.5, 31.25}},
+        {"v6", {25, 32}},   {"v7", {25, 32.75}},   {"v8", {22.75, 34.5}}, {"v9", {22.75, 35}}};
+    for(const auto& [peak, range] : xsRanges)
+    {
+        double minX {std::max(range.first, thetaMin)};
+        double maxX {std::min(range.second, thetaMax)};
+
+        double trimMin {AlignMin(minX, thetaMin, thetaMax, thetaStep)};
+        double trimMax {AlignMax(maxX, thetaMin, thetaMax, thetaStep)};
+        xs.TrimX(peak, trimMax, false);
+        xs.TrimX(peak, trimMin, true);
+    }
+    // xs.TrimX("g0", 15.5, false);
+    // xs.TrimX("g0", 7, true); // maybe 6.5 is fine but 8 is safer
+    // xs.TrimX("g1", 18.5, false);
+    // xs.TrimX("g1", 11, true);
+    // xs.TrimX("v0", 22.5, false);
+    // xs.TrimX("v0", 16, true);
+    // xs.TrimX("v1", 23, false);
+    // xs.TrimX("v1", 15.5, true);
+    // xs.TrimX("v2", 24.5, false);
+    // xs.TrimX("v2", 18, true);
+    // xs.TrimX("v3", 26.5, false);
+    // xs.TrimX("v3", 20.75, true);
+    // xs.TrimX("v4", 27.75, false);
+    // xs.TrimX("v4", 22.5, true);
+    // xs.TrimX("v5", 31.25, false);
+    // xs.TrimX("v5", 24.5, true);
+    // xs.TrimX("v6", 32, false);
+    // xs.TrimX("v6", 25, true);
+    // xs.TrimX("v7", 32.75, false);
+    // xs.TrimX("v7", 25, true);
+    // xs.TrimX("v8", 34.5, false);
+    // xs.TrimX("v8", 22.75, true);
+    // xs.TrimX("v9", 35, false);
+    // xs.TrimX("v9", 22.75, true);
     if(!isLab)
         xs.Write("./Outputs/", "xs_lDependent");
 

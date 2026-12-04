@@ -34,6 +34,13 @@ void Fit_lDependent()
     // ROOT::RDataFrame phase2 {"SimulationTTree",
     // "../../Simulation/Outputs/7Li/2H_1H_TRIUMF_Eex_0.478_nPS_1_pPS_0.root"}; auto hPS2
     // {phase.Histo1D(S2384Fit::Exdp_7Li, "Eex_side", "weight")}; hPS2->SetNameTitle("hPS2", "1n PS2");
+    TStopwatch sw;
+    sw.Start();
+    hPS->GetEntries();
+    std::cout << "hPS loop: " << sw.RealTime() << " s\n";
+    sw.Start();
+    hEx->GetEntries();
+    std::cout << "hEx loop: " << sw.RealTime() << " s\n";
 
     // Sigmas
     Interpolators::Sigmas sigmas;
@@ -49,13 +56,13 @@ void Fit_lDependent()
     Fitters::Interface inter;
     double sigma {0.135}; // common init sigma for all
     double gamma {0.05};  // common init gamma for all voigts
-    inter.AddState("g0", {100, 0, sigma});
-    inter.AddState("g1", {30, 0.98, sigma});
+    inter.AddState("g0", {200, 0, sigma});
+    inter.AddState("g1", {0, 0.98, sigma});
     inter.AddState("v0", {60, 2.2, sigma, 0.01});
     inter.AddState("v1", {5, 2.85, sigma, 0.4});
     inter.AddState("v2", {20, 3.3, sigma, 1});
     inter.AddState("v3", {15, 3.9, sigma, 0.65});
-    // inter.AddState("v9", {15, 4.5, sigma, 0.65});
+    inter.AddState("v9", {15, 4.7, sigma, 0.65});
     inter.AddState("v4", {15, 5.2, sigma, 0.65});
     inter.AddState("v5", {15, 5.7, sigma, 1});
     inter.AddState("v6", {10, 6.3, sigma, 0.035});
@@ -75,16 +82,16 @@ void Fit_lDependent()
     // inter.SetBounds("g2", 0, {2, 100});
     // inter.SetBounds("v0", 0, {20, 30});
     // inter.SetFix("ps0", 0, true);
-    inter.SetBounds("v0", 3, {0.005, 0.3}); // gamma bounds
+    inter.SetBounds("v0", 3, {0.005, 0.1}); // gamma bounds
     inter.SetBounds("v1", 3, {0.001, 0.1});
     inter.SetBounds("v2", 3, {0.5, 1.5}); // gamma bounds
-    inter.SetBounds("v3", 3, {0.01, 1});
-    // inter.SetBounds("v9", 3, {0.01, 1});
-    inter.SetBounds("v4", 3, {0.3, 1});
-    inter.SetBounds("v5", 3, {0.5, 1.5});
-    inter.SetBounds("v6", 3, {0.01, 0.1});
+    inter.SetBounds("v3", 3, {0.001, 1});
+    inter.SetBounds("v9", 3, {0.001, 1});
+    inter.SetBounds("v4", 3, {0.03, 1});
+    inter.SetBounds("v5", 3, {0.1, 1.5});
+    inter.SetBounds("v6", 3, {0.03, 0.1});
     inter.SetBounds("v7", 3, {0.1, 0.8});
-    inter.SetBounds("v8", 3, {0.1, 0.8});
+    inter.SetBounds("v8", 3, {0.001, 0.8});
     inter.SetOffsetMeanBounds(0.25);
     // inter.SetBounds("v7", 3, {0.1, 0.8});
 
@@ -109,7 +116,8 @@ void Fit_lDependent()
     model.AddBWL(6, 2, 2.03262, mu, R);
     model.AddBWL(7, 1, 2.03262, mu, R);
     model.AddBWL(8, 1, 2.03262, mu, R);
-    // model.AddBWL(9, 1, 2.03262, mu, R);
+    model.AddBWL(9, 1, 2.03262, mu, R);
+    model.SetNConvolutionPoints(4096);
 
     // Fitters::ToggleIsLogL();
 
@@ -117,4 +125,49 @@ void Fit_lDependent()
     Fitters::RunFit(hEx.GetPtr(), exmin, exmax, model, inter.GetInitial(), inter.GetBounds(), inter.GetFixed(),
                     ("./Outputs/fit_lDependent.root"), "7Li(d,p) fit",
                     {{"g0", "g.s"}, {"g1", "1st ex"}, {"g2", "2nd ex"}, {"v0", "3rd ex"}, {"ps0", "1-n phase"}}, false);
+
+    // auto* conv {model.GetConvObjs().at(0).get()};
+    // double sum {}, max {}, h {(exmax - exmin) / 20000.};
+    // for(double x = exmin; x < exmax; x += h)
+    // {
+    //     double y {(*conv)(&x, nullptr)};
+    //     sum += y * h;
+    //     max = std::max(max, y);
+    // }
+    // std::cout << "area = " << sum << "  max = " << max << '\n';
+
+    std::cout << "Done!" << std::endl;
+    std::cout << "Other checks: " << std::endl;
+
+    // Después de Fitters::RunFit(...)
+    auto fres {std::make_unique<TFile>("./Outputs/fit_lDependent.root")};
+    auto* res {fres->Get<TFitResult>("FitResult")};
+    const double* par {res->Parameters().data()};
+
+    // Crea los objetos de convolución del propio `model` con los parámetros del ajuste
+    model.TriggerConvolution(par, exmin, exmax);
+
+    auto idx = [&](const char* name, int p) { return model.GetIdxFromLabel(name, p); };
+    double amp {par[idx("v0", 0)]};
+    double mean {par[idx("v0", 1)]};
+    double sig {par[idx("v0", 2)]};
+    double G0 {par[idx("v0", 3)]};
+    std::cout << "amp=" << amp << " mean=" << mean << " sigma=" << sig << " Gamma0=" << G0 << '\n';
+
+    // (a) Anchura en la resonancia y P(mean) = Gamma(mean) / Gamma0
+    auto* bw {model.GetBWs().at(0).get()};
+    bw->SetParameters(mean, G0);
+    double gRes {2. / (TMath::Pi() * bw->Eval(mean))};
+    std::cout << "Gamma(mean)=" << gRes << " MeV   P(mean)=" << gRes / G0 << '\n';
+
+    // (b) Área y máximo de la convolución, y altura resultante de v0 en cuentas/bin
+    auto* conv {model.GetConvObjs().at(0).get()};
+    double sum {}, max {}, h {(exmax - exmin) / 20000.};
+    for(double x = exmin; x < exmax; x += h)
+    {
+        double y {(*conv)(&x, nullptr)};
+        sum += y * h;
+        max = std::max(max, y);
+    }
+    std::cout << "area=" << sum << "  max=" << max << "  amp*max=" << amp * max << " cuentas/bin\n";
 }

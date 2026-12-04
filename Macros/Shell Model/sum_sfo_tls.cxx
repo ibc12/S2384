@@ -5,6 +5,7 @@
 // Compilar:  g++ -std=c++17 -O2 -o suma_sfo_tls suma_sfo_tls.cpp
 // ROOT:      root -l 'sum_sfo_tls.cpp'   (o .x sum_sfo_tls.cpp)  -> tabla + 3 graficas (PNG)
 
+#include "Rtypes.h"
 #include <regex>
 
 #include "TCanvas.h"
@@ -77,7 +78,7 @@ void graficar(const std::vector<std::string>& orbitales, const std::map<std::str
               const std::map<std::string, std::map<int, double>>& porIdx, double efMin,
               const std::map<std::string, double>& esperado)
 {
-    const std::vector<int> colores = {kBlue, kRed, kGreen + 2, kMagenta + 1};
+    const std::vector<int> colores = {kBlue, kRed, kGreen + 2, kMagenta + 1, kBlack};
     const char* ejeY = ";(2J_{f}+1)/(2J_{i}+1) C^{2}S";
     const char* ejeE = ";E_{x}(Li8) [MeV]";
 
@@ -202,7 +203,7 @@ void sum_sfo_tls()
 {
     // ---------------- variables de usuario ----------------
     std::string path = "../../../Tese/Li7-Li8"; // carpeta con los log_*.txt
-    std::vector<std::string> orbitales = {"p1/2", "p3/2", "d3/2", "d5/2"};
+    std::vector<std::string> orbitales = {"p1/2", "p3/2", "d3/2", "d5/2", "s1/2"}; // orbitales a sumar y graficar
     // Huecos esperados (2j+1 - ocupacion de neutrones en el Li7 g.s.) para dibujar la linea
     // horizontal en la grafica acumulada. Anade tambien "p1/2" y "p3/2" si conoces la ocupacion.
     std::map<std::string, double> esperado = {{"d3/2", 4.0}, {"d5/2", 6.0}};
