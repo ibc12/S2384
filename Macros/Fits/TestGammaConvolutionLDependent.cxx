@@ -1,6 +1,28 @@
+// ============================================================================
+// TestGammaConvolutionLDependent.C  (version corregida)
+//
+// CAMBIOS respecto a la version anterior:
+//  1. InitGammaL: la penetrabilidad usa Er - s (energia de la resonancia medida
+//     desde el umbral), igual que Ed = Ex - s. Ahora Gamma(Er) = Gamma0.
+//     Antes, con Er = 6 y l = 2, Gamma(Er) era ~0.42*Gamma0.
+//  2. Convolucion manual: la gaussiana solo pesa en +-6 sigma, asi que se integra
+//     solo en esa ventana (antes: 15000 puntos sobre todo el rango en cada x).
+//  3. TF1Convolution: se construye UNA vez (antes se creaban un TF1, un
+//     TF1Convolution y una FFT de 20000 puntos por cada x, sin delete) y se
+//     evalua en todos los x. Rango ampliado a [-2, 12] porque Emax llegaba a 9
+//     y la FFT tiene artefactos en el borde del rango.
+//  4. Voigt(Gamma(E)): se anula bajo el umbral. TMath::Voigt con lg = 0
+//     devuelve una gaussiana centrada en Er, que daba cuentas espurias justo
+//     bajo el umbral. Ya no se llama "INCORRECT": es una aproximacion
+//     (anchura congelada en el punto de evaluacion), valida lejos del umbral.
+//  5. Titulos con el valor real de l (decian l=1 con l=2).
+//  6. Tiempos por metodo con TStopwatch. Includes que faltaban.
+//
+// Uso:  root -l TestGammaConvolutionLDependent.C+
+// ============================================================================
 #include "TCanvas.h"
 #include "TF1.h"
-#include "TF1Convolution.h" // NUEVO: Para usar TF1Convolution
+#include "TF1Convolution.h"
 #include "TGraph.h"
 #include "TH1D.h"
 #include "TLatex.h"
@@ -8,39 +30,51 @@
 #include "TLine.h"
 #include "TMath.h"
 #include "TMultiGraph.h"
+#include "TStopwatch.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <functional>
 #include <iostream>
+#include <stdexcept>
 #include <vector>
 
 // ============================================================================
-// Función para calcular Gamma(E) dependiente de l (penetrability factor)
+// Gamma(E) dependiente de l (factor de penetrabilidad)
+//   Ex : energia de excitacion donde se evalua
+//   Er : posicion del pico en Ex (absoluta); internamente se usa Er - s
 // ============================================================================
 std::function<double(double, double)> InitGammaL(int l, double s, double mu, double R)
 {
     std::function<double(double, double)> ret;
-    double hbar = 197.3269804; // MeV*fm
+    const double hbar = 197.3269804; // MeV*fm
 
     if(l == 0)
     {
         ret = [s](double Ex, double Er)
         {
-            double Ed = Ex - s;
+            const double Ed = Ex - s;
             if(Ed <= 0)
                 return 0.0; // Debajo del threshold
-            return std::pow(Ed / Er, 0.5);
+            const double Erd = Er - s;
+            if(Erd <= 0)
+                throw std::runtime_error("InitGammaL(): Er must be above threshold");
+            return std::pow(Ed / Erd, 0.5);
         };
     }
     else if(l == 1)
     {
         ret = [hbar, s, mu, R](double Ex, double Er)
         {
-            double Ed = Ex - s;
+            const double Ed = Ex - s;
             if(Ed <= 0)
-                return 0.0; // Debajo del threshold
+                return 0.0;
+            const double Erd = Er - s;
+            if(Erd <= 0)
+                throw std::runtime_error("InitGammaL(): Er must be above threshold");
 
-            return std::pow(Ed / Er, 1.5) * (2 * Ed / (Er + Ed)) * (1. + (2. * mu * Er * R * R) / (hbar * hbar)) /
+            return std::pow(Ed / Erd, 1.5) * (2 * Ed / (Erd + Ed)) * (1. + (2. * mu * Erd * R * R) / (hbar * hbar)) /
                    (1. + (2. * mu * Ed * R * R) / (hbar * hbar));
         };
     }
@@ -48,12 +82,16 @@ std::function<double(double, double)> InitGammaL(int l, double s, double mu, dou
     {
         ret = [hbar, s, mu, R](double Ex, double Er)
         {
-            double Ed = Ex - s;
+            const double Ed = Ex - s;
             if(Ed <= 0)
-                return 0.0; // Debajo del threshold
+                return 0.0;
+            const double Erd = Er - s;
+            if(Erd <= 0)
+                throw std::runtime_error("InitGammaL(): Er must be above threshold");
 
-            return std::pow(Ed / Er, 2.5) * (2 * Ed / (Er + Ed)) *
-                   (9. + (6. * mu * Er * R * R) / (hbar * hbar) + std::pow((2. * mu * Er * R * R) / (hbar * hbar), 2)) /
+            return std::pow(Ed / Erd, 2.5) * (2 * Ed / (Erd + Ed)) *
+                   (9. + (6. * mu * Erd * R * R) / (hbar * hbar) +
+                    std::pow((2. * mu * Erd * R * R) / (hbar * hbar), 2)) /
                    (9. + (6. * mu * Ed * R * R) / (hbar * hbar) + std::pow((2. * mu * Ed * R * R) / (hbar * hbar), 2));
         };
     }
@@ -65,119 +103,63 @@ std::function<double(double, double)> InitGammaL(int l, double s, double mu, dou
 }
 
 // ============================================================================
-// Breit-Wigner con threshold y Gamma(E)
+// Breit-Wigner con threshold y Gamma(E)   (Gamma = FWHM)
 // ============================================================================
-double EvalBreitWigner(double Ex, double Er, double Gamma0, double s, std::function<double(double, double)>& gammaFunc)
+double
+EvalBreitWigner(double Ex, double Er, double Gamma0, double s, const std::function<double(double, double)>& gammaFunc)
 {
-    double Ed = Ex - s;
+    const double Ed = Ex - s;
 
     // Si estamos debajo del threshold, BW = 0
     if(Ed <= 0)
         return 0.0;
 
-    // Calcular Gamma dependiente de energía
-    double Gamma = Gamma0 * gammaFunc(Ex, Er);
+    // Gamma dependiente de energia (evaluada en Ex)
+    const double Gamma = Gamma0 * gammaFunc(Ex, Er);
 
-    // Breit-Wigner estándar (relativista)
-    double denominator = std::pow(Ex - Er, 2) + std::pow(Gamma / 2.0, 2);
+    const double denominator = std::pow(Ex - Er, 2) + std::pow(Gamma / 2.0, 2);
     return (Gamma / (2.0 * TMath::Pi())) / denominator;
 }
 
 // ============================================================================
-// MÉTODO CORRECTO: Convolución manual BW(Gamma(E)) ⊗ Gauss
+// Convolucion manual BW(Gamma(E')) (x) Gauss, integrando solo en +-6 sigma
 // ============================================================================
 double EvalCorrectConvolution(double x, double Er, double sigma, double Gamma0, double s,
-                              std::function<double(double, double)>& gammaFunc)
+                              const std::function<double(double, double)>& gammaFunc)
 {
-    // Integration settings
-    const int nPoints = 15000;
-    const double nSigmas = 45.0;
+    const double nSig = 6.0;    // la gaussiana no pesa fuera de +-6 sigma
+    const double dxMax = 0.001; // MeV; bajar si Gamma0 < ~0.02 MeV
 
-    double xMin = -2;
-    double xMax = 9;
-    double dx = 0.001;
+    // El BW es 0 bajo el umbral, no hace falta integrar ahi
+    const double lo = std::max(s, x - nSig * sigma);
+    const double hi = x + nSig * sigma;
+    if(hi <= lo)
+        return 0.0;
+
+    const int n = static_cast<int>(std::ceil((hi - lo) / dxMax));
+    const double dx = (hi - lo) / n;
 
     double result = 0.0;
-
-    // Numerical integration: ∫ BW(x', Gamma(x')) * Gauss(x - x') dx'
-    for(int i = 0; i < nPoints; i++)
+    for(int i = 0; i < n; i++)
     {
-        double xPrime = xMin + (i + 0.5) * dx;
-
-        // Evaluar Breit-Wigner con Gamma(xPrime) en xPrime
-        double bw = EvalBreitWigner(xPrime, Er, Gamma0, s, gammaFunc);
-
-        // Evaluar Gaussiana en (x - xPrime)
-        double gauss = TMath::Gaus(x, xPrime, sigma, true); // normalized
-
+        const double xPrime = lo + (i + 0.5) * dx;
+        const double bw = EvalBreitWigner(xPrime, Er, Gamma0, s, gammaFunc);
+        const double gauss = TMath::Gaus(x, xPrime, sigma, true); // normalizada
         result += bw * gauss * dx;
     }
     return result;
 }
 
 // ============================================================================
-// NUEVO: Convolución usando TF1Convolution de ROOT
+// Aproximacion: Voigt con Gamma(x) "congelada" en el punto de evaluacion.
+// Se anula bajo el umbral (TMath::Voigt con lg = 0 devolveria una gaussiana).
 // ============================================================================
-double EvalRootConvolution(double x, double Er, double sigma, double Gamma0, double s,
-                           std::function<double(double, double)>& gammaFunc)
+double EvalVoigtGammaE(double x, double Er, double sigma, double Gamma0, double s,
+                       const std::function<double(double, double)>& gammaFunc)
 {
-    const double nSigmas = 4.0;
-
-    // Define integration range
-    double xMin = -2; // Asegurar que no vaya muy abajo del threshold
-    double xMax = 9;
-
-    // Crear lambda para Breit-Wigner compatible con TF1
-    // Necesitamos capturar las variables por valor para que persistan
-    auto bwLambda = [Er, Gamma0, s, &gammaFunc](double* xVal, double* /*par*/) -> double
-    {
-        double xPrime = xVal[0];
-        return EvalBreitWigner(xPrime, Er, Gamma0, s, gammaFunc);
-    };
-
-    // Crear lambda para Gaussiana compatible con TF1
-    // La gaussiana está centrada en 0 para la convolución
-    auto gaussLambda = [sigma](double* xVal, double* /*par*/) -> double
-    {
-        double xPrime = xVal[0];
-        return TMath::Gaus(xPrime, 0.0, sigma, true); // centered at 0, normalized
-    };
-
-    // Crear TF1 objects con nombres únicos para evitar conflictos
-    static int call_counter = 0;
-    call_counter++;
-
-    TF1* fBW = new TF1(Form("fBW_temp_%d", call_counter), bwLambda, xMin, xMax, 0);
-    TF1* fGauss = new TF1(Form("fGauss_temp_%d", call_counter), gaussLambda, xMin, xMax, 0);
-
-    // Crear objeto de convolución
-    TF1Convolution fConv(fBW, fGauss);
-
-    // Configurar rango para la convolución
-    fConv.SetRange(xMin, xMax);
-
-    // Configurar número de puntos para FFT (más puntos = más precisión)
-    fConv.SetNofPointsFFT(20000);
-
-    // Crear TF1 desde la convolución
-    TF1 fResult(Form("fResult_temp_%d", call_counter), fConv, xMin, xMax, 0);
-
-    // Evaluar en el punto x
-    double result = fResult.Eval(x);
-
-    return result;
-}
-
-// ============================================================================
-// MÉTODO INCORRECTO: Voigt con Gamma(x) modificado (lo que hacías antes)
-// ============================================================================
-double EvalIncorrectVoigt(double x, double Er, double sigma, double Gamma0, double s,
-                          std::function<double(double, double)>& gammaFunc)
-{
-    // Calcular Gamma en el punto x (INCORRECTO)
-    double gamma = Gamma0 * gammaFunc(x, Er);
-
-    // Usar TMath::Voigt con ese Gamma (sin considerar threshold correctamente)
+    if(x - s <= 0)
+        return 0.0;
+    const double gamma = Gamma0 * gammaFunc(x, Er);
     return TMath::Voigt(x - Er, sigma, gamma);
 }
 
@@ -187,18 +169,18 @@ double EvalIncorrectVoigt(double x, double Er, double sigma, double Gamma0, doub
 void TestGammaConvolutionLDependent()
 {
     std::cout << "\n========================================" << std::endl;
-    std::cout << "Comparing CORRECT vs INCORRECT vs ROOT methods" << std::endl;
-    std::cout << "for Gamma(E) dependent resonance (l=1)" << std::endl;
+    std::cout << "Comparing manual vs ROOT vs Voigt(Gamma(E))" << std::endl;
+    std::cout << "for Gamma(E) dependent resonance" << std::endl;
     std::cout << "========================================\n" << std::endl;
 
     // Parámetros físicos para 7Li(d,p)
-    double Sn = 2.03262;                                             // MeV - threshold energy
-    double Er = 3.;                                                 // MeV - resonance energy (v1)
-    double Gamma0 = 1.24;                                               // MeV - resonance width
-    double sigma = 0.14;                                             // MeV - experimental resolution
-    double mu = 7 * 1. / (7 + 1) * 931.5;                            // MeV/c^2 - reduced mass
-    double R = (std::pow(7, 1. / 3.) + std::pow(1, 1. / 3.)) * 1.25; // fm - interaction radius
-    int l = 1;                                                       // angular momentum
+    const double Sn = 2.03262;                                             // MeV - threshold energy
+    const double Er = 3.;                                                  // MeV - resonance energy (Ex)
+    const double Gamma0 = 1.24;                                            // MeV - width at the peak
+    const double sigma = 0.14;                                             // MeV - experimental resolution
+    const double mu = 7 * 1. / (7 + 1) * 931.5;                            // MeV/c^2 - reduced mass
+    const double R = (std::pow(7, 1. / 3.) + std::pow(1, 1. / 3.)) * 1.25; // fm - interaction radius
+    const int l = 2;                                                       // angular momentum
 
     std::cout << "Physical parameters:" << std::endl;
     std::cout << "  Sn (threshold) = " << Sn << " MeV" << std::endl;
@@ -209,92 +191,105 @@ void TestGammaConvolutionLDependent()
     std::cout << "  mu             = " << mu << " MeV/c^2" << std::endl;
     std::cout << "  R              = " << R << " fm" << std::endl;
 
-    // Crear función Gamma(E) para l=1
     auto gammaFunc = InitGammaL(l, Sn, mu, R);
+    std::cout << "  Gamma(Er)/Gamma0 = " << gammaFunc(Er, Er) << "  (must be 1)" << std::endl;
+
+    // ------------------------------------------------------------------------
+    // TF1Convolution: se construye UNA vez
+    // ------------------------------------------------------------------------
+    const double xMin = -2., xMax = 12.;
+
+    auto bwLambda = [Er, Gamma0, Sn, &gammaFunc](double* xVal, double* /*par*/) -> double
+    { return EvalBreitWigner(xVal[0], Er, Gamma0, Sn, gammaFunc); };
+    auto gaussLambda = [sigma](double* xVal, double* /*par*/) -> double
+    { return TMath::Gaus(xVal[0], 0.0, sigma, true); }; // centrada en 0, normalizada
+
+    TF1 fBW("fBW_conv", bwLambda, xMin, xMax, 0);
+    TF1 fGauss("fGauss_conv", gaussLambda, xMin, xMax, 0);
+    TF1Convolution fConv(&fBW, &fGauss);
+    fConv.SetRange(xMin, xMax);
+    fConv.SetNofPointsFFT(28000);
+    TF1 fRoot("fRoot_conv", fConv, xMin, xMax, 0);
+
+    TStopwatch swBuild, swManual, swRoot, swVoigt;
+    swBuild.Start();
+    fRoot.Eval(Er); // la primera evaluacion dispara la FFT
+    swBuild.Stop();
 
     // Rango de energía para graficar
-    double Emin = 1.0;
-    double Emax = 7.0;
-    int nPoints = 100;
-    double dE = (Emax - Emin) / nPoints;
+    const double Emin = 1.0;
+    const double Emax = Er + 3.0;
+    const int nPoints = 100;
+    const double dE = (Emax - Emin) / nPoints;
 
-    // Vectores para almacenar datos
     std::vector<double> energy;
     std::vector<double> gamma_values;     // Valores de Gamma(E)
     std::vector<double> bw_gamma_e;       // BW con Gamma(E) sin convolución
-    std::vector<double> correct_method;   // CORRECTO: BW(Gamma(E)) ⊗ Gauss (manual)
-    std::vector<double> root_method;      // NUEVO: BW(Gamma(E)) ⊗ Gauss (ROOT TF1Convolution)
-    std::vector<double> incorrect_method; // INCORRECTO: Voigt(Gamma(E))
+    std::vector<double> correct_method;   // BW(Gamma(E)) ⊗ Gauss (manual)
+    std::vector<double> root_method;      // BW(Gamma(E)) ⊗ Gauss (ROOT TF1Convolution)
+    std::vector<double> incorrect_method; // Voigt(Gamma(E)) (aproximacion)
     std::vector<double> voigt_constant;   // Referencia: Voigt con Gamma constante
 
     std::cout << "\nCalculating functions..." << std::endl;
 
     for(int i = 0; i < nPoints; i++)
     {
-        double E = Emin + (i + 0.5) * dE;
+        const double E = Emin + (i + 0.5) * dE;
         energy.push_back(E);
 
-        // 1. Gamma(E)
-        double GammaE = Gamma0 * gammaFunc(E, Er);
-        gamma_values.push_back(GammaE);
-
-        // 2. BW con Gamma(E) sin convolución
+        gamma_values.push_back(Gamma0 * gammaFunc(E, Er));
         bw_gamma_e.push_back(EvalBreitWigner(E, Er, Gamma0, Sn, gammaFunc));
 
-        // 3. MÉTODO CORRECTO: Convolución manual BW(Gamma(E)) ⊗ Gauss
+        swManual.Start(kFALSE);
         correct_method.push_back(EvalCorrectConvolution(E, Er, sigma, Gamma0, Sn, gammaFunc));
+        swManual.Stop();
 
-        // 4. NUEVO: Convolución usando ROOT TF1Convolution
-        root_method.push_back(EvalRootConvolution(E, Er, sigma, Gamma0, Sn, gammaFunc));
+        swRoot.Start(kFALSE);
+        root_method.push_back(fRoot.Eval(E));
+        swRoot.Stop();
 
-        // 5. MÉTODO INCORRECTO: Voigt con Gamma(E) modificado
-        incorrect_method.push_back(EvalIncorrectVoigt(E, Er, sigma, Gamma0, Sn, gammaFunc));
+        swVoigt.Start(kFALSE);
+        incorrect_method.push_back(EvalVoigtGammaE(E, Er, sigma, Gamma0, Sn, gammaFunc));
+        swVoigt.Stop();
 
-        // 6. Voigt con Gamma constante (referencia)
         voigt_constant.push_back(TMath::Voigt(E - Er, sigma, Gamma0));
-
-        if((i + 1) % 20 == 0)
-            std::cout << "  Progress: " << (i + 1) << "/" << nPoints << std::endl;
     }
+
+    printf("\nTiempos (%d puntos):\n", nPoints);
+    printf("  manual (ventana)        : %8.2f ms\n", 1e3 * swManual.RealTime());
+    printf("  TF1Convolution, FFT     : %8.2f ms (una vez)\n", 1e3 * swBuild.RealTime());
+    printf("  TF1Convolution, Eval    : %8.2f ms\n", 1e3 * swRoot.RealTime());
+    printf("  Voigt(Gamma(E))         : %8.2f ms\n", 1e3 * swVoigt.RealTime());
 
     std::cout << "Creating graphs..." << std::endl;
 
-    // Crear TGraphs
     TGraph* gr_gamma = new TGraph(nPoints, energy.data(), gamma_values.data());
     gr_gamma->SetLineColor(kOrange + 1);
     gr_gamma->SetLineWidth(2);
-    gr_gamma->SetTitle("#Gamma(E)");
 
     TGraph* gr_bw = new TGraph(nPoints, energy.data(), bw_gamma_e.data());
     gr_bw->SetLineColor(kBlue);
     gr_bw->SetLineWidth(2);
     gr_bw->SetLineStyle(2);
-    gr_bw->SetTitle("BW(#Gamma(E)) - no convolution");
 
     TGraph* gr_correct = new TGraph(nPoints, energy.data(), correct_method.data());
     gr_correct->SetLineColor(kGreen + 2);
     gr_correct->SetLineWidth(3);
-    gr_correct->SetTitle("CORRECT: BW(#Gamma(E)) #otimes Gauss (manual)");
 
     TGraph* gr_root = new TGraph(nPoints, energy.data(), root_method.data());
     gr_root->SetLineColor(kCyan + 2);
     gr_root->SetLineWidth(2);
-    gr_root->SetLineStyle(1);
-    gr_root->SetTitle("ROOT: BW(#Gamma(E)) #otimes Gauss (TF1Convolution)");
 
     TGraph* gr_incorrect = new TGraph(nPoints, energy.data(), incorrect_method.data());
     gr_incorrect->SetLineColor(kRed);
     gr_incorrect->SetLineWidth(2);
     gr_incorrect->SetLineStyle(7);
-    gr_incorrect->SetTitle("INCORRECT: Voigt(#Gamma(E))");
 
     TGraph* gr_voigt_const = new TGraph(nPoints, energy.data(), voigt_constant.data());
     gr_voigt_const->SetLineColor(kMagenta);
     gr_voigt_const->SetLineWidth(2);
     gr_voigt_const->SetLineStyle(3);
-    gr_voigt_const->SetTitle("Reference: Voigt(#Gamma_{0})");
 
-    // Canvas principal con más paneles
     TCanvas* c1 = new TCanvas("c1", "Gamma(E) Methods Comparison", 1800, 1200);
     c1->Divide(3, 3);
 
@@ -306,7 +301,7 @@ void TestGammaConvolutionLDependent()
     gr_gamma->Draw("AL");
     gr_gamma->GetXaxis()->SetTitle("E_{x} (MeV)");
     gr_gamma->GetYaxis()->SetTitle("#Gamma(E) (MeV)");
-    gr_gamma->SetTitle("#Gamma(E) for l=1");
+    gr_gamma->SetTitle(Form("#Gamma(E) for l=%d", l));
     gr_gamma->GetXaxis()->SetRangeUser(Emin, Emax);
 
     TLine* line_sn1 = new TLine(Sn, 0, Sn, *std::max_element(gamma_values.begin(), gamma_values.end()) * 1.1);
@@ -355,7 +350,7 @@ void TestGammaConvolutionLDependent()
     leg3->SetTextSize(0.030);
     leg3->AddEntry(gr_correct, "Manual convolution", "l");
     leg3->AddEntry(gr_root, "ROOT TF1Convolution", "l");
-    leg3->AddEntry(gr_incorrect, "INCORRECT method", "l");
+    leg3->AddEntry(gr_incorrect, "Voigt(#Gamma(E))", "l");
     leg3->AddEntry(gr_voigt_const, "Voigt(#Gamma_{0})", "l");
     leg3->Draw();
 
@@ -366,7 +361,7 @@ void TestGammaConvolutionLDependent()
     line_sn3->Draw();
 
     // ========================================================================
-    // Panel 4: Zoom cerca del threshold - Comparación Manual vs ROOT
+    // Panel 4: Zoom cerca del threshold - Manual vs ROOT vs BW sin convolución
     // ========================================================================
     c1->cd(4);
     gPad->SetGridy();
@@ -424,7 +419,7 @@ void TestGammaConvolutionLDependent()
     line_sn5->Draw();
 
     // ========================================================================
-    // Panel 6: Ratio CORRECT / INCORRECT
+    // Panel 6: Ratio Manual / Voigt(Gamma(E))
     // ========================================================================
     c1->cd(6);
     gPad->SetGridy();
@@ -441,7 +436,7 @@ void TestGammaConvolutionLDependent()
     gr_ratio->SetLineColor(kBlack);
     gr_ratio->SetLineWidth(2);
     gr_ratio->Draw("AL");
-    gr_ratio->SetTitle("Ratio: CORRECT / INCORRECT;E_{x} (MeV);Ratio");
+    gr_ratio->SetTitle("Ratio: Manual / Voigt(#Gamma(E));E_{x} (MeV);Ratio");
     gr_ratio->GetXaxis()->SetRangeUser(Emin, Emax);
 
     TLine* line_unity2 = new TLine(Emin, 1.0, Emax, 1.0);
@@ -462,9 +457,7 @@ void TestGammaConvolutionLDependent()
     gPad->SetGridy();
     std::vector<double> diff_manual_root;
     for(size_t i = 0; i < correct_method.size(); i++)
-    {
         diff_manual_root.push_back(correct_method[i] - root_method[i]);
-    }
 
     TGraph* gr_diff_mr = new TGraph(nPoints, energy.data(), diff_manual_root.data());
     gr_diff_mr->SetLineColor(kCyan + 2);
@@ -485,21 +478,19 @@ void TestGammaConvolutionLDependent()
     line_sn7->Draw();
 
     // ========================================================================
-    // Panel 8: Diferencia absoluta CORRECT - INCORRECT
+    // Panel 8: Diferencia absoluta Manual - Voigt(Gamma(E))
     // ========================================================================
     c1->cd(8);
     gPad->SetGridy();
     std::vector<double> diff_absolute;
     for(size_t i = 0; i < correct_method.size(); i++)
-    {
         diff_absolute.push_back(correct_method[i] - incorrect_method[i]);
-    }
 
     TGraph* gr_diff = new TGraph(nPoints, energy.data(), diff_absolute.data());
     gr_diff->SetLineColor(kBlue);
     gr_diff->SetLineWidth(2);
     gr_diff->Draw("AL");
-    gr_diff->SetTitle("Difference: CORRECT - INCORRECT;E_{x} (MeV);#Delta Amplitude");
+    gr_diff->SetTitle("Difference: Manual - Voigt(#Gamma(E));E_{x} (MeV);#Delta Amplitude");
     gr_diff->GetXaxis()->SetRangeUser(Emin, Emax);
 
     TLine* line_zero2 = new TLine(Emin, 0, Emax, 0);
@@ -514,7 +505,7 @@ void TestGammaConvolutionLDependent()
     line_sn8->Draw();
 
     // ========================================================================
-    // Panel 9: Zoom en el pico - Manual vs ROOT vs INCORRECT
+    // Panel 9: Zoom en el pico - Manual vs ROOT vs Voigt(Gamma(E))
     // ========================================================================
     c1->cd(9);
     gPad->SetGridy();
@@ -530,7 +521,7 @@ void TestGammaConvolutionLDependent()
     leg9->SetTextSize(0.035);
     leg9->AddEntry(gr_correct, "Manual", "l");
     leg9->AddEntry(gr_root, "ROOT", "l");
-    leg9->AddEntry(gr_incorrect, "INCORRECT", "l");
+    leg9->AddEntry(gr_incorrect, "Voigt(#Gamma(E))", "l");
     leg9->Draw();
 
     c1->Update();
@@ -545,25 +536,26 @@ void TestGammaConvolutionLDependent()
     // Print numerical comparison
     // ========================================================================
     std::cout << "\nNumerical comparison at key energies:" << std::endl;
-    std::cout << "E (MeV) | Manual    | ROOT      | INCORRECT | M/R Ratio | Diff(M-R)% | M/I Ratio | Diff(M-I)%"
+    std::cout << "E (MeV) | Manual    | ROOT      | Voigt(G(E)) | M/R Ratio | Diff(M-R)% | M/V Ratio | Diff(M-V)%"
               << std::endl;
-    std::cout << "--------|-----------|-----------|-----------|-----------|------------|-----------|------------"
+    std::cout << "--------|-----------|-----------|-------------|-----------|------------|-----------|------------"
               << std::endl;
 
     std::vector<double> test_energies = {Sn - 0.2, Sn, Sn + 0.3, Er - 0.5, Er, Er + 0.5, Er + 1.0};
     for(double E : test_energies)
     {
-        int idx = (E - Emin) / dE;
+        const int idx = static_cast<int>((E - Emin) / dE);
         if(idx >= 0 && idx < nPoints)
         {
-            double ratio_mr = (root_method[idx] > 1e-10) ? correct_method[idx] / root_method[idx] : 1.0;
-            double diff_mr_pct =
+            const double ratio_mr = (root_method[idx] > 1e-10) ? correct_method[idx] / root_method[idx] : 1.0;
+            const double diff_mr_pct =
                 (root_method[idx] > 1e-10) ? 100.0 * (correct_method[idx] - root_method[idx]) / root_method[idx] : 0.0;
-            double ratio_mi = (incorrect_method[idx] > 1e-10) ? correct_method[idx] / incorrect_method[idx] : 1.0;
-            double diff_mi_pct = (incorrect_method[idx] > 1e-10)
-                                     ? 100.0 * (correct_method[idx] - incorrect_method[idx]) / incorrect_method[idx]
-                                     : 0.0;
-            printf("%6.3f  | %9.6f | %9.6f | %9.6f | %9.6f | %9.4f%% | %9.6f | %9.4f%%\n", E, correct_method[idx],
+            const double ratio_mi = (incorrect_method[idx] > 1e-10) ? correct_method[idx] / incorrect_method[idx] : 1.0;
+            const double diff_mi_pct =
+                (incorrect_method[idx] > 1e-10)
+                    ? 100.0 * (correct_method[idx] - incorrect_method[idx]) / incorrect_method[idx]
+                    : 0.0;
+            printf("%6.3f  | %9.6f | %9.6f | %11.6f | %9.6f | %9.4f%% | %9.6f | %9.4f%%\n", E, correct_method[idx],
                    root_method[idx], incorrect_method[idx], ratio_mr, diff_mr_pct, ratio_mi, diff_mi_pct);
         }
     }
