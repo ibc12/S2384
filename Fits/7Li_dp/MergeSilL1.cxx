@@ -5,6 +5,7 @@
 
 #include "TCanvas.h"
 #include "TColor.h"
+#include "TFile.h"
 #include "TGraphErrors.h"
 #include "TROOT.h"
 #include "TString.h"
@@ -25,6 +26,7 @@
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -96,22 +98,34 @@ ModelsMap ReadCompsConf(const std::string& confPath, const std::string& baseDir)
     return out;
 }
 
-// Lee un fichero con columnas x y sy y devuelve un TGraphErrors (vacio si no existe)
-TGraphErrors* ReadXS(const std::string& path)
+// Lee el TGraphErrors "g<peak>" que DifferentialXS::Write guarda en el .root.
+// Ese grafo conserva en EX la semianchura de cada bin (necesaria para Comparator::ProcessTheo).
+// Devuelve un grafo vacio si no existe el fichero o el pico.
+TGraphErrors* ReadXS(const std::string& path, const std::string& peak)
 {
-    auto* g {new TGraphErrors()};
-    std::ifstream in(path);
-    if(!in.is_open())
+    std::unique_ptr<TFile> f {TFile::Open(path.c_str())};
+    if(!f || f->IsZombie())
     {
         std::cout << "[MergeSilL1] WARNING: no se puede abrir " << path << '\n';
-        return g;
+        return new TGraphErrors();
     }
-    double x, y, sy;
-    while(in >> x >> y >> sy)
+    auto* gin {f->Get<TGraphErrors>(("g" + peak).c_str())};
+    if(!gin)
     {
-        int n = g->GetN();
-        g->SetPoint(n, x, y);
-        g->SetPointError(n, 0., sy); // ex = 0, ey = sy
+        std::cout << "[MergeSilL1] WARNING: no esta g" << peak << " en " << path << '\n';
+        return new TGraphErrors();
+    }
+    // Clon para que el grafo sobreviva al cierre del fichero
+    auto* g {(TGraphErrors*)gin->Clone()};
+    // Ficheros generados antes del cambio en DifferentialXS::Do tienen EX = 0
+    for(int i = 0; i < g->GetN(); ++i)
+    {
+        if(g->GetErrorX(i) <= 0)
+        {
+            std::cout << "[MergeSilL1] WARNING: g" << peak << " en " << path
+                      << " sin semianchura en EX: hay que regenerar las xs\n";
+            break;
+        }
     }
     return g;
 }
@@ -141,10 +155,13 @@ void RunComparator(const std::string& title, TGraphErrors* g, const Models& mode
     pad->cd();
     if(models.empty())
     {
-        // Sin modelos en el conf: solo los datos
+        // Sin modelos en el conf: solo los datos (copia sin EX para no dibujar barras horizontales)
         std::cout << "[MergeSilL1] Sin modelos para " << title << ", se dibujan solo los datos\n";
-        g->SetTitle(title.c_str());
-        g->Draw("AP");
+        auto* gdraw {(TGraphErrors*)g->Clone()};
+        for(int i = 0; i < gdraw->GetN(); ++i)
+            gdraw->SetPointError(i, 0., gdraw->GetErrorY(i));
+        gdraw->SetTitle(title.c_str());
+        gdraw->Draw("AP");
         return;
     }
     // En el heap para que no se destruya al salir de la funcion
@@ -191,11 +208,12 @@ struct PeakEntry
 void ProcessPeak(const std::string& peak, const std::string& label, const ModelsMap& confModels, bool onlyMerged,
                  bool perState, std::vector<PeakEntry>& entries)
 {
-    const std::string silPath {"./Outputs/xs/" + peak + "_xs_lDependent.dat"};
-    const std::string l1Path {"../7Li_dp_testL1/Outputs/xs/" + peak + "_xs_lDependent.dat"};
+    // .root que escribe DifferentialXS::Write(dir, name) en dir + name + ".root"
+    const std::string silPath {"./Outputs/xs_lDependent.root"};
+    const std::string l1Path {"../7Li_dp_testL1/Outputs/xs_lDependent.root"};
 
-    auto* gSil {ReadXS(silPath)};
-    auto* gL1 {ReadXS(l1Path)};
+    auto* gSil {ReadXS(silPath, peak)};
+    auto* gL1 {ReadXS(l1Path, peak)};
     if(gSil->GetN() == 0 && gL1->GetN() == 0)
     {
         std::cout << "[MergeSilL1] Sin datos para " << peak << ", se salta\n";

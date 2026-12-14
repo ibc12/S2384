@@ -88,9 +88,10 @@ void Fit_lDependent()
     inter.SetBounds("v3", 3, {0.001, 1});
     inter.SetBounds("v9", 3, {0.001, 1});
     inter.SetBounds("v4", 3, {0.03, 1});
-    inter.SetBounds("v5", 3, {0.1, 1.5});
-    inter.SetBounds("v6", 3, {0.03, 0.1});
+    inter.SetBounds("v5", 3, {0.01, 1});
+    inter.SetBounds("v6", 3, {0.03, 1.3});
     inter.SetBounds("v7", 3, {0.1, 0.8});
+    inter.SetBounds("v7", 0, {1, 1000});
     inter.SetBounds("v8", 3, {0.001, 0.8});
     inter.SetOffsetMeanBounds(0.25);
     // inter.SetBounds("v7", 3, {0.1, 0.8});
