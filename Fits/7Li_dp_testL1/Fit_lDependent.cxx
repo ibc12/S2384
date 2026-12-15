@@ -24,7 +24,10 @@ void Fit_lDependent()
     // Analysis
     ROOT::RDataFrame df {"Final_Tree", "../../PostAnalysis/Outputs/tree_ex_F_7Li_d_p_filtered.root"};
     auto def {df.Filter([](ActRoot::MergerData& m) { return m.fLight.IsFilled() == false; }, {"MergerData"})};
-    // auto def {df.Filter([](ActRoot::MergerData& m) { return (m.fLight.IsFilled() && m.fHeavy.GetNLayers() == 2) ==
+    // auto def {df.Filter(
+    //     [](ActRoot::MergerData& m)
+    //     { return (m.fLight.IsFilled() == false && std::abs(m.fPhiLight) < 162 && std::abs(m.fPhiLight) > 25); },
+    //     {"MergerData"})}; // Only phi with GET time less than 1 microsecond
     // true; }, {"MergerData"})}; Ex
     auto hEx {def.Histo1D(S2384Fit::Exdp_7Li, "Ex")};
     // Phase space
@@ -53,34 +56,37 @@ void Fit_lDependent()
     Fitters::Interface inter;
     double sigma_g0 {0.1378}; // given by simu
     double sigma_g1 {0.167294};
+    double sigma {0.1};
     inter.AddState("g0", {240, 0, sigma_g0});
     inter.AddState("g1", {30, 0.981, sigma_g1});
-    double sigma {0.1};
     inter.AddState("v0", {60, 2.2, sigma, 0.1});
     inter.AddState("v1", {5, 2.9, sigma, 0.01});
     inter.AddState("v2", {20, 3.4, sigma, 1});
     inter.AddState("v3", {15, 3.8, sigma, 0.65});
     inter.AddState("v4", {15, 4.7, sigma, 0.65});
-    inter.AddState("v5", {15, 5.7, sigma, 1});
-    inter.AddState("v6", {10, 6.6, sigma, 0.035});
-    inter.AddState("v7", {5, 7.3, sigma, 0.4});
-    inter.AddState("v8", {5, 7.9, sigma, 0.4});
-    inter.AddState("v9", {5, 8.6, sigma, 0.4});
+    inter.AddState("v5", {15, 5.2, sigma, 1});
+    inter.AddState("v6", {10, 5.7, sigma, 0.035});
+    inter.AddState("v7", {5, 6.3, sigma, 0.4});
+    inter.AddState("v8", {5, 7.3, sigma, 0.4});
+    inter.AddState("v9", {5, 7.9, sigma, 0.4});
+    inter.AddState("v10", {5, 8.6, sigma, 0.4});
     inter.AddState("ps0", {0.005});
     inter.AddState("ps1", {0.005});
     inter.EndAddingStates();
     inter.EvalSigma(sigmas.GetGraph());
-    inter.SetFixAll(2, true); // fix all sigmas
-    inter.SetBounds("v0", 3, {0.005, 0.3}); // gamma bounds
-    inter.SetBounds("v1", 3, {0.001, 0.1});
-    inter.SetBounds("v2", 3, {0.5, 1.5});   // gamma bounds
-    inter.SetBounds("v3", 3, {0.01, 1});
-    inter.SetBounds("v4", 3, {0.3, 1});
-    inter.SetBounds("v5", 3, {0.5, 1.5});
+    inter.SetFixAll(2, true);               // fix all sigmas
+    inter.SetBounds("v0", 3, {0.005, 0.1}); // gamma bounds
+    inter.SetBounds("v1", 0, {1, 1000});
+    inter.SetBounds("v1", 3, {0.1, 2});
+    inter.SetBounds("v2", 3, {0.5, 1.5}); // gamma bounds
+    inter.SetBounds("v3", 3, {0.001, 1});
+    inter.SetBounds("v4", 3, {0.1, 1.5});
+    inter.SetBounds("v5", 3, {0.03, 1});
     inter.SetBounds("v6", 3, {0.01, 0.1});
-    inter.SetBounds("v7", 3, {0.1, 0.8});
+    inter.SetBounds("v7", 3, {0.003, 0.1});
     inter.SetBounds("v8", 3, {0.1, 0.8});
     inter.SetBounds("v9", 3, {0.1, 0.8});
+    inter.SetBounds("v10", 3, {0.1, 0.8});
     inter.SetOffsetMeanBounds(0.3);
     // inter.SetFixAll(2, true);
     // inter.EvalSigma(sigmas.GetGraph());
@@ -103,15 +109,16 @@ void Fit_lDependent()
     double R {(std::pow(7, 1. / 3.) + std::pow(1, 1. / 3.)) * 1.25}; // interaction radius in fm, with r0 = 1.25 fm
     double mu {7 * 1. / (7 + 1) * 931.5};                            // reduced mass in MeV/c^2
     model.AddBWL(0, 1, 2.03262, mu, R);
-    model.AddBWL(1, 2, 2.03262, mu, R);
+    model.AddBWL(1, 0, 2.03262, mu, R);
     model.AddBWL(2, 1, 2.03262, mu, R);
-    model.AddBWL(3, 2, 2.03262, mu, R);
-    model.AddBWL(4, 2, 2.03262, mu, R);
-    model.AddBWL(5, 1, 2.03262, mu, R);
+    model.AddBWL(3, 1, 2.03262, mu, R);
+    model.AddBWL(4, 0, 2.03262, mu, R);
+    model.AddBWL(5, 2, 2.03262, mu, R);
     model.AddBWL(6, 2, 2.03262, mu, R);
     model.AddBWL(7, 2, 2.03262, mu, R);
-    model.AddBWL(8, 2, 2.03262, mu, R);
+    model.AddBWL(8, 1, 2.03262, mu, R);
     model.AddBWL(9, 1, 2.03262, mu, R);
+    model.AddBWL(10, 1, 2.03262, mu, R);
 
     // Run!
     Fitters::RunFit(hEx.GetPtr(), exmin, exmax, model, inter.GetInitial(), inter.GetBounds(), inter.GetFixed(),

@@ -72,6 +72,10 @@ void Ang_lDependent(bool isLab = false)
     // ROOT::RDataFrame df {"Final_Tree", "../../PostAnalysis/Outputs/tree_ex_F_7Li_d_p_filtered.root"};
     auto def {df.Filter([](ActRoot::MergerData& m) { return m.fLight.IsFilled() == false; },
                         {"MergerData"})}; // only silicons
+    // auto def {df.Filter(
+    //     [](ActRoot::MergerData& m)
+    //     { return (m.fLight.IsFilled() == false && std::abs(m.fPhiLight) < 162 && std::abs(m.fPhiLight) > 25); },
+    //     {"MergerData"})};
 
     // Book histograms
     auto hEx {def.Histo1D(S2384Fit::Exdp_7Li, "Ex")};
@@ -121,15 +125,16 @@ void Ang_lDependent(bool isLab = false)
         {
             m.SetNConvolutionPoints(4096);
             m.AddBWL(0, 1, 2.03262, mu, R);
-            m.AddBWL(1, 2, 2.03262, mu, R);
+            m.AddBWL(1, 0, 2.03262, mu, R);
             m.AddBWL(2, 1, 2.03262, mu, R);
-            m.AddBWL(3, 2, 2.03262, mu, R);
-            m.AddBWL(4, 2, 2.03262, mu, R);
-            m.AddBWL(5, 1, 2.03262, mu, R);
+            m.AddBWL(3, 1, 2.03262, mu, R);
+            m.AddBWL(4, 0, 2.03262, mu, R);
+            m.AddBWL(5, 2, 2.03262, mu, R);
             m.AddBWL(6, 2, 2.03262, mu, R);
             m.AddBWL(7, 2, 2.03262, mu, R);
-            m.AddBWL(8, 2, 2.03262, mu, R);
+            m.AddBWL(8, 1, 2.03262, mu, R);
             m.AddBWL(9, 1, 2.03262, mu, R);
+            m.AddBWL(10, 1, 2.03262, mu, R);
         });
     fitter.Run();
     fitter.Draw();
@@ -189,21 +194,25 @@ void Ang_lDependent(bool isLab = false)
             isLab ? "effLab" : "effCM");
     eff.Add("v5",
             "../../Simulation/Outputs/7Li/"
-            "2H_1H_TRIUMF_Eex_6.100_nPS_0_pPS_0_L1.root",
+            "2H_1H_TRIUMF_Eex_5.400_nPS_0_pPS_0_L1.root",
             isLab ? "effLab" : "effCM");
     eff.Add("v6",
             "../../Simulation/Outputs/7Li/"
-            "2H_1H_TRIUMF_Eex_6.530_nPS_0_pPS_0_L1.root",
+            "2H_1H_TRIUMF_Eex_6.100_nPS_0_pPS_0_L1.root",
             isLab ? "effLab" : "effCM");
     eff.Add("v7",
             "../../Simulation/Outputs/7Li/"
-            "2H_1H_TRIUMF_Eex_7.100_nPS_0_pPS_0_L1.root",
+            "2H_1H_TRIUMF_Eex_6.530_nPS_0_pPS_0_L1.root",
             isLab ? "effLab" : "effCM");
     eff.Add("v8",
             "../../Simulation/Outputs/7Li/"
-            "2H_1H_TRIUMF_Eex_8.000_nPS_0_pPS_0_L1.root",
+            "2H_1H_TRIUMF_Eex_7.100_nPS_0_pPS_0_L1.root",
             isLab ? "effLab" : "effCM");
     eff.Add("v9",
+            "../../Simulation/Outputs/7Li/"
+            "2H_1H_TRIUMF_Eex_8.000_nPS_0_pPS_0_L1.root",
+            isLab ? "effLab" : "effCM");
+    eff.Add("v10",
             "../../Simulation/Outputs/7Li/"
             "2H_1H_TRIUMF_Eex_8.600_nPS_0_pPS_0_L1.root",
             isLab ? "effLab" : "effCM");

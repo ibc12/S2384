@@ -70,6 +70,9 @@ void Ang_lDependent(bool isLab = false)
     ROOT::RDataFrame df {"Final_Tree", "../../PostAnalysis/Outputs/tree_ex_F_7Li_d_p_filtered.root"};
     auto def {df.Filter([](ActRoot::MergerData& m) { return m.fLight.IsFilled() == true; },
                         {"MergerData"})}; // only silicons, == false is for L1 events
+    // auto def {df.Filter([](ActRoot::MergerData& m)
+    //                     { return m.fLight.IsFilled() == true && m.fHeavy.GetNLayers() == 2; },
+    //                     {"MergerData"})}; // only silicons, == false is for L1 events
     ROOT::RDataFrame phase {"SimulationTTree", "../../Simulation/Outputs/7Li/2H_1H_TRIUMF_Eex_0.000_nPS_1_pPS_0.root"};
     // Book histograms
     auto hEx {def.Histo1D(S2384Fit::Exdp_7Li, "Ex")};
@@ -82,13 +85,15 @@ void Ang_lDependent(bool isLab = false)
     Angular::Intervals ivs {thetaMin, thetaMax, S2384Fit::Exdp_7Li, thetaStep, 1};
     def.Foreach([&](double thetacm, double ex) { ivs.Fill(thetacm, ex); }, {"ThetaCM", "Ex"});
     phase.Foreach([&](double thetacm, double ex, double weight) { ivs.FillPS(0, thetacm, ex, weight); },
-                  {"theta3CM", "Eex", "weight"});
+                  {"theta3CM", "Eex_side", "weight"});
+    // phase.Foreach([&](double thetacm, double ex, double weight) { ivs.FillPS(0, thetacm, ex, weight); },
+    //               {"theta3CM", "EexGateHeavy_side", "weight"});
     ivs.TreatPS(0, 0.2);
     ivs.Draw();
     // Init fitter
     Angular::Fitter fitter {&ivs};
-    // fitter.SetAllowFreeMean(true);
-    // fitter.SetFreeMeanRange(0.15);
+    fitter.SetAllowFreeMean(true);
+    fitter.SetFreeMeanRange(0.15);
     fitter.Configure("./Outputs/fit_lDependent.root");
     double R {(std::pow(7, 1. / 3.) + std::pow(1, 1. / 3.)) * 1.25}; // interaction radius in fm, with r0 = 1.25 fm
     double mu {7 * 1. / (7 + 1) * 931.5};                            // reduced mass in MeV/c^2
@@ -97,13 +102,13 @@ void Ang_lDependent(bool isLab = false)
         {
             m.SetNConvolutionPoints(4096);
             m.AddBWL(0, 1, 2.03262, mu, R);
-            m.AddBWL(1, 2, 2.03262, mu, R);
+            m.AddBWL(1, 0, 2.03262, mu, R);
             m.AddBWL(2, 1, 2.03262, mu, R);
             m.AddBWL(3, 1, 2.03262, mu, R);
-            m.AddBWL(4, 2, 2.03262, mu, R);
+            m.AddBWL(4, 0, 2.03262, mu, R);
             m.AddBWL(5, 2, 2.03262, mu, R);
             m.AddBWL(6, 2, 2.03262, mu, R);
-            m.AddBWL(7, 1, 2.03262, mu, R);
+            m.AddBWL(7, 2, 2.03262, mu, R);
             m.AddBWL(8, 1, 2.03262, mu, R);
             m.AddBWL(9, 1, 2.03262, mu, R);
         });

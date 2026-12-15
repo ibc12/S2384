@@ -31,7 +31,7 @@ void GetSigma(const std::string& beam, const std::string& light, const std::stri
     gStyle->SetOptFit(1111);
     gStyle->SetOptStat("emr");
 
-    std::string angStr {"_6AngStr"};
+    std::string angStr {""};
     std::string suffixL1 = isL1 ? "_L1" : "";
 
     std::vector<TH1D*> hVec;
@@ -44,13 +44,12 @@ void GetSigma(const std::string& beam, const std::string& light, const std::stri
     {
         double ex = Exs[i];
 
-        // TString fname =
-        //     TString::Format("./Outputs/%s/test_ang_straggling/%s_%s_TRIUMF_Eex_%.3f_nPS_%d_pPS_%d%s.root",
-        //     beam.c_str(),
-        //                     target.c_str(), light.c_str(), ex, neutronPS, protonPS, angStr.c_str());
-        TString fname = TString::Format(
-            "./Outputs/%s/test_ang_straggling_L1/%s_%s_TRIUMF_Eex_%.3f_nPS_%d_pPS_%d%s%s.root", beam.c_str(),
-            target.c_str(), light.c_str(), ex, neutronPS, protonPS, suffixL1.c_str(), angStr.c_str());
+        // TString fname = TString::Format(
+        //     "./Outputs/%s/test_ang_straggling_L1/%s_%s_TRIUMF_Eex_%.3f_nPS_%d_pPS_%d%s%s.root", beam.c_str(),
+        //     target.c_str(), light.c_str(), ex, neutronPS, protonPS, suffixL1.c_str(), angStr.c_str());
+        TString fname =
+            TString::Format("./Outputs/%s/%s_%s_TRIUMF_Eex_%.3f_nPS_%d_pPS_%d%s%s.root", beam.c_str(), target.c_str(),
+                            light.c_str(), ex, neutronPS, protonPS, suffixL1.c_str(), angStr.c_str());
 
         hVec.push_back(nullptr);
         fVec.push_back(nullptr);

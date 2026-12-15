@@ -509,8 +509,280 @@ static std::vector<Candidato> buscar(const Config& c, const Caso& cs, double Ex)
     return uniq;
 }
 
+// ============================ ONDA S (L = 0) ===============================
+// Para L=0 no hay barrera centrifuga: no hay resonancia "de verdad" y los criterios
+// anteriores (90 grados / inflexion) no funcionan. Se hace lo que sugiere Mario:
+//  (A) Longitud de dispersion: ajuste de rango efectivo k cot(delta) = -1/a + r0 k^2 / 2
+//      a energias bajas. Se busca p1 tal que a = a_obj (estado virtual: a < 0), con
+//      a_obj = -hbar c / sqrt(2 mu c^2 E_obj)  (E_v = hbar^2 / (2 mu a^2)).
+//      Se trabaja con 1/a, que es continua al pasar por el umbral de ligadura (a = +-inf).
+//  (B) Heuristico: energia del MAXIMO de delta(E). Partiendo del estado virtual y
+//      bajando p1, el pico sube en energia pero delta_max cae rapido; por encima de
+//      cierta energia no hay pico -> la descripcion monoparticular no lo reproduce.
+struct ConfigS
+{
+    double p1min = 1.0, p1max = 170.0; // desde poco profundo, para contar estados ligados
+    double pasoGrueso = 0.5;
+    // ajuste de rango efectivo (energias CM)
+    double EfitMin = 0.005, EfitMax = 0.08; // MeV
+    int nFit = 40;
+    // forma de delta(E) para el pico
+    double EpicoMin = 0.01, EpicoMax = 4.0; // MeV
+    int nPico = 400;
+    double deltaMaxMin = 5.0; // grados: por debajo no se considera que haya pico
+    double saltoMax = 0.3;    // continuidad de E_pico entre pasos de p1 (MeV)
+    double tolP1 = 1e-4;
+    // curvas delta(E) para inspeccion (heuristica de Mario): p1 desde el estado virtual hacia abajo
+    double pasoCurvas = 1.0;
+    int nCurvas = 15;
+};
+
+struct PuntoS
+{
+    double p1 {};
+    double invA {std::nan("")}; // 1/a (fm^-1)
+    double r0 {std::nan("")};   // fm
+    double Epico {std::nan("")};
+    double dmax {std::nan("")}; // grados
+    int nLig {0};               // estados s ligados (contados a lo largo del barrido)
+};
+
+static double muAmu(const Config& c) { return c.massp * c.masst / (c.massp + c.masst); }
+static double kDeE(const Config& c, double E) // fm^-1, E CM en MeV
+{
+    return std::sqrt(2.0 * muAmu(c) * 931.494 * E) / 197.327;
+}
+
+// Energias exactas de la rejilla (fort.45 solo da 3 decimales en E): si el numero de
+// puntos coincide con nlab+1, se reconstruye E_i = Einf + i*(Esup-Einf)/nlab.
+static bool frescoS(Config c, double p1, double Einf, double Esup, int n, std::vector<double>& E,
+                    std::vector<double>& d)
+{
+    c.nlab = n;
+    Caso cs {0, 0.5};
+    if(!ejecutarFresco(c, cs, p1, Einf, Esup, E, d))
+        return false;
+    if((int)E.size() == n + 1)
+        for(int i = 0; i <= n; ++i)
+            E[i] = Einf + i * (Esup - Einf) / n;
+    return true;
+}
+
+static bool ajusteRangoEfectivo(const Config& c, const ConfigS& s, double p1, double& invA, double& r0)
+{
+    std::vector<double> E, d;
+    if(!frescoS(c, p1, s.EfitMin, s.EfitMax, s.nFit, E, d))
+        return false;
+    // y = k cot(delta) = A + B k^2 ; A = -1/a , B = r0/2   (tan es periodica: sin unwrap)
+    double Sx = 0, Sy = 0, Sxx = 0, Sxy = 0;
+    int n = 0;
+    for(size_t i = 0; i < E.size(); ++i)
+    {
+        double t = std::tan(d[i] * M_PI / 180.0);
+        if(std::fabs(t) < 1e-9)
+            continue;
+        double k = kDeE(c, E[i]);
+        double x = k * k, y = k / t;
+        Sx += x;
+        Sy += y;
+        Sxx += x * x;
+        Sxy += x * y;
+        ++n;
+    }
+    if(n < 5)
+        return false;
+    double den = n * Sxx - Sx * Sx;
+    double B = (n * Sxy - Sx * Sy) / den;
+    double A = (Sy - B * Sx) / n;
+    invA = -A;
+    r0 = 2.0 * B;
+    return true;
+}
+
+static void picoDelta(const Config& c, const ConfigS& s, double p1, double& Epico, double& dmax)
+{
+    Epico = dmax = std::nan("");
+    std::vector<double> E, d;
+    if(!frescoS(c, p1, s.EpicoMin, s.EpicoMax, s.nPico, E, d))
+        return;
+    std::vector<double> u(d.size()); // unwrap periodo 180
+    u[0] = d[0];
+    for(size_t i = 1; i < d.size(); ++i)
+    {
+        double dif = d[i] - d[i - 1];
+        dif -= 180.0 * std::round(dif / 180.0);
+        u[i] = u[i - 1] + dif;
+    }
+    // referir al valor "de umbral" (mod 180 en (-90,90]) para que delta_max sea comparable
+    double off = u[0] - d[0];
+    size_t im = std::max_element(u.begin(), u.end()) - u.begin();
+    if(im == 0 || im + 1 == u.size())
+        return; // maximo en el borde: no hay pico
+    Epico = E[im];
+    dmax = u[im] - off;
+}
+
+static PuntoS evaluarS(const Config& c, const ConfigS& s, double p1)
+{
+    PuntoS p;
+    p.p1 = p1;
+    ajusteRangoEfectivo(c, s, p1, p.invA, p.r0);
+    picoDelta(c, s, p1, p.Epico, p.dmax);
+    return p;
+}
+
+struct CandidatoS
+{
+    std::string criterio;
+    int nLig;
+    PuntoS p;
+};
+
+// Bisección genérica de f(p1) = 0 entre a y b (f(a), f(b) de signo opuesto).
+template <class F> static double biseccion(F f, double a, double b, double fa, double tol)
+{
+    for(int it = 0; it < 60 && (b - a) > tol; ++it)
+    {
+        double m = 0.5 * (a + b), fm = f(m);
+        if(std::isnan(fm))
+            break;
+        if((fm > 0) == (fa > 0))
+        {
+            a = m;
+            fa = fm;
+        }
+        else
+            b = m;
+    }
+    return 0.5 * (a + b);
+}
+
+static std::vector<PuntoS> barridoS(const Config& c, const ConfigS& s)
+{
+    std::vector<PuntoS> v;
+    int nLig = 0;
+    for(double p = s.p1min; p <= s.p1max + 1e-9; p += s.pasoGrueso)
+    {
+        PuntoS q = evaluarS(c, s, p);
+        // nuevo estado ligado: 1/a pasa de - (a<0, virtual) a + (a>0, ligado) de forma continua
+        if(!v.empty() && v.back().invA < 0 && q.invA > 0 && (q.invA - v.back().invA) < 0.5)
+            ++nLig;
+        q.nLig = nLig;
+        v.push_back(q);
+    }
+    std::ofstream f("grueso_s_L0_j0.5.dat");
+    f << "# p1  1/a(fm^-1)  a(fm)  r0(fm)  E_v=hbar^2/(2mu a^2)(MeV)  E_pico(MeV)  delta_max(deg)  nLigados\n";
+    double h2m = 197.327 * 197.327 / (2.0 * muAmu(c) * 931.494);
+    for(auto& q : v)
+        f << q.p1 << " " << q.invA << " " << 1.0 / q.invA << " " << q.r0 << " " << h2m * q.invA * q.invA << " "
+          << q.Epico << " " << q.dmax << " " << q.nLig << "\n";
+    std::cout << "[info] barrido grueso onda s guardado en grueso_s_L0_j0.5.dat\n";
+    return v;
+}
+
+// Curvas delta(E) bajando p1 desde la profundidad del estado virtual (heuristica de Mario)
+static void curvasS(const Config& c, const ConfigS& s, double p1Virtual, const std::string& nombre)
+{
+    std::ofstream f(nombre);
+    f << "# bloques separados por linea en blanco: p1  E(MeV)  delta(deg)\n";
+    for(int i = 0; i < s.nCurvas; ++i)
+    {
+        double p1 = p1Virtual - i * s.pasoCurvas;
+        std::vector<double> E, d;
+        if(!frescoS(c, p1, s.EpicoMin, s.EpicoMax, s.nPico, E, d))
+            continue;
+        for(size_t j = 0; j < E.size(); ++j)
+            f << p1 << " " << E[j] << " " << d[j] << "\n";
+        f << "\n\n";
+    }
+    std::cout << "[info] curvas delta(E) en " << nombre << "\n";
+}
+
+static std::vector<CandidatoS>
+buscarS(const Config& c, const ConfigS& s, const std::vector<PuntoS>& v, double Ex)
+{
+    const double obj = Ex - c.Sn;
+    const double h2m = 197.327 * 197.327 / (2.0 * muAmu(c) * 931.494);
+    const double invAobj = -std::sqrt(obj / h2m); // < 0  <=>  a < 0 (virtual)
+    std::cout << "\n=== L=0 j=0.5  Ex=" << Ex << " MeV  ->  E_obj = " << obj << " MeV  (a_obj = " << 1.0 / invAobj
+              << " fm) ===\n";
+    std::vector<CandidatoS> out;
+
+    // (A) longitud de dispersion
+    auto fA = [&](double p1) {
+        double ia, r;
+        return ajusteRangoEfectivo(c, s, p1, ia, r) ? ia - invAobj : std::nan("");
+    };
+    for(size_t i = 0; i + 1 < v.size(); ++i)
+    {
+        double f0 = v[i].invA - invAobj, f1 = v[i + 1].invA - invAobj;
+        if(std::isnan(f0) || std::isnan(f1) || (f0 > 0) == (f1 > 0))
+            continue;
+        if(std::fabs(v[i].invA - v[i + 1].invA) > 0.5) // polo de 1/a (a = 0): no es un cruce real
+            continue;
+        double p = biseccion(fA, v[i].p1, v[i + 1].p1, f0, s.tolP1);
+        out.push_back({"scatlen", v[i].nLig, evaluarS(c, s, p)});
+    }
+    // (B) maximo de delta(E)
+    auto fB = [&](double p1) {
+        double Ep, dm;
+        picoDelta(c, s, p1, Ep, dm);
+        return (std::isnan(Ep) || dm < s.deltaMaxMin) ? std::nan("") : Ep - obj;
+    };
+    double EpMax = -1;
+    for(auto& q : v)
+        if(!std::isnan(q.Epico) && q.dmax >= s.deltaMaxMin)
+            EpMax = std::max(EpMax, q.Epico);
+    for(size_t i = 0; i + 1 < v.size(); ++i)
+    {
+        auto ok = [&](const PuntoS& q) { return !std::isnan(q.Epico) && q.dmax >= s.deltaMaxMin; };
+        if(!ok(v[i]) || !ok(v[i + 1]) || std::fabs(v[i].Epico - v[i + 1].Epico) > s.saltoMax)
+            continue;
+        double f0 = v[i].Epico - obj, f1 = v[i + 1].Epico - obj;
+        if((f0 > 0) == (f1 > 0))
+            continue;
+        double p = biseccion(fB, v[i].p1, v[i + 1].p1, f0, s.tolP1);
+        out.push_back({"picoDelta", v[i].nLig, evaluarS(c, s, p)});
+    }
+    if(EpMax < obj)
+        std::cout << "  AVISO: el maximo de delta nunca llega a E_obj (E_pico max = " << EpMax << " MeV con delta_max >= "
+                  << s.deltaMaxMin << " grados): el modelo monoparticular no da ese pico.\n";
+    if(obj > 0.3)
+        std::cout << "  AVISO: E_obj alta -> a pequena; el ajuste a k bajos (ERE) es poco fiable aqui.\n";
+    for(auto& x : out)
+        std::cout << "   [" << x.criterio << "] p1 = " << std::fixed << std::setprecision(4) << x.p.p1
+                  << " MeV  a = " << 1.0 / x.p.invA << " fm  r0 = " << x.p.r0 << " fm  E_pico = " << x.p.Epico
+                  << " MeV  delta_max = " << std::setprecision(2) << x.p.dmax << " deg  (s ligados: " << x.nLig
+                  << ")\n"
+                  << std::defaultfloat << std::setprecision(6);
+    return out;
+}
+
+static void ondaS(const Config& c, const std::vector<double>& listaEx)
+{
+    ConfigS s;
+    std::cout << "\n################ ONDA S (L=0, j=1/2) ################\n";
+    auto v = barridoS(c, s);
+    // ultimo punto con 1/a < 0 (estado virtual) antes de que aparezca un estado ligado en cada rama
+    for(size_t i = 0; i + 1 < v.size(); ++i)
+        if(v[i + 1].nLig > v[i].nLig)
+        {
+            std::ostringstream nom;
+            nom << "curvas_s_rama" << v[i].nLig << ".dat";
+            curvasS(c, s, v[i].p1, nom.str());
+        }
+    std::ofstream res("resultados_profundidad_s.txt");
+    res << "# criterio Ex E_obj nLigados p1(MeV) a(fm) r0(fm) E_pico(MeV) delta_max(deg)\n";
+    for(double Ex : listaEx)
+        for(auto& x : buscarS(c, s, v, Ex))
+            res << x.criterio << " " << Ex << " " << Ex - c.Sn << " " << x.nLig << " " << x.p.p1 << " "
+                << 1.0 / x.p.invA << " " << x.p.r0 << " " << x.p.Epico << " " << x.p.dmax << "\n";
+    std::cout << "\nResultados onda s en resultados_profundidad_s.txt\n";
+}
+
 // ============================ MAIN =========================================
-void search_depth()
+// soloOndaS = true: solo L=0 (root -l -q 'search_depth.cxx(true)')
+void search_depth(bool soloOndaS = false)
 {
     Config c;
     // Uso: ./buscar_profundidad [inflexion | 90 | ambos]     (por defecto: inflexion)
@@ -535,7 +807,11 @@ void search_depth()
 
     // (L, j): por defecto j = L + 1/2. Anade j = L - 1/2 si lo necesitas.
     std::vector<Caso> casos = {{1, 1.5}, {1, 0.5}, {2, 2.5}, {2, 1.5}, {3, 3.5}};
-    std::vector<double> listaEx = {2.255, 2.83, 3.17, 3.91, 4.57, 5.45, 5.94, 6.53, 7.80, 8.63};
+    std::vector<double> listaEx = {2.255, 2.83, 2.85, 3.17, 3.91, 4.3, 4.57, 5.45, 5.94, 6.53, 7.80, 8.63};
+
+    ondaS(c, listaEx); // L = 0: longitud de dispersion + pico de delta (ver ONDA S arriba)
+    if(soloOndaS)
+        return;
 
     std::ofstream res("resultados_profundidad.txt");
     res << "# criterio L j Ex E_obj rama p1(MeV) E_res(MeV) Gamma(MeV) E_otro_criterio(MeV)\n";

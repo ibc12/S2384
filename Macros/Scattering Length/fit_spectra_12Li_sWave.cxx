@@ -91,7 +91,7 @@ double SWaveSpectrum(double* x, double* par)
     double sin_delta = 1.0 / TMath::Sqrt(1.0 + cot_delta * cot_delta);
     double cos_delta = cot_delta / TMath::Sqrt(1.0 + cot_delta * cot_delta);
 
-    double bracket = (1.0 / (k * k + knf * knf)) * cos_delta + (k / knf) * sin_delta;
+    double bracket = (1.0 / (k * k + knf * knf)) * (cos_delta + (k / knf) * sin_delta);
 
     return knf * bracket * bracket;
 }
@@ -232,13 +232,14 @@ void fit_spectra_12Li_sWave()
     // Reasonable limits for the free parameters (adjust if needed)
     fit_func->SetParLimits(0, 0.0, 1e6 * amp_guess);
     fit_func->SetParLimits(1, -500, -0.5); // Scattering length is typically negative
+    fit_func->SetParLimits(2, 1, 100);
     fit_func->SetParLimits(5, 0.0, 100.0 * amp_guess);
 
     // Fix all parameters except Amplitude_sig, as, and Amplitude_PS
-    fit_func->FixParameter(2, 3.0);   // r0
-    fit_func->FixParameter(3, 0.370); // eps (S2n of prejectile, 11Li)
-    fit_func->FixParameter(4, 0.14);  // sigma_res
-    fit_func->FixParameter(6, -0.120);   // Sn  Sn(12Li -> 11Li+n) value in MeV
+    // fit_func->FixParameter(2, 3.0);    // r0
+    fit_func->FixParameter(3, 0.370);  // eps (S2n of prejectile, 11Li)
+    fit_func->FixParameter(4, 0.14);   // sigma_res
+    fit_func->FixParameter(6, -0.120); // Sn  Sn(12Li -> 11Li+n) value in MeV
 
     // --- Perform the fit ---
     // "R" = use the function range, "S" = return a TFitResultPtr.
