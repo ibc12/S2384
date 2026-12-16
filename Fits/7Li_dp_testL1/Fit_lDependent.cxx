@@ -76,7 +76,7 @@ void Fit_lDependent()
     inter.EvalSigma(sigmas.GetGraph());
     inter.SetFixAll(2, true);               // fix all sigmas
     inter.SetBounds("v0", 3, {0.005, 0.1}); // gamma bounds
-    inter.SetBounds("v1", 0, {1, 1000});
+    inter.SetBounds("v1", 0, {5, 1000});
     inter.SetBounds("v1", 3, {0.1, 2});
     inter.SetBounds("v2", 3, {0.5, 1.5}); // gamma bounds
     inter.SetBounds("v3", 3, {0.001, 1});

@@ -3,3 +3,8 @@
 *.root
 
 configs/data.conf
+
+# ACLiC build products
+*_cxx.so
+*_cxx.d
+*_ACLiC_dict_rdict.pcm

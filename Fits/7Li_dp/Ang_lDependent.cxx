@@ -94,6 +94,7 @@ void Ang_lDependent(bool isLab = false)
     Angular::Fitter fitter {&ivs};
     fitter.SetAllowFreeMean(true);
     fitter.SetFreeMeanRange(0.15);
+    fitter.SetAllowFreeAmp(true);
     fitter.Configure("./Outputs/fit_lDependent.root");
     double R {(std::pow(7, 1. / 3.) + std::pow(1, 1. / 3.)) * 1.25}; // interaction radius in fm, with r0 = 1.25 fm
     double mu {7 * 1. / (7 + 1) * 931.5};                            // reduced mass in MeV/c^2
