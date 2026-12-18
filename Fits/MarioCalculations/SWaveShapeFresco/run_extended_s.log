@@ -1,0 +1,64 @@
+runs/a-10.31_ext: 20 bines en 10 chunks
+FRESCO en /media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/runs/a-10.31_ext con 12 procesos
+  hecho chunk09
+  hecho chunk03
+  hecho chunk06
+  hecho chunk01
+  hecho chunk04
+  hecho chunk05
+  hecho chunk00
+  hecho chunk07
+  hecho chunk02
+  hecho chunk08
+FRESCO: 90 s
+/media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/runs/a-10.31_ext/fort.13: 20 bines de 10 chunks
+sigbu_e.out escrito en /media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/runs/a-10.31_ext
+runs/a-10.31_e9/fort.13: 180 bines de 22 chunks
+runs/a-5.38_ext: 20 bines en 10 chunks
+FRESCO en /media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/runs/a-5.38_ext con 12 procesos
+  hecho chunk07
+  hecho chunk09
+  hecho chunk04
+  hecho chunk06
+  hecho chunk05
+  hecho chunk01
+  hecho chunk02
+  hecho chunk00
+  hecho chunk08
+  hecho chunk03
+FRESCO: 89 s
+/media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/runs/a-5.38_ext/fort.13: 20 bines de 10 chunks
+sigbu_e.out escrito en /media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/runs/a-5.38_ext
+runs/a-5.38_e9/fort.13: 180 bines de 22 chunks
+runs/a-3.23_ext: 20 bines en 10 chunks
+FRESCO en /media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/runs/a-3.23_ext con 12 procesos
+  hecho chunk06
+  hecho chunk05
+  hecho chunk07
+  hecho chunk08
+  hecho chunk02
+  hecho chunk04
+  hecho chunk01
+  hecho chunk03
+  hecho chunk00
+  hecho chunk09
+FRESCO: 95 s
+/media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/runs/a-3.23_ext/fort.13: 20 bines de 10 chunks
+sigbu_e.out escrito en /media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/runs/a-3.23_ext
+runs/a-3.23_e9/fort.13: 180 bines de 22 chunks
+runs/a-1.90_ext: 20 bines en 10 chunks
+FRESCO en /media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/runs/a-1.90_ext con 12 procesos
+  hecho chunk00
+  hecho chunk06
+  hecho chunk01
+  hecho chunk05
+  hecho chunk09
+  hecho chunk04
+  hecho chunk02
+  hecho chunk03
+  hecho chunk07
+  hecho chunk08
+FRESCO: 91 s
+/media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/runs/a-1.90_ext/fort.13: 20 bines de 10 chunks
+sigbu_e.out escrito en /media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/runs/a-1.90_ext
+runs/a-1.90_e9/fort.13: 180 bines de 22 chunks

@@ -1,0 +1,40 @@
+runs/mario_l1_e9: 90 bines en 12 chunks
+FRESCO en /media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/runs/mario_l1_e9 con 12 procesos
+  hecho chunk11
+  hecho chunk08
+  hecho chunk07
+  hecho chunk10
+  hecho chunk06
+  hecho chunk09
+  hecho chunk01
+  hecho chunk02
+  hecho chunk05
+  hecho chunk00
+  hecho chunk04
+  hecho chunk03
+FRESCO: 549 s
+/media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/runs/mario_l1_e9/fort.13: 90 bines de 12 chunks
+sigbu_e.out escrito en /media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/runs/mario_l1_e9
+runs/a-10.31_ext: 20 bines en 10 chunks
+FRESCO en /media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/runs/a-10.31_ext con 12 procesos
+  hecho chunk03
+  hecho chunk02
+  hecho chunk00
+  hecho chunk09
+  hecho chunk04
+  hecho chunk08
+  hecho chunk01
+  hecho chunk05
+  hecho chunk06
+  hecho chunk07
+FRESCO: 23 s
+Traceback (most recent call last):
+  File "/media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/scripts/merge_fort13.py", line 69, in <module>
+    main()
+  File "/media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/scripts/merge_fort13.py", line 48, in main
+    title, head, parts = read_f13(fn)
+                         ^^^^^^^^^^^^
+  File "/media/data/S2384/Fits/MarioCalculations/SWaveShapeFresco/scripts/merge_fort13.py", line 28, in read_f13
+    title, head = lines[0], lines[1]
+                  ~~~~~^^^
+IndexError: list index out of range

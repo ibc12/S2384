@@ -2,22 +2,22 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.023, ECM=   0.020
-     0.5   0.000      1
+     0.5  0.1655E-10  1
  &
 # Fusion cross sections for ELAB=   0.034, ECM=   0.030
-     0.5 -0.1104E-10  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.046, ECM=   0.040
-     0.5   0.000      1
+     0.5 -0.8282E-11  1
  &
 # Fusion cross sections for ELAB=   0.057, ECM=   0.050
-     0.5   0.000      1
+     0.5  0.3313E-11  1
  &
 # Fusion cross sections for ELAB=   0.068, ECM=   0.060
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.080, ECM=   0.070
-     0.5  0.2367E-11  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.091, ECM=   0.080
      0.5   0.000      1
@@ -26,40 +26,40 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.114, ECM=   0.100
-     0.5  0.1657E-11  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.126, ECM=   0.110
-     0.5  0.1506E-11  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.137, ECM=   0.120
-     0.5 -0.2762E-11  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.148, ECM=   0.130
-     0.5   0.000      1
+     0.5  0.1275E-11  1
  &
 # Fusion cross sections for ELAB=   0.160, ECM=   0.140
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.171, ECM=   0.150
-     0.5  0.1105E-11  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.183, ECM=   0.160
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.194, ECM=   0.170
-     0.5 -0.1950E-11  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.205, ECM=   0.180
-     0.5 -0.1841E-11  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.217, ECM=   0.190
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.228, ECM=   0.200
-     0.5  0.8286E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.240, ECM=   0.209
-     0.5 -0.1578E-11  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.251, ECM=   0.219
      0.5   0.000      1
@@ -71,7 +71,7 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.285, ECM=   0.249
-     0.5  0.6629E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.297, ECM=   0.259
      0.5   0.000      1
@@ -95,16 +95,16 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.377, ECM=   0.329
-     0.5 -0.1004E-11  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.388, ECM=   0.339
-     0.5   0.000      1
+     0.5  0.9749E-12  1
  &
 # Fusion cross sections for ELAB=   0.399, ECM=   0.349
-     0.5   0.000      1
+     0.5  0.4735E-12  1
  &
 # Fusion cross sections for ELAB=   0.411, ECM=   0.359
-     0.5   0.000      1
+     0.5  0.4604E-12  1
  &
 # Fusion cross sections for ELAB=   0.422, ECM=   0.369
      0.5   0.000      1
@@ -119,16 +119,16 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.468, ECM=   0.409
-     0.5  0.4042E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.479, ECM=   0.419
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.491, ECM=   0.429
-     0.5  0.3854E-12  1
+     0.5 -0.7708E-12  1
  &
 # Fusion cross sections for ELAB=   0.502, ECM=   0.439
-     0.5  0.3767E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.513, ECM=   0.449
      0.5   0.000      1
@@ -140,7 +140,7 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.548, ECM=   0.479
-     0.5   0.000      1
+     0.5  0.3453E-12  1
  &
 # Fusion cross sections for ELAB=   0.559, ECM=   0.489
      0.5   0.000      1
@@ -149,25 +149,25 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.582, ECM=   0.509
-     0.5   0.000      1
+     0.5  0.3250E-12  1
  &
 # Fusion cross sections for ELAB=   0.593, ECM=   0.519
-     0.5  0.3187E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.605, ECM=   0.529
-     0.5  0.3127E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.616, ECM=   0.539
-     0.5  0.3069E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.628, ECM=   0.549
-     0.5  0.3013E-12  1
+     0.5  0.6027E-12  1
  &
 # Fusion cross sections for ELAB=   0.639, ECM=   0.559
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.650, ECM=   0.569
-     0.5  0.2908E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.662, ECM=   0.579
      0.5   0.000      1
@@ -179,22 +179,22 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.696, ECM=   0.608
-     0.5  0.2717E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.707, ECM=   0.618
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.719, ECM=   0.628
-     0.5  0.2631E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.730, ECM=   0.638
-     0.5  0.2590E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.742, ECM=   0.648
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.753, ECM=   0.658
-     0.5   0.000      1
+     0.5  0.2511E-12  1
  &
 # Fusion cross sections for ELAB=   0.764, ECM=   0.668
      0.5   0.000      1
@@ -203,16 +203,16 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.787, ECM=   0.688
-     0.5   0.000      1
+     0.5 -0.4804E-12  1
  &
 # Fusion cross sections for ELAB=   0.799, ECM=   0.698
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.810, ECM=   0.708
-     0.5  0.4669E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.822, ECM=   0.718
-     0.5   0.000      1
+     0.5  0.2302E-12  1
  &
 # Fusion cross sections for ELAB=   0.833, ECM=   0.728
      0.5   0.000      1
@@ -221,7 +221,7 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.856, ECM=   0.748
-     0.5   0.000      1
+     0.5 -0.4420E-12  1
  &
 # Fusion cross sections for ELAB=   0.867, ECM=   0.758
      0.5   0.000      1
@@ -245,7 +245,7 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   0.947, ECM=   0.828
-     0.5   0.000      1
+     0.5  0.1997E-12  1
  &
 # Fusion cross sections for ELAB=   0.958, ECM=   0.838
      0.5   0.000      1
@@ -263,7 +263,7 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.015, ECM=   0.888
-     0.5   0.000      1
+     0.5  0.1862E-12  1
  &
 # Fusion cross sections for ELAB=   1.027, ECM=   0.898
      0.5   0.000      1
@@ -287,25 +287,25 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.107, ECM=   0.968
-     0.5 -0.3417E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.118, ECM=   0.978
-     0.5 -0.3382E-12  1
+     0.5  0.1691E-12  1
  &
 # Fusion cross sections for ELAB=   1.130, ECM=   0.988
-     0.5  0.1674E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.141, ECM=   0.998
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.152, ECM=   1.007
-     0.5  0.1641E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.164, ECM=   1.017
-     0.5   0.000      1
+     0.5  0.1625E-12  1
  &
 # Fusion cross sections for ELAB=   1.175, ECM=   1.027
-     0.5   0.000      1
+     0.5  0.1609E-12  1
  &
 # Fusion cross sections for ELAB=   1.187, ECM=   1.037
      0.5   0.000      1
@@ -317,22 +317,22 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.221, ECM=   1.067
-     0.5  0.1549E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.232, ECM=   1.077
-     0.5  0.1535E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.244, ECM=   1.087
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.255, ECM=   1.097
-     0.5 -0.3013E-12  1
+     0.5  0.1507E-12  1
  &
 # Fusion cross sections for ELAB=   1.266, ECM=   1.107
-     0.5   0.000      1
+     0.5  0.1493E-12  1
  &
 # Fusion cross sections for ELAB=   1.278, ECM=   1.117
-     0.5   0.000      1
+     0.5 -0.2960E-12  1
  &
 # Fusion cross sections for ELAB=   1.289, ECM=   1.127
      0.5   0.000      1
@@ -341,10 +341,10 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.312, ECM=   1.147
-     0.5  0.1441E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.324, ECM=   1.157
-     0.5  0.1429E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.335, ECM=   1.167
      0.5   0.000      1
@@ -356,28 +356,28 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.369, ECM=   1.197
-     0.5   0.000      1
+     0.5 -0.2762E-12  1
  &
 # Fusion cross sections for ELAB=   1.381, ECM=   1.207
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.392, ECM=   1.217
-     0.5  0.1359E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.403, ECM=   1.227
-     0.5  0.1347E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.415, ECM=   1.237
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.426, ECM=   1.247
-     0.5 -0.2652E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.438, ECM=   1.257
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.449, ECM=   1.267
-     0.5   0.000      1
+     0.5  0.1305E-12  1
  &
 # Fusion cross sections for ELAB=   1.460, ECM=   1.277
      0.5  0.1295E-12  1
@@ -389,109 +389,109 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.495, ECM=   1.307
-     0.5   0.000      1
+     0.5  0.1265E-12  1
  &
 # Fusion cross sections for ELAB=   1.506, ECM=   1.317
-     0.5  0.1256E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.517, ECM=   1.327
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.529, ECM=   1.337
-     0.5   0.000      1
+     0.5  0.1237E-12  1
  &
 # Fusion cross sections for ELAB=   1.540, ECM=   1.347
      0.5  0.1228E-12  1
  &
 # Fusion cross sections for ELAB=   1.552, ECM=   1.357
-     0.5 -0.2437E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.563, ECM=   1.367
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.575, ECM=   1.377
-     0.5  0.1201E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.586, ECM=   1.387
-     0.5 -0.2385E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.597, ECM=   1.397
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.609, ECM=   1.406
-     0.5   0.000      1
+     0.5  0.1175E-12  1
  &
 # Fusion cross sections for ELAB=   1.620, ECM=   1.416
-     0.5   0.000      1
+     0.5 -0.2334E-12  1
  &
 # Fusion cross sections for ELAB=   1.632, ECM=   1.426
-     0.5   0.000      1
+     0.5  0.1159E-12  1
  &
 # Fusion cross sections for ELAB=   1.643, ECM=   1.436
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.654, ECM=   1.446
-     0.5   0.000      1
+     0.5  0.1143E-12  1
  &
 # Fusion cross sections for ELAB=   1.666, ECM=   1.456
-     0.5  0.1135E-12  1
- &
-# Fusion cross sections for ELAB=   1.677, ECM=   1.466
      0.5   0.000      1
  &
+# Fusion cross sections for ELAB=   1.677, ECM=   1.466
+     0.5  0.1127E-12  1
+ &
 # Fusion cross sections for ELAB=   1.689, ECM=   1.476
-     0.5 -0.2240E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.700, ECM=   1.486
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.711, ECM=   1.496
-     0.5   0.000      1
+     0.5 -0.2210E-12  1
  &
 # Fusion cross sections for ELAB=   1.723, ECM=   1.506
-     0.5   0.000      1
+     0.5  0.1098E-12  1
  &
 # Fusion cross sections for ELAB=   1.734, ECM=   1.516
-     0.5   0.000      1
+     0.5  0.1090E-12  1
  &
 # Fusion cross sections for ELAB=   1.746, ECM=   1.526
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.757, ECM=   1.536
-     0.5  0.1076E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.768, ECM=   1.546
-     0.5   0.000      1
+     0.5  0.1069E-12  1
  &
 # Fusion cross sections for ELAB=   1.780, ECM=   1.556
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.791, ECM=   1.566
-     0.5  0.1056E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.803, ECM=   1.576
-     0.5  0.2098E-12  1
+     0.5  0.1049E-12  1
  &
 # Fusion cross sections for ELAB=   1.814, ECM=   1.586
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.826, ECM=   1.596
-     0.5  0.1036E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.837, ECM=   1.606
      0.5  0.1029E-12  1
  &
 # Fusion cross sections for ELAB=   1.848, ECM=   1.616
-     0.5  0.1023E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.860, ECM=   1.626
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.871, ECM=   1.636
-     0.5   0.000      1
+     0.5  0.1011E-12  1
  &
 # Fusion cross sections for ELAB=   1.883, ECM=   1.646
-     0.5   0.000      1
+     0.5  0.1004E-12  1
  &
 # Fusion cross sections for ELAB=   1.894, ECM=   1.656
      0.5   0.000      1
@@ -503,22 +503,22 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.928, ECM=   1.686
-     0.5  0.9807E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.940, ECM=   1.696
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.951, ECM=   1.706
-     0.5  0.9692E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.962, ECM=   1.716
-     0.5  0.9636E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.974, ECM=   1.726
-     0.5 -0.1916E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.985, ECM=   1.736
-     0.5  0.9525E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   1.997, ECM=   1.746
      0.5   0.000      1
@@ -527,10 +527,10 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.020, ECM=   1.766
-     0.5   0.000      1
+     0.5 -0.1873E-12  1
  &
 # Fusion cross sections for ELAB=   2.031, ECM=   1.776
-     0.5   0.000      1
+     0.5  0.9311E-13  1
  &
 # Fusion cross sections for ELAB=   2.042, ECM=   1.786
      0.5   0.000      1
@@ -539,49 +539,49 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.065, ECM=   1.805
-     0.5  0.9157E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.077, ECM=   1.815
-     0.5   0.000      1
+     0.5  0.9107E-13  1
  &
 # Fusion cross sections for ELAB=   2.088, ECM=   1.825
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.099, ECM=   1.835
-     0.5   0.000      1
+     0.5  0.9008E-13  1
  &
 # Fusion cross sections for ELAB=   2.111, ECM=   1.845
-     0.5  0.8959E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.122, ECM=   1.855
-     0.5  0.8911E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.134, ECM=   1.865
-     0.5  0.8863E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.145, ECM=   1.875
-     0.5  0.8816E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.156, ECM=   1.885
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.168, ECM=   1.895
-     0.5   0.000      1
+     0.5  0.8723E-13  1
  &
 # Fusion cross sections for ELAB=   2.179, ECM=   1.905
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.191, ECM=   1.915
-     0.5  0.8632E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.202, ECM=   1.925
-     0.5  0.8588E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.213, ECM=   1.935
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.225, ECM=   1.945
-     0.5   0.000      1
+     0.5  0.8499E-13  1
  &
 # Fusion cross sections for ELAB=   2.236, ECM=   1.955
      0.5   0.000      1
@@ -590,22 +590,22 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.259, ECM=   1.975
-     0.5 -0.1674E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.271, ECM=   1.985
-     0.5   0.000      1
+     0.5  0.8329E-13  1
  &
 # Fusion cross sections for ELAB=   2.282, ECM=   1.995
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.293, ECM=   2.005
-     0.5   0.000      1
+     0.5  0.8246E-13  1
  &
 # Fusion cross sections for ELAB=   2.305, ECM=   2.015
-     0.5   0.000      1
+     0.5  0.8205E-13  1
  &
 # Fusion cross sections for ELAB=   2.316, ECM=   2.025
-     0.5   0.000      1
+     0.5 -0.1633E-12  1
  &
 # Fusion cross sections for ELAB=   2.328, ECM=   2.035
      0.5   0.000      1
@@ -617,10 +617,10 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.362, ECM=   2.065
-     0.5   0.000      1
+     0.5  0.8007E-13  1
  &
 # Fusion cross sections for ELAB=   2.373, ECM=   2.075
-     0.5   0.000      1
+     0.5  0.7968E-13  1
  &
 # Fusion cross sections for ELAB=   2.385, ECM=   2.085
      0.5  0.7930E-13  1
@@ -629,25 +629,25 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.407, ECM=   2.105
-     0.5   0.000      1
+     0.5  0.7855E-13  1
  &
 # Fusion cross sections for ELAB=   2.419, ECM=   2.115
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.430, ECM=   2.125
-     0.5  0.7781E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.442, ECM=   2.135
-     0.5   0.000      1
+     0.5  0.7745E-13  1
  &
 # Fusion cross sections for ELAB=   2.453, ECM=   2.145
-     0.5   0.000      1
+     0.5  0.7709E-13  1
  &
 # Fusion cross sections for ELAB=   2.464, ECM=   2.155
-     0.5   0.000      1
+     0.5 -0.1535E-12  1
  &
 # Fusion cross sections for ELAB=   2.476, ECM=   2.165
-     0.5   0.000      1
+     0.5  0.7638E-13  1
  &
 # Fusion cross sections for ELAB=   2.487, ECM=   2.175
      0.5   0.000      1
@@ -656,7 +656,7 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.510, ECM=   2.195
-     0.5   0.000      1
+     0.5  0.7534E-13  1
  &
 # Fusion cross sections for ELAB=   2.522, ECM=   2.204
      0.5   0.000      1
@@ -677,7 +677,7 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.590, ECM=   2.264
-     0.5  0.7301E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.601, ECM=   2.274
      0.5   0.000      1
@@ -686,19 +686,19 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.624, ECM=   2.294
-     0.5   0.000      1
+     0.5 -0.1441E-12  1
  &
 # Fusion cross sections for ELAB=   2.636, ECM=   2.304
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.647, ECM=   2.314
-     0.5   0.000      1
+     0.5  0.7144E-13  1
  &
 # Fusion cross sections for ELAB=   2.658, ECM=   2.324
-     0.5  0.7113E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.670, ECM=   2.334
-     0.5   0.000      1
+     0.5  0.7083E-13  1
  &
 # Fusion cross sections for ELAB=   2.681, ECM=   2.344
      0.5   0.000      1
@@ -707,19 +707,19 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.704, ECM=   2.364
-     0.5   0.000      1
+     0.5  0.6993E-13  1
  &
 # Fusion cross sections for ELAB=   2.715, ECM=   2.374
-     0.5   0.000      1
+     0.5  0.6964E-13  1
  &
 # Fusion cross sections for ELAB=   2.727, ECM=   2.384
-     0.5   0.000      1
+     0.5  0.6935E-13  1
  &
 # Fusion cross sections for ELAB=   2.738, ECM=   2.394
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.750, ECM=   2.404
-     0.5   0.000      1
+     0.5 -0.1375E-12  1
  &
 # Fusion cross sections for ELAB=   2.761, ECM=   2.414
      0.5   0.000      1
@@ -728,109 +728,109 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.784, ECM=   2.434
-     0.5   0.000      1
+     0.5  0.6793E-13  1
  &
 # Fusion cross sections for ELAB=   2.795, ECM=   2.444
-     0.5   0.000      1
+     0.5  0.6765E-13  1
  &
 # Fusion cross sections for ELAB=   2.807, ECM=   2.454
-     0.5   0.000      1
+     0.5  0.6737E-13  1
  &
 # Fusion cross sections for ELAB=   2.818, ECM=   2.464
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.830, ECM=   2.474
-     0.5  0.6683E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.841, ECM=   2.484
      0.5  0.6656E-13  1
  &
 # Fusion cross sections for ELAB=   2.852, ECM=   2.494
-     0.5   0.000      1
+     0.5  0.6630E-13  1
  &
 # Fusion cross sections for ELAB=   2.864, ECM=   2.504
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.875, ECM=   2.514
-     0.5  0.6577E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.887, ECM=   2.524
-     0.5   0.000      1
+     0.5  0.6551E-13  1
  &
 # Fusion cross sections for ELAB=   2.898, ECM=   2.534
-     0.5   0.000      1
+     0.5 -0.1305E-12  1
  &
 # Fusion cross sections for ELAB=   2.909, ECM=   2.544
-     0.5   0.000      1
+     0.5 -0.1300E-12  1
  &
 # Fusion cross sections for ELAB=   2.921, ECM=   2.554
-     0.5  0.6474E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.932, ECM=   2.564
-     0.5   0.000      1
+     0.5  0.6449E-13  1
  &
 # Fusion cross sections for ELAB=   2.944, ECM=   2.574
-     0.5  0.6424E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.955, ECM=   2.584
-     0.5   0.000      1
+     0.5  0.6399E-13  1
  &
 # Fusion cross sections for ELAB=   2.966, ECM=   2.594
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.978, ECM=   2.603
-     0.5  0.6350E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   2.989, ECM=   2.613
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.001, ECM=   2.623
-     0.5   0.000      1
+     0.5  0.6302E-13  1
  &
 # Fusion cross sections for ELAB=   3.012, ECM=   2.633
-     0.5   0.000      1
+     0.5  0.6278E-13  1
  &
 # Fusion cross sections for ELAB=   3.024, ECM=   2.643
      0.5  0.6254E-13  1
  &
 # Fusion cross sections for ELAB=   3.035, ECM=   2.653
-     0.5   0.000      1
+     0.5  0.6231E-13  1
  &
 # Fusion cross sections for ELAB=   3.046, ECM=   2.663
-     0.5  0.6207E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.058, ECM=   2.673
-     0.5   0.000      1
+     0.5 -0.1237E-12  1
  &
 # Fusion cross sections for ELAB=   3.069, ECM=   2.683
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.081, ECM=   2.693
-     0.5  0.6138E-13  1
+     0.5 -0.1228E-12  1
  &
 # Fusion cross sections for ELAB=   3.092, ECM=   2.703
-     0.5   0.000      1
+     0.5  0.6116E-13  1
  &
 # Fusion cross sections for ELAB=   3.103, ECM=   2.713
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.115, ECM=   2.723
-     0.5   0.000      1
+     0.5 -0.1214E-12  1
  &
 # Fusion cross sections for ELAB=   3.126, ECM=   2.733
-     0.5  0.6049E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.138, ECM=   2.743
-     0.5  0.6027E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.149, ECM=   2.753
-     0.5   0.000      1
+     0.5  0.6005E-13  1
  &
 # Fusion cross sections for ELAB=   3.160, ECM=   2.763
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.172, ECM=   2.773
-     0.5  0.5962E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.183, ECM=   2.783
      0.5   0.000      1
@@ -839,31 +839,31 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.206, ECM=   2.803
-     0.5   0.000      1
+     0.5  0.5898E-13  1
  &
 # Fusion cross sections for ELAB=   3.217, ECM=   2.813
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.229, ECM=   2.823
-     0.5  0.5857E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.240, ECM=   2.833
-     0.5  0.1167E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.252, ECM=   2.843
-     0.5 -0.1163E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.263, ECM=   2.853
-     0.5   0.000      1
+     0.5  0.5795E-13  1
  &
 # Fusion cross sections for ELAB=   3.275, ECM=   2.863
-     0.5  0.5775E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.286, ECM=   2.873
-     0.5   0.000      1
+     0.5  0.5755E-13  1
  &
 # Fusion cross sections for ELAB=   3.297, ECM=   2.883
-     0.5   0.000      1
+     0.5  0.5735E-13  1
  &
 # Fusion cross sections for ELAB=   3.309, ECM=   2.893
      0.5   0.000      1
@@ -872,16 +872,16 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.332, ECM=   2.913
-     0.5   0.000      1
+     0.5  0.5676E-13  1
  &
 # Fusion cross sections for ELAB=   3.343, ECM=   2.923
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.354, ECM=   2.933
-     0.5  0.1127E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.366, ECM=   2.943
-     0.5 -0.1124E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.377, ECM=   2.953
      0.5   0.000      1
@@ -893,13 +893,13 @@
      0.5  0.5562E-13  1
  &
 # Fusion cross sections for ELAB=   3.411, ECM=   2.983
-     0.5 -0.1109E-12  1
+     0.5  0.5543E-13  1
  &
 # Fusion cross sections for ELAB=   3.423, ECM=   2.993
-     0.5   0.000      1
+     0.5  0.5525E-13  1
  &
 # Fusion cross sections for ELAB=   3.434, ECM=   3.002
-     0.5   0.000      1
+     0.5  0.5506E-13  1
  &
 # Fusion cross sections for ELAB=   3.446, ECM=   3.012
      0.5   0.000      1
@@ -908,25 +908,25 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.469, ECM=   3.032
-     0.5 -0.1090E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.480, ECM=   3.042
-     0.5   0.000      1
+     0.5  0.5434E-13  1
  &
 # Fusion cross sections for ELAB=   3.491, ECM=   3.052
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.503, ECM=   3.062
-     0.5  0.5399E-13  1
+     0.5 -0.1080E-12  1
  &
 # Fusion cross sections for ELAB=   3.514, ECM=   3.072
-     0.5   0.000      1
+     0.5  0.5381E-13  1
  &
 # Fusion cross sections for ELAB=   3.526, ECM=   3.082
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.537, ECM=   3.092
-     0.5   0.000      1
+     0.5 -0.1069E-12  1
  &
 # Fusion cross sections for ELAB=   3.548, ECM=   3.102
      0.5   0.000      1
@@ -935,55 +935,55 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.571, ECM=   3.122
-     0.5 -0.1059E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.583, ECM=   3.132
-     0.5   0.000      1
+     0.5  0.5278E-13  1
  &
 # Fusion cross sections for ELAB=   3.594, ECM=   3.142
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.605, ECM=   3.152
-     0.5  0.5245E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.617, ECM=   3.162
-     0.5 -0.1046E-12  1
+     0.5  0.5228E-13  1
  &
 # Fusion cross sections for ELAB=   3.628, ECM=   3.172
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.640, ECM=   3.182
-     0.5  0.1039E-12  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.651, ECM=   3.192
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.662, ECM=   3.202
-     0.5  0.1033E-12  1
- &
-# Fusion cross sections for ELAB=   3.674, ECM=   3.212
-     0.5 -0.1029E-12  1
- &
-# Fusion cross sections for ELAB=   3.685, ECM=   3.222
-     0.5 -0.1026E-12  1
- &
-# Fusion cross sections for ELAB=   3.697, ECM=   3.232
      0.5   0.000      1
  &
+# Fusion cross sections for ELAB=   3.674, ECM=   3.212
+     0.5   0.000      1
+ &
+# Fusion cross sections for ELAB=   3.685, ECM=   3.222
+     0.5   0.000      1
+ &
+# Fusion cross sections for ELAB=   3.697, ECM=   3.232
+     0.5  0.5115E-13  1
+ &
 # Fusion cross sections for ELAB=   3.708, ECM=   3.242
-     0.5  0.5100E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.720, ECM=   3.252
-     0.5  0.5084E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.731, ECM=   3.262
-     0.5  0.5068E-13  1
+     0.5 -0.1014E-12  1
  &
 # Fusion cross sections for ELAB=   3.742, ECM=   3.272
-     0.5  0.5053E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.754, ECM=   3.282
-     0.5 -0.1008E-12  1
+     0.5  0.5038E-13  1
  &
 # Fusion cross sections for ELAB=   3.765, ECM=   3.292
      0.5   0.000      1
@@ -1010,13 +1010,13 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.856, ECM=   3.372
-     0.5   0.000      1
+     0.5 -0.9807E-13  1
  &
 # Fusion cross sections for ELAB=   3.868, ECM=   3.382
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.879, ECM=   3.392
-     0.5  0.4875E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.891, ECM=   3.401
      0.5  0.4860E-13  1
@@ -1025,10 +1025,10 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.913, ECM=   3.421
-     0.5 -0.9664E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.925, ECM=   3.431
-     0.5  0.4818E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.936, ECM=   3.441
      0.5   0.000      1
@@ -1040,31 +1040,31 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   3.971, ECM=   3.471
-     0.5   0.000      1
+     0.5  0.4763E-13  1
  &
 # Fusion cross sections for ELAB=   3.982, ECM=   3.481
-     0.5 -0.9498E-13  1
+     0.5  0.4749E-13  1
  &
 # Fusion cross sections for ELAB=   3.993, ECM=   3.491
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   4.005, ECM=   3.501
-     0.5  0.4722E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   4.016, ECM=   3.511
-     0.5 -0.9417E-13  1
+     0.5  0.4709E-13  1
  &
 # Fusion cross sections for ELAB=   4.028, ECM=   3.521
-     0.5   0.000      1
+     0.5  0.4695E-13  1
  &
 # Fusion cross sections for ELAB=   4.039, ECM=   3.531
      0.5  0.4682E-13  1
  &
 # Fusion cross sections for ELAB=   4.050, ECM=   3.541
-     0.5 -0.9337E-13  1
+     0.5  0.4669E-13  1
  &
 # Fusion cross sections for ELAB=   4.062, ECM=   3.551
-     0.5  0.4656E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   4.073, ECM=   3.561
      0.5   0.000      1
@@ -1076,10 +1076,10 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   4.107, ECM=   3.591
-     0.5  0.4604E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   4.119, ECM=   3.601
-     0.5  0.4591E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   4.130, ECM=   3.611
      0.5   0.000      1
@@ -1091,22 +1091,22 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   4.164, ECM=   3.641
-     0.5   0.000      1
+     0.5  0.4541E-13  1
  &
 # Fusion cross sections for ELAB=   4.176, ECM=   3.651
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   4.187, ECM=   3.661
-     0.5  0.4516E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   4.199, ECM=   3.671
-     0.5   0.000      1
+     0.5  0.4504E-13  1
  &
 # Fusion cross sections for ELAB=   4.210, ECM=   3.681
      0.5  0.4492E-13  1
  &
 # Fusion cross sections for ELAB=   4.222, ECM=   3.691
-     0.5   0.000      1
+     0.5 -0.8959E-13  1
  &
 # Fusion cross sections for ELAB=   4.233, ECM=   3.701
      0.5   0.000      1
@@ -1121,10 +1121,10 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   4.279, ECM=   3.741
-     0.5  0.4420E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   4.290, ECM=   3.751
-     0.5   0.000      1
+     0.5  0.4408E-13  1
  &
 # Fusion cross sections for ELAB=   4.301, ECM=   3.761
      0.5   0.000      1
@@ -1133,13 +1133,13 @@
      0.5  0.4385E-13  1
  &
 # Fusion cross sections for ELAB=   4.324, ECM=   3.781
-     0.5   0.000      1
+     0.5  0.4373E-13  1
  &
 # Fusion cross sections for ELAB=   4.336, ECM=   3.791
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   4.347, ECM=   3.800
-     0.5   0.000      1
+     0.5  0.4350E-13  1
  &
 # Fusion cross sections for ELAB=   4.358, ECM=   3.810
      0.5  0.4339E-13  1
@@ -1151,16 +1151,16 @@
      0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   4.393, ECM=   3.840
-     0.5   0.000      1
+     0.5 -0.8610E-13  1
  &
 # Fusion cross sections for ELAB=   4.404, ECM=   3.850
      0.5 -0.8588E-13  1
  &
 # Fusion cross sections for ELAB=   4.415, ECM=   3.860
-     0.5  0.4283E-13  1
+     0.5 -0.8565E-13  1
  &
 # Fusion cross sections for ELAB=   4.427, ECM=   3.870
-     0.5   0.000      1
+     0.5  0.4272E-13  1
  &
 # Fusion cross sections for ELAB=   4.438, ECM=   3.880
      0.5  0.4261E-13  1
@@ -1178,26 +1178,26 @@
      0.5  0.4217E-13  1
  &
 # Fusion cross sections for ELAB=   4.495, ECM=   3.930
-     0.5  0.4207E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   4.507, ECM=   3.940
-     0.5  0.4196E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   4.518, ECM=   3.950
-     0.5   0.000      1
+     0.5 -0.8371E-13  1
  &
 # Fusion cross sections for ELAB=   4.530, ECM=   3.960
-     0.5   0.000      1
+     0.5 -0.8350E-13  1
  &
 # Fusion cross sections for ELAB=   4.541, ECM=   3.970
-     0.5   0.000      1
+     0.5 -0.8329E-13  1
  &
 # Fusion cross sections for ELAB=   4.552, ECM=   3.980
-     0.5  0.4154E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   4.564, ECM=   3.990
-     0.5  0.4143E-13  1
+     0.5   0.000      1
  &
 # Fusion cross sections for ELAB=   4.575, ECM=   4.000
-     0.5  0.4133E-13  1
+     0.5   0.000      1
  &

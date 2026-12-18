@@ -1,0 +1,6 @@
+# BW l=0 (FitModel.cxx) vs forma s de FRESCO, area 1 en Ex = Sn + [0, 9] MeV
+# tag  | Gamma0 fijo: Er_opt rms ... | optimo global: Er Gamma0 rms | v1(2.85,0.5) rms | v4(4.6,0.65) rms
+a-10.31  | G0=0.5: Er=2.486 rms=0.916 | G0=1.0: Er=2.649 rms=0.574 | G0=2.0: Er=2.952 rms=0.325 | G0=4.0: Er=3.343 rms=0.163 | opt: Er=3.838 G0=8.653 rms=0.1084 | v1: rms=0.927 | v4: rms=0.829 |
+a-5.38   | G0=0.5: Er=3.446 rms=1.312 | G0=1.0: Er=3.633 rms=0.831 | G0=2.0: Er=3.818 rms=0.469 | G0=4.0: Er=4.045 rms=0.224 | opt: Er=4.422 G0=7.904 rms=0.1462 | v1: rms=1.318 | v4: rms=1.121 |
+a-3.23   | G0=0.5: Er=4.799 rms=1.445 | G0=1.0: Er=4.669 rms=0.912 | G0=2.0: Er=4.547 rms=0.510 | G0=4.0: Er=4.570 rms=0.236 | opt: Er=4.824 G0=7.258 rms=0.1573 | v1: rms=1.499 | v4: rms=1.226 |
+a-1.90   | G0=0.5: Er=5.234 rms=1.399 | G0=1.0: Er=5.124 rms=0.876 | G0=2.0: Er=4.990 rms=0.482 | G0=4.0: Er=4.957 rms=0.215 | opt: Er=5.133 G0=6.699 rms=0.1488 | v1: rms=1.501 | v4: rms=1.191 |

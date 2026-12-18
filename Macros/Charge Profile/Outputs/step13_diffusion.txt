@@ -1,0 +1,28 @@
+Part A: data, L1 skim (filtered). events 52080, kept (slices in [10,246]) 51747
+  fit sigma^2 = a + b z, pol1 on the TProfile in [0, 250] mm (as GetDiffusionParameters)
+  variant                          class        a [mm^2]        b [mm^2/mm]      D [um/sqrt(cm)]
+  V0 replica (3D r^{2})            all         0.797 +- 0.014   0.00453 +- 0.00010     213
+  V0 replica (3D r^{2})            eps 0-20    1.203 +- 0.077   0.00252 +- 0.00068     159
+  V0 replica (3D r^{2})            eps 20-45   0.727 +- 0.024   0.00531 +- 0.00017     231
+  V0 replica (3D r^{2})            eps 45-90   0.514 +- 0.008   0.00564 +- 0.00006     237
+  V1 horizontal r_{1}^{2} only     all         0.447 +- 0.008   0.00511 +- 0.00005     226
+  V1 horizontal r_{1}^{2} only     eps 0-20    0.625 +- 0.027   0.00352 +- 0.00022     188
+  V1 horizontal r_{1}^{2} only     eps 20-45   0.463 +- 0.013   0.00496 +- 0.00009     223
+  V1 horizontal r_{1}^{2} only     eps 45-90   0.404 +- 0.005   0.00529 +- 0.00004     230
+  V2 other component r_{2}^{2}     all         0.403 +- 0.007   -0.00099 +- 0.00005       0
+  V2 other component r_{2}^{2}     eps 0-20    0.382 +- 0.048   0.00018 +- 0.00044      43
+  V2 other component r_{2}^{2}     eps 20-45   0.270 +- 0.010   0.00029 +- 0.00008      54
+  V2 other component r_{2}^{2}     eps 45-90   0.123 +- 0.006   0.00020 +- 0.00004      45
+  V3 r_{1}^{2}, drift from pad plane all         0.412 +- 0.007   0.00505 +- 0.00005     225
+  V3 r_{1}^{2}, drift from pad plane eps 0-20    0.549 +- 0.026   0.00384 +- 0.00021     196
+  V3 r_{1}^{2}, drift from pad plane eps 20-45   0.438 +- 0.012   0.00479 +- 0.00008     219
+  V3 r_{1}^{2}, drift from pad plane eps 45-90   0.366 +- 0.005   0.00527 +- 0.00004     229
+
+Part B: pad toy. measured charge-weighted sigma^2 for true sigma_T^2 = gB d (gA = 0)
+  lambda = pad-amplitude units per mm of track; plateau ~ mid track, Bragg ~ last third (saturates)
+  gB=0.006, plateau (800/mm)                       apparent: a = 0.341 mm^2, b = 0.00512 mm^2/mm (true 0.0060, ratio 0.85); sigma^2 at 20/120/240 mm: 0.44 0.96 1.57 (true 0.12 0.72 1.44)
+  gB=0.006, Bragg (3000/mm)                        apparent: a = 0.455 mm^2, b = 0.00522 mm^2/mm (true 0.0060, ratio 0.87); sigma^2 at 20/120/240 mm: 0.55 1.09 1.71 (true 0.12 0.72 1.44)
+  gB=0.006, Bragg, no saturation                   apparent: a = 0.333 mm^2, b = 0.00574 mm^2/mm (true 0.0060, ratio 0.96); sigma^2 at 20/120/240 mm: 0.44 1.02 1.71 (true 0.12 0.72 1.44)
+  gB=0.006, plateau, no thr, no sat (pads only)    apparent: a = 0.337 mm^2, b = 0.00599 mm^2/mm (true 0.0060, ratio 1.00); sigma^2 at 20/120/240 mm: 0.46 1.06 1.77 (true 0.12 0.72 1.44)
+  gB=0.0036, plateau                               apparent: a = 0.336 mm^2, b = 0.00313 mm^2/mm (true 0.0036, ratio 0.87); sigma^2 at 20/120/240 mm: 0.39 0.71 1.09 (true 0.07 0.43 0.86)
+  gB=0.0036, Bragg                                 apparent: a = 0.440 mm^2, b = 0.00327 mm^2/mm (true 0.0036, ratio 0.91); sigma^2 at 20/120/240 mm: 0.49 0.85 1.21 (true 0.07 0.43 0.86)

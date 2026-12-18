@@ -54,7 +54,7 @@ void Fit_lDependent()
     double gamma {0.05};  // common init gamma for all voigts
     inter.AddState("g0", {200, 0, sigma});
     inter.AddState("g1", {0, 0.98, sigma});
-    inter.AddState("v0", {60, 2.2, sigma, 0.01});
+    inter.AddState("v0", {60, 2.2, sigma, 0.0323}); // 32.3 keV Gamma previosly meassured
     inter.AddState("v1", {5, 2.85, sigma, 0.5});
     inter.AddState("v2", {20, 3.3, sigma, 1});
     inter.AddState("v3", {15, 3.9, sigma, 0.65});
@@ -79,6 +79,7 @@ void Fit_lDependent()
     // inter.SetBounds("v0", 0, {20, 30});
     // inter.SetFix("ps0", 0, true);
     inter.SetBounds("v0", 3, {0.005, 0.1}); // gamma bounds
+    inter.SetFix("v0", 3, true);
     inter.SetBounds("v1", 3, {0.1, 2});
     inter.SetBounds("v2", 3, {0.5, 1.5}); // gamma bounds
     inter.SetBounds("v3", 3, {0.001, 1});
@@ -106,7 +107,7 @@ void Fit_lDependent()
     // Fitters::Model model {inter.GetNGauss(), inter.GetNVoigt(), {*hPS, *hPS2}};
     double R {(std::pow(7, 1. / 3.) + std::pow(1, 1. / 3.)) * 1.25}; // interaction radius in fm, with r0 = 1.25 fm
     double mu {7 * 1. / (7 + 1) * 931.5};                            // reduced mass in MeV/c^2
-    model.AddBWL(0, 1, 2.03262, mu, R);
+    model.AddBWL(0, 1, 2.03262 - 0.07, mu, R);
     model.AddBWL(1, 0, 2.03262, mu, R);
     model.AddBWL(2, 1, 2.03262, mu, R);
     model.AddBWL(3, 1, 2.03262, mu, R);
@@ -116,7 +117,7 @@ void Fit_lDependent()
     model.AddBWL(7, 2, 2.03262, mu, R);
     model.AddBWL(8, 1, 2.03262, mu, R);
     model.AddBWL(9, 1, 2.03262, mu, R);
-    model.SetNConvolutionPoints(4096);
+    model.SetNConvolutionPoints(4086); // or 8192
 
     // Fitters::ToggleIsLogL();
 

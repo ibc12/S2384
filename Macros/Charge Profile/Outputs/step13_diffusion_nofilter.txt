@@ -1,0 +1,19 @@
+Part A: data, L1 skim (NOT filtered). events 68784, kept (slices in [10,246]) 58050
+  fit sigma^2 = a + b z, pol1 on the TProfile in [0, 250] mm (as GetDiffusionParameters)
+  variant                          class        a [mm^2]        b [mm^2/mm]      D [um/sqrt(cm)]
+  V0 replica (3D r^2)              all         1.036 +- 0.023   0.00339 +- 0.00017     184
+  V0 replica (3D r^2)              eps 0-20    1.452 +- 0.123   0.00166 +- 0.00111     129
+  V0 replica (3D r^2)              eps 20-45   0.925 +- 0.031   0.00450 +- 0.00023     212
+  V0 replica (3D r^2)              eps 45-90   0.746 +- 0.022   0.00447 +- 0.00014     211
+  V1 horizontal r1^2 only          all         0.548 +- 0.013   0.00428 +- 0.00009     207
+  V1 horizontal r1^2 only          eps 0-20    0.709 +- 0.041   0.00296 +- 0.00036     172
+  V1 horizontal r1^2 only          eps 20-45   0.545 +- 0.017   0.00420 +- 0.00013     205
+  V1 horizontal r1^2 only          eps 45-90   0.545 +- 0.016   0.00430 +- 0.00010     207
+  V2 other component r2^2          all         0.418 +- 0.012   -0.00040 +- 0.00010       0
+  V2 other component r2^2          eps 0-20    0.832 +- 0.098   -0.00260 +- 0.00087       0
+  V2 other component r2^2          eps 20-45   0.346 +- 0.016   0.00051 +- 0.00012      72
+  V2 other component r2^2          eps 45-90   0.188 +- 0.009   0.00018 +- 0.00007      43
+  V3 r1^2, drift from pad plane    all         0.540 +- 0.015   0.00413 +- 0.00010     203
+  V3 r1^2, drift from pad plane    eps 0-20    0.635 +- 0.040   0.00327 +- 0.00032     181
+  V3 r1^2, drift from pad plane    eps 20-45   0.564 +- 0.019   0.00388 +- 0.00013     197
+  V3 r1^2, drift from pad plane    eps 45-90   0.475 +- 0.013   0.00452 +- 0.00009     213

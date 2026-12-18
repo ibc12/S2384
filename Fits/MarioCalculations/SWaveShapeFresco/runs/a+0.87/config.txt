@@ -1,0 +1,16 @@
+tag a+0.87
+p1 46.5376
+J 1.0
+emin 0.0
+emax 8.0
+de 0.05
+isc 2
+nk 100
+l 0
+j 0.5
+parity -1
+rnl 25.0
+nbins 160
+nchunks 12
+Sn 2.03262
+Qgs -0.19194999999999984

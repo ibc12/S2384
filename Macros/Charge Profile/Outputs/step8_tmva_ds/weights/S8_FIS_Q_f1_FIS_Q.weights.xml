@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<MethodSetup Method="Fisher::FIS_Q">
+  <GeneralInfo>
+    <Info name="TMVA Release" value="4.2.1 [262657]"/>
+    <Info name="ROOT Release" value="6.32/06 [401414]"/>
+    <Info name="Creator" value="ivan"/>
+    <Info name="Date" value="Thu Dec 17 22:08:58 2026"/>
+    <Info name="Host" value="Linux e5babb766862 4.18.0-553.16.1.el8_10.x86_64 #1 SMP Thu Aug 8 07:11:46 EDT 2024 x86_64 x86_64 x86_64 GNU/Linux"/>
+    <Info name="Dir" value="/media/data/S2384/Macros/Charge Profile"/>
+    <Info name="Training events" value="16114"/>
+    <Info name="TrainingTime" value="5.73611259e-03"/>
+    <Info name="AnalysisType" value="Classification"/>
+  </GeneralInfo>
+  <Options>
+    <Option name="V" modified="Yes">False</Option>
+    <Option name="VerbosityLevel" modified="No">Default</Option>
+    <Option name="VarTransform" modified="No">None</Option>
+    <Option name="H" modified="Yes">False</Option>
+    <Option name="CreateMVAPdfs" modified="No">False</Option>
+    <Option name="IgnoreNegWeightsInTraining" modified="No">False</Option>
+    <Option name="Method" modified="No">Fisher</Option>
+  </Options>
+  <Variables NVar="7">
+    <Variable VarIndex="0" Expression="eps" Label="eps" Title="eps" Unit="" Internal="eps" Type="D" Min="5.16627496e-03" Max="7.44360046e+01"/>
+    <Variable VarIndex="1" Expression="z_lQE" Label="z_lQE" Title="z_lQE" Unit="" Internal="z_lQE" Type="D" Min="-5.00000000e+00" Max="2.10927653e+00"/>
+    <Variable VarIndex="2" Expression="z_lQcE" Label="z_lQcE" Title="z_lQcE" Unit="" Internal="z_lQcE" Type="D" Min="-5.00000000e+00" Max="2.26875877e+00"/>
+    <Variable VarIndex="3" Expression="z_lgP" Label="z_lgP" Title="z_lgP" Unit="" Internal="z_lgP" Type="D" Min="-5.00000000e+00" Max="1.94200718e+00"/>
+    <Variable VarIndex="4" Expression="z_lgPmean" Label="z_lgPmean" Title="z_lgPmean" Unit="" Internal="z_lgPmean" Type="D" Min="-5.00000000e+00" Max="1.95443249e+00"/>
+    <Variable VarIndex="5" Expression="z_lgPfar" Label="z_lgPfar" Title="z_lgPfar" Unit="" Internal="z_lgPfar" Type="D" Min="-5.00000000e+00" Max="1.95662832e+00"/>
+    <Variable VarIndex="6" Expression="z_lgPnear" Label="z_lgPnear" Title="z_lgPnear" Unit="" Internal="z_lgPnear" Type="D" Min="-5.00000000e+00" Max="2.03714371e+00"/>
+  </Variables>
+  <Spectators NSpec="0"/>
+  <Classes NClass="2">
+    <Class Name="Background" Index="0"/>
+    <Class Name="Signal" Index="1"/>
+  </Classes>
+  <Transformations NTransformations="0"/>
+  <MVAPdfs/>
+  <Weights NCoeff="8">
+    <Coefficient Index="0" Value="1.1926005095169123e+00"/>
+    <Coefficient Index="1" Value="8.8110806908167974e-04"/>
+    <Coefficient Index="2" Value="2.5905771617413973e+00"/>
+    <Coefficient Index="3" Value="-3.0031249128448332e+00"/>
+    <Coefficient Index="4" Value="4.0900722164229242e-01"/>
+    <Coefficient Index="5" Value="8.7870493941578598e-01"/>
+    <Coefficient Index="6" Value="-1.9759841698571137e+00"/>
+    <Coefficient Index="7" Value="-1.4513792703782324e+00"/>
+  </Weights>
+</MethodSetup>

@@ -1,0 +1,287 @@
+<h1>Forma en energía de la onda s en <sup>7</sup>Li(d,p)<sup>8</sup>Li a partir de bines de FRESCO</h1>
+<p class="sub">Implementación de la propuesta de Mario (correo sobre la forma de la s-wave del paper de knockout) &mdash;
+carpeta <code>Fits/MarioCalculations/SWaveShapeFresco</code></p>
+
+<h2>1. Qué dice el correo</h2>
+<p>La pregunta era si se podía usar para la onda s del <sup>8</sup>Li la misma forma que en el paper de knockout
+(Johansson et&nbsp;al., NPA 842 (2010) 15, Ecs. 1 y 2), que es la que está implementada en
+<code>Macros/Scattering Length/test_s_wave_epsilon.cxx</code>:</p>
+<div class="eq">(1)&nbsp;&nbsp; d&sigma;/dE &prop; k&nbsp;[ (cos&delta; + (&kappa;/k) sin&delta;) / (&kappa;<sup>2</sup> + k<sup>2</sup>) ]<sup>2</sup>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (2)&nbsp;&nbsp; k cot&delta; = &minus;1/a + r<sub>0</sub>k<sup>2</sup>/2</div>
+<p>Puntos de la respuesta de Mario:</p>
+<ol>
+<li><b>La Ec. 1 no es aplicable al transfer.</b> Supone que el neutrón ya estaba en onda s en el estado inicial
+(f.o. &prop; e<sup>&minus;&kappa;r</sup>/r, caso del <sup>11</sup>Li) y que el elemento de matriz se reduce al solapamiento
+de las partes radiales inicial y final <i>en la misma coordenada</i>. Eso sólo vale si inicial y final tienen el mismo
+momento angular y el proceso puede verse como una excitación del núcleo (en cierto modo, un (p,pn): excitación del
+<sup>10</sup>Li desde el estado que tenía dentro del <sup>11</sup>Li). En <sup>7</sup>Li(d,p) el neutrón viene del deuterón:
+no hay tal solapamiento.</li>
+<li><b>La Ec. 2 (alcance efectivo) sigue siendo válida</b>, pero no da por sí sola la forma de la distribución en energía.</li>
+<li>Una forma funcional sencilla (propuesta por GEMINI) es
+<div class="eq">f(E) = &radic;E / [ (E &minus; E<sub>0</sub>)<sup>2</sup> + g E ]</div>
+es decir, una Breit&ndash;Wigner con anchura &prop; &radic;E.</li>
+<li><b>Lo recomendado</b>: no suponer forma. Calcular con FRESCO la sección eficaz a muchos bines de continuo
+contiguos (en <b>prior</b>, por eso es lento), correr <code>averg &lt; fort.13</code>, que da
+<code>sigbu_e.out</code> = d&sigma;/dE, y como en el transfer la energía puede salir desplazada por el Q,
+mover los puntos a las energías nominales de los bines (restar una constante a las x).</li>
+</ol>
+<p>Este documento implementa el punto 4 para la onda s (n + <sup>7</sup>Li, l = 0) y ajusta el resultado con la forma del
+punto 3 para ver si es una buena parametrización.</p>
+
+<h2>2. Fundamento: el continuo discretizado en bines</h2>
+<p>El estado final <sup>8</sup>Li* = n + <sup>7</sup>Li no ligado se describe con <b>bines</b>: paquetes de ondas de scattering
+n+<sup>7</sup>Li promediados en un intervalo de momento [k<sub>1</sub>, k<sub>2</sub>]:</p>
+<div class="eq">&phi;<sub>bin</sub>(r) = &radic;(2/&pi;N) &int;<sub>k<sub>1</sub></sub><sup>k<sub>2</sub></sup> w(k) u<sub>k</sub>(r) dk ,
+&nbsp;&nbsp; N = &int; |w(k)|<sup>2</sup> dk</div>
+<p>Estas funciones son de cuadrado integrable, así que FRESCO las trata como "estados ligados" y calcula
+el transfer d + <sup>7</sup>Li &rarr; p + [n+<sup>7</sup>Li]<sub>bin</sub> como a cualquier estado. Para bines estrechos,
+&sigma;<sub>bin</sub>/&Delta;E<sub>bin</sub> &rarr; d&sigma;/dE en el centro del bin, independientemente del peso w(k).
+Con muchos bines contiguos se reconstruye la distribución en energía <b>sin suponer forma funcional</b>: sale de la
+dinámica (pozo n+<sup>7</sup>Li, factor de forma del deuterón, potenciales ópticos, Q de cada bin...).</p>
+<p>En el input, cada bin es un <code>&amp;Overlap</code> con <code>be &lt; 0</code>. Del código de FRESCO
+(<code>frxx5.f</code>): con <code>er &lt; 0</code> el bin va de E<sub>min</sub> = &minus;be &minus; |er|/2 a
+E<sub>max</sub> = E<sub>min</sub> + |er| (en MeV, c.m. n+<sup>7</sup>Li), con <code>nk</code> puntos de integración en k.
+<code>isc</code> fija el peso: 2 &rarr; e<sup>&minus;i&delta;</sup> (recomendado en el manual para continuo no resonante),
+4 &rarr; T(k)<sup>*</sup> = sin&delta; e<sup>&minus;i&delta;</sup> (recomendado para resonancias, el que usó Mario para el 3<sup>+</sup>).</p>
+<p><b>Por qué prior.</b> En post la interacción de transfer es V<sub>n7Li</sub>, que actúa sobre el bin (f.o. de largo
+alcance) y la integral converge mal; en prior es V<sub>np</sub> + (U<sub>p7Li</sub> &minus; U<sub>p8Li</sub>), que actúa sobre
+el deuterón, de corto alcance. En el input: <code>&amp;Coupling kind=7 ip1=1 ... ip3=5</code>, con kp=5 el potencial
+core&ndash;core p+<sup>7</sup>Li. La entrada es ADWA (Johnson&ndash;Tandy) leída de <code>fort.4</code> (<code>shape=9</code>).</p>
+<p><b>averg.f.</b> Lee <code>fort.13</code> (&sigma; integrada de cada estado), agrupa los estados por J<sup>&pi;</sup> y para cada bin
+escribe en <code>sigbu_e.out</code>: x = E<sub>x</sub> &minus; BE<sub>proj</sub>, &sigma;<sub>i</sub>/&Delta;E<sub>i</sub> (mb/MeV),
+&sigma; acumulada, borde superior y &Delta;E<sub>i</sub>.</p>
+<p><b>El desplazamiento en energía.</b> En el input de Mario las etiquetas <code>et</code> de los estados (2.292, 2.392, ...)
+no coinciden con las energías nominales de los bines (E<sub>x</sub> = S<sub>n</sub> + |be| = 2.101, 2.201, ...) y en
+<code>fort.13</code> BE<sub>proj</sub> es el be del primer bin (&minus;0.068), de modo que la x de <code>sigbu_e.out</code> está
+desplazada una constante: eso es lo que hay que restar. Además, al usar <code>et</code> + masas para el Q, el Q de cada bin
+no es exactamente el físico. Aquí lo he hecho consistente desde la entrada (sección 3), de modo que no hace falta
+corregir nada a posteriori.</p>
+
+<h2>3. Implementación</h2>
+<h3>Ficheros</h3>
+<pre>7Lidp8Li_bins.in, averg.f, fort.13, sigbu_e.out   originales de Mario (3+, onda p), sin tocar
+averg                       averg.f compilado (gfortran -O2 -std=legacy)
+fort.4_ADWA_JT              potencial ADWA del deuterón (mismo fort.4 que en 7Li(d,p)Prior y fresco_scan_s)
+scripts/make_inputs.py      genera los inputs s-wave de bines (partidos en chunks)
+scripts/run_fresco.sh       corre los chunks en paralelo, une los fort.13 y corre averg
+scripts/merge_fort13.py     une los fort.13 en el formato de averg, con BEPROJ = Sn
+scripts/run_all.sh          todos los cálculos de este documento
+scripts/analyse_shapes.py   formas normalizadas, ajustes y figuras
+scripts/make_report.py      este PDF
+ExportShapes.cxx            formas -> shapes/swave_shapes.root (TGraph + TH1D con binning Exdp_7Li)
+validation_Mario3plus/      input de Mario recalculado aquí
+runs/&lt;tag&gt;/                 cálculos s-wave: chunkNN/fresco.in|out, fort.13 unido, sigbu_e.out
+shapes/                     &lt;tag&gt;_shape.dat, fit_results.txt, swave_shapes.root
+figs/                       figuras</pre>
+
+<h3>Del input de Mario (3<sup>+</sup>, onda p) al de onda s</h3>
+<ul>
+<li>Mismo &amp;FRESCO (E<sub>lab</sub> = 14.532 MeV, rmatch = rsp = 60 fm, iter = 1), mismos potenciales ópticos
+(kp=1 ADWA, kp=2 p+<sup>8</sup>Li, kp=5 p+<sup>7</sup>Li), mismo deuterón (Reid, kp=6) y mismo acoplamiento prior.</li>
+<li>Estados del <sup>8</sup>Li: J<sup>&pi;</sup> = 1<sup>&minus;</sup> (<code>jt=1 bandt=-1</code>), como el L=0 de
+<code>comps.conf</code>; overlaps <code>l=0 j=0.5</code>. Con un pozo independiente del espín, 1<sup>&minus;</sup> y
+2<sup>&minus;</sup> (<sup>7</sup>Li 3/2<sup>&minus;</sup> &otimes; s<sub>1/2</sub>) dan la misma forma; sólo cambia la normalización.</li>
+<li>Pozo n+<sup>7</sup>Li (kp=3): Woods&ndash;Saxon r = 1.25, a = 0.65 fm, con la profundidad V<sub>0</sub> de la búsqueda por
+longitud de dispersión (<code>DepthSearcher/MyDepthSearcher/resultados_profundidad_s.txt</code>, criterio
+<code>scatlen</code>, ramal con un estado ligado, el mismo que usan los inputs <code>fresco_scan_s</code>).
+Se calculan 4 profundidades: a<sub>s</sub> = &minus;10.31, &minus;5.38 (la del L=0 a E<sub>x</sub>=2.85), &minus;3.23
+(la de E<sub>x</sub>=4.30) y &minus;1.90 fm.</li>
+<li><b>Bines</b>: 160 bines contiguos de 50 keV en E<sub>rel</sub> = [0, 8] MeV (be = &minus;0.025, &minus;0.075, ...;
+er = &minus;0.05), <code>isc=2</code>, <code>nk=100</code>.</li>
+<li><b>Energías y Q consistentes</b>: <code>qval</code> = Q<sub>gs</sub> = S<sub>n</sub> &minus; B<sub>d</sub> =
+2.03262 &minus; 2.22457 = &minus;0.19195 MeV y <code>et</code> = S<sub>n</sub> + E<sub>rel</sub> (energía nominal del bin), así que
+el Q de cada bin es el físico, Q<sub>bin</sub> = &minus;B<sub>d</sub> &minus; E<sub>rel</sub>.</li>
+<li><b>Paralelización</b>: con iter=1 (DWBA a un paso) cada estado final es independiente, así que los bines se reparten
+en 12 inputs ("chunks") que corren a la vez. Comprobado: un input con 2 bines y 2 inputs de 1 bin dan los mismos
+números en <code>fort.13</code> (1.3588E&minus;01, 1.3489E&minus;01 mb).</li>
+<li><b>Unión y averg</b>: <code>merge_fort13.py</code> junta los fort.13 ordenados en energía y escribe
+BE<sub>proj</sub> = S<sub>n</sub> en la cabecera. Como averg calcula x = E<sub>x</sub> &minus; BE<sub>proj</sub>, la primera
+columna de <code>sigbu_e.out</code> es directamente E<sub>rel</sub> = E<sub>x</sub> &minus; S<sub>n</sub>: el "restar una constante
+a las x" del correo, hecho ya en la entrada.</li>
+</ul>
+<h3>Cómo se corre</h3>
+<pre>cd Fits/MarioCalculations/SWaveShapeFresco
+scripts/run_all.sh                         # FRESCO + averg para todos los casos
+python3 scripts/analyse_shapes.py          # formas, ajustes, figuras
+root -l -b -q ExportShapes.cxx             # shapes/swave_shapes.root
+scripts/run_extended.sh                    # rango extendido: L=1 de Mario y onda s hasta Erel = 9 MeV
+python3 scripts/compare_BWL1_Mario.py      # BWL l=1 (FitModel) frente al L=1 de FRESCO (Fig. 2)
+python3 scripts/compare_BWL0_FRESCO.py     # BWL l=0 (FitModel) frente a la onda s de FRESCO (Fig. 4)
+python3 scripts/make_report.py             # este PDF
+# un caso suelto, p.ej. otra profundidad o J=2:
+python3 scripts/make_inputs.py --tag mio --p1 56.5 --J 2 --out runs/mio [--de 0.05 --emax 8 --isc 2]
+scripts/run_fresco.sh runs/mio</pre>
+<p>Tiempo: ~@@TIME@@ por caso de 160 bines con 12 núcleos.</p>
+
+<h2>4. Validación con el input de Mario</h2>
+<p>He corrido aquí el input original (<code>7Lidp8Li_bins.in</code>, 3<sup>+</sup> onda p, 24 bines de 100 keV,
+<code>nk=200</code>, <code>isc=4</code>) con el <code>fort.4</code> disponible. La forma de <code>sigbu_e.out</code> se reproduce;
+la normalización es ~3&ndash;4&nbsp;% menor (y &sigma;<sub>R</sub> de la entrada sale 887 mb frente a 806 mb en su
+<code>fort.13</code>), así que el <code>fort.4</code> (potencial ADWA) que usó Mario no es exactamente el mismo que el nuestro.
+No afecta a la forma. Ese input tardó 7 min (24 bines con <code>nk=200</code>, en serie).</p>
+<figure>@@validation_Mario.png@@<figcaption>Fig. 1. sigbu_e.out de Mario (puntos) y el recalculado aquí (línea);
+punteado: el recalculado escalado a la misma área.</figcaption></figure>
+
+<h3>Comparación con la Breit&ndash;Wigner l = 1 con penetrabilidad (FitModel)</h3>
+<p>¿Qué &Gamma;<sub>0</sub> del BWL l = 1 de <code>Physics-Classes/src/FitModel.cxx</code> reproduce la forma que da FRESCO
+para este estado? Se usa sólo la BW, sin gaussiana, con los mismos parámetros que <code>Fit_lDependent.cxx</code>:
+s = S<sub>n</sub> = 2.03262 MeV, R = 1.25(7<sup>1/3</sup>+1) = 3.64 fm, &mu; = 815 MeV:</p>
+<div class="eq">&Gamma;(E<sub>x</sub>) = &Gamma;<sub>0</sub> (E<sub>d</sub>/E<sub>r</sub>)<sup>3/2</sup> &middot;
+2E<sub>d</sub>/(E<sub>r</sub>+E<sub>d</sub>) &middot; (1+kE<sub>r</sub>)/(1+kE<sub>d</sub>), &nbsp;&nbsp;
+k = 2&mu;R<sup>2</sup>/&#8463;<sup>2</sup>, &nbsp;&nbsp;
+BW = (&Gamma;/2&pi;) / [(E<sub>x</sub>&minus;E<sub>r</sub>)<sup>2</sup> + &Gamma;<sup>2</sup>/4]</div>
+<ul>
+<li><b>Rango extendido.</b> El cálculo de Mario sólo llega a E<sub>rel</sub> = 2.37 MeV (E<sub>x</sub> = 4.4 MeV), y la cola de la
+BW pesa mucho en la normalización. Por eso he recalculado el mismo estado (3<sup>+</sup>, p<sub>3/2</sub>, pozo
+V<sub>0</sub> = 30.1061 MeV, <code>isc=4</code>, <code>nk=200</code>, bines de 0.1 MeV) hasta E<sub>rel</sub> = 9 MeV
+(<code>runs/mario_l1_e9</code>). Ese es el límite cinemático: con E<sub>d</sub> = 14.532 MeV,
+E<sub>cm</sub> + Q<sub>gs</sub> = 11.10 MeV, es decir, E<sub>rel</sub><sup>max</sup> = 9.07 MeV.
+En este cálculo uso el Q físico de cada bin (convención de la sección 3); aun así, en la zona común
+coincide con el <code>sigbu_e.out</code> de Mario (cuadrados de la Fig. 2).</li>
+<li><b>E<sub>r</sub> fija al valor del pozo.</b> He calculado con FRESCO el desfase n+<sup>7</sup>Li p<sub>3/2</sub> de ese pozo
+(<code>phaseshift_Mario_l1/</code>). &delta; = 90° en E<sub>rel</sub> = 1.297 MeV, es decir, <b>E<sub>r</sub> = E<sub>x</sub> = 3.330 MeV</b>,
+y ahí 2/(d&delta;/dE) = 2.13 MeV. La máxima pendiente está en E<sub>rel</sub> = 0.84 MeV, con 2/(d&delta;/dE) = 0.96 MeV.
+Con E<sub>r</sub> fija se barre &Gamma;<sub>0</sub>. Todas las curvas están normalizadas a área 1 en
+E<sub>x</sub> &isin; [2.08, 10.98] MeV.</li>
+</ul>
+<figure>@@BWL1_vs_Mario.png@@<figcaption>Fig. 2. Izquierda: forma l = 1 de FRESCO con el pozo de Mario hasta el límite
+cinemático (puntos), el <code>sigbu_e.out</code> original (cuadrados) y BWL l = 1 con E<sub>r</sub> = 3.330 MeV fija para varios
+&Gamma;<sub>0</sub>. Centro: el mejor &Gamma;<sub>0</sub> con E<sub>r</sub> fija; &Gamma;<sub>0</sub> = 2/(d&delta;/dE) en E<sub>r</sub>; y, como
+referencia, el ajuste con E<sub>r</sub> libre. Derecha: desfase p<sub>3/2</sub> del pozo.</figcaption></figure>
+<table style="width:60%;margin-left:auto;margin-right:auto;font-size:8.5pt">
+<tr><th>&Gamma;<sub>0</sub> [MeV] (E<sub>r</sub> = 3.330 fija)</th><td>0.5</td><td>1.0</td><td>2.0</td><td>3.0</td><td>4.0</td><td>6.0</td>
+<td><b>1.96 (óptimo)</b></td><td>2.13 (= 2/&delta;')</td></tr>
+<tr><th>rms / máx</th><td>0.38</td><td>0.17</td><td>0.091</td><td>0.12</td><td>0.16</td><td>0.23</td><td><b>0.091</b></td><td>0.093</td></tr>
+</table>
+<ul>
+<li><b>Con E<sub>r</sub> fija en el valor del pozo, el mejor valor es &Gamma;<sub>0</sub> = 1.96 MeV.</b> Prácticamente coincide con la
+anchura que da el propio desfase, 2/(d&delta;/dE)|<sub>E<sub>r</sub></sub> = 2.13 MeV: la BW con penetrabilidad es consistente con
+la dinámica del pozo. La subida desde el umbral, la posición del máximo (E<sub>x</sub> &asymp; 3.1 MeV, por debajo de
+E<sub>r</sub> por el factor de penetrabilidad) y la caída hasta E<sub>x</sub> &asymp; 4 MeV se reproducen bien.</li>
+<li>Lo que la BW no reproduce es la cola de E<sub>x</sub> &asymp; 4.5&ndash;8 MeV. FRESCO da ahí más sección eficaz (el fondo no
+resonante p de la envolvente del transfer, como en la onda s), mientras que cerca del límite cinemático la sección eficaz
+de FRESCO cae a 0 y la BW no. Al normalizar a área 1, esa cola hace que el máximo de la BW salga un ~30&nbsp;% más alto que el de FRESCO.</li>
+<li>Si se deja E<sub>r</sub> libre, el rms baja a 0.054, pero a costa de E<sub>r</sub> = 3.92 MeV y &Gamma;<sub>0</sub> = 6.2 MeV:
+parámetros que ya no corresponden a la resonancia del pozo, sino que intentan imitar la cola del transfer. En el rango
+corto de Mario (sólo hasta E<sub>x</sub> = 4.4 MeV) este efecto era aún mayor: salía E<sub>r</sub> &asymp; 3.9 MeV y
+&Gamma;<sub>0</sub> &asymp; 6.4 MeV. Es decir, en un ajuste libre E<sub>r</sub> y &Gamma;<sub>0</sub> están muy correlacionados.</li>
+</ul>
+
+<h2>5. Resultados: forma de la onda s</h2>
+<figure>@@shapes.png@@<figcaption>Fig. 3. Izquierda: d&sigma;/dE de FRESCO+averg para las 4 profundidades del pozo
+n+<sup>7</sup>Li (160 bines de 50 keV). Derecha: las mismas normalizadas a área 1 en E<sub>rel</sub> &isin; [0, 8] MeV, frente a
+E<sub>x</sub>(<sup>8</sup>Li) = S<sub>n</sub> + E<sub>rel</sub>.</figcaption></figure>
+<p><b>Lo que se ve:</b></p>
+<ul>
+<li>La onda s <b>no es un pico</b>: es una distribución que se extiende varios MeV por encima del umbral, con
+FWHM de 4&ndash;6 MeV. Tiene dos ingredientes: (i) cerca del umbral, una subida &prop; &radic;E y un máximo
+cuya altura y posición dependen de a<sub>s</sub> (el estado virtual: cuanto más negativa es a<sub>s</sub>, más alto y más cercano
+al umbral es el máximo: 0.18 MeV para a<sub>s</sub> = &minus;10.3 fm, 0.43 MeV para &minus;5.4 fm, meseta para &minus;3.2 y &minus;1.9 fm);
+(ii) una envolvente ancha, casi común a todos los casos, que cae por encima de E<sub>rel</sub> ~ 4&ndash;5 MeV. Esa caída es
+del propio transfer: al subir E<sub>rel</sub> el Q del bin es más negativo, el protón sale con menos energía y empeora el
+ajuste de momentos (momentum matching).</li>
+<li>Por encima de ~5 MeV las tres formas prácticamente coinciden en valor absoluto (Fig. 3, izquierda): ahí
+la interacción n+<sup>7</sup>Li en el estado final apenas importa y manda la cinemática del transfer.</li>
+<li>La sección eficaz integrada en [0, 8] MeV es de 6.5&ndash;8.8 mb (para J<sup>&pi;</sup> = 1<sup>&minus;</sup> y factor
+espectroscópico 1).</li>
+</ul>
+
+<h3>Comparación con la Breit&ndash;Wigner l = 0 con penetrabilidad (FitModel)</h3>
+<p>La misma comparación para la onda s, con el BWL l = 0 de <code>FitModel.cxx</code>
+(&Gamma; = &Gamma;<sub>0</sub>&radic;(E<sub>d</sub>/E<sub>r</sub>), sin gaussiana). Igual que para l = 1, he extendido los cálculos
+hasta el límite cinemático: bines de 50 keV en E<sub>rel</sub> = [8, 9] MeV (<code>rnl = 90</code> fm, porque con 25 fm FRESCO para
+cerca del límite) unidos a los de [0, 8] MeV (<code>runs/&lt;tag&gt;_e9</code>; el empalme en 8 MeV es continuo). Todo está
+normalizado a área 1 en E<sub>x</sub> = S<sub>n</sub> + [0, 9] MeV. La onda s no tiene resonancia, así que no hay una E<sub>r</sub> "física"
+que fijar: para cada &Gamma;<sub>0</sub> se optimiza E<sub>r</sub>. Como referencia se dibujan también los valores iniciales de v1
+(2.85, 0.5) y v4 (4.6, 0.65) de <code>Fit_lDependent.cxx</code>.</p>
+<figure>@@BWL0_vs_FRESCO.png@@<figcaption>Fig. 4. Forma s de FRESCO (puntos, E<sub>rel</sub> hasta 9 MeV) frente al BWL l = 0
+para &Gamma;<sub>0</sub> = 0.5, 1, 2 y 4 MeV (E<sub>r</sub> optimizada), el óptimo en (E<sub>r</sub>, &Gamma;<sub>0</sub>) y los valores iniciales de
+v1 y v4.</figcaption></figure>
+<table style="font-size:8.5pt">
+<tr><th>a<sub>s</sub> [fm]</th><th>&Gamma;<sub>0</sub>=0.5: rms</th><th>&Gamma;<sub>0</sub>=1: rms</th><th>&Gamma;<sub>0</sub>=2: rms</th>
+<th>&Gamma;<sub>0</sub>=4: rms</th><th>óptimo: E<sub>r</sub> (E<sub>x</sub>) [MeV]</th><th>óptimo: &Gamma;<sub>0</sub> [MeV]</th><th>óptimo: rms</th>
+<th>v1 (2.85, 0.5): rms</th></tr>
+<tr><td>&minus;10.31</td><td>0.92</td><td>0.57</td><td>0.32</td><td>0.16</td><td>3.84</td><td>8.7</td><td>0.108</td><td>0.93</td></tr>
+<tr><td>&minus;5.38</td><td>1.31</td><td>0.83</td><td>0.47</td><td>0.22</td><td>4.42</td><td>7.9</td><td>0.146</td><td>1.32</td></tr>
+<tr><td>&minus;3.23</td><td>1.45</td><td>0.91</td><td>0.51</td><td>0.24</td><td>4.82</td><td>7.3</td><td>0.157</td><td>1.50</td></tr>
+<tr><td>&minus;1.90</td><td>1.40</td><td>0.88</td><td>0.48</td><td>0.22</td><td>5.13</td><td>6.7</td><td>0.149</td><td>1.50</td></tr>
+</table>
+<ul>
+<li><b>Ningún BWL l = 0 reproduce la onda s de FRESCO.</b> El mejor caso deja un rms del 11&ndash;16&nbsp;% del máximo, y además con
+&Gamma;<sub>0</sub> ~ 7&ndash;9 MeV y E<sub>r</sub> ~ 4&ndash;5 MeV. El BWL siempre tiene forma de pico, mientras que FRESCO da una subida
+muy rápida desde el umbral, una meseta hasta E<sub>x</sub> ~ 6&ndash;7 MeV y una caída hasta 0 en el límite cinemático. Con el
+rango extendido el óptimo es algo más estrecho que en [0, 8] MeV (antes &Gamma;<sub>0</sub> ~ 8&ndash;12 MeV, sección 6), porque ahora
+también tiene que bajar hacia el final.</li>
+<li>Con anchuras como las del ajuste (&Gamma;<sub>0</sub> &le; 1 MeV) la diferencia es enorme (rms 0.6&ndash;1.5): un BWL l = 0
+estrecho no se parece en nada a una onda s no resonante. Es la conclusión de la sección 6, ahora vista directamente.</li>
+<li>Diferencia con l = 1: allí el pozo tiene una resonancia de verdad (&delta; cruza 90°) y la BW con penetrabilidad funciona
+con la E<sub>r</sub> y la &Gamma; del desfase; en la onda s no hay resonancia y la forma la fija el transfer.</li>
+</ul>
+
+<h3>Ajustes con formas analíticas</h3>
+<p>(A) La fórmula del correo, f = N&radic;E/[(E&minus;E<sub>0</sub>)<sup>2</sup> + gE].
+(B) El límite de interacción en el estado final (Watson&ndash;Migdal, que es el límite &epsilon; &rarr; &infin; de la Ec. 1)
+con la Ec. 2: f = N sin<sup>2</sup>&delta;/k, k cot&delta; = &minus;1/a + r<sub>0</sub>k<sup>2</sup>/2.
+Las formas están normalizadas a área 1 y el rms se da en fracción del máximo.</p>
+@@TABLE@@
+<p style="font-size:8.5pt">Columnas "A(E&lt;1.5)" y "B(E&lt;1.5)": ajustes sólo en E<sub>rel</sub> &lt; 1.5 MeV; en B(E&lt;1.5) sólo la
+normalización es libre (a y r<sub>0</sub> fijos a los del pozo). E<sub>x,r</sub> = S<sub>n</sub> + E<sub>0</sub> y
+&Gamma;<sub>0</sub> = 2&radic;(gE<sub>0</sub>) son los parámetros equivalentes del BWL l = 0 del ajuste (sección 6).</p>
+<figure>@@fits.png@@<figcaption>Fig. 5. Ajustes en todo el rango [0, 8] MeV.</figcaption></figure>
+<figure>@@fits_threshold.png@@<figcaption>Fig. 6. Ajustes restringidos a E<sub>rel</sub> &lt; 1.5 MeV. B usa a y r<sub>0</sub>
+del pozo, con sólo la normalización libre.</figcaption></figure>
+<ul>
+<li><b>En todo el rango ninguna de las dos formas funciona</b> (rms 9&ndash;16&nbsp;% del máximo): no pueden a la vez
+reproducir el máximo de umbral y la meseta+caída de la envolvente. Los parámetros salen sin sentido físico
+(E<sub>0</sub> ~ 2&ndash;3 MeV, g ~ 7&ndash;17 MeV, &Gamma;<sub>0</sub> ~ 9&ndash;12 MeV; en B r<sub>0</sub> se va al límite de 60 fm).</li>
+<li><b>Cerca del umbral (E &lt; 1.5 MeV) la fórmula A sí describe bien la forma</b> (rms 1&ndash;3&nbsp;%), pero en un
+límite degenerado: g se va al límite superior (50) y E<sub>0</sub> crece con él; la fórmula se reduce a
+&asymp; &radic;E/(c + bE), sin una "energía de resonancia" con significado. Es decir, vale como parametrización empírica de
+la subida, no como Breit&ndash;Wigner.</li>
+<li>El límite FSI puro (B) con la a<sub>s</sub> y r<sub>0</sub> del pozo da un máximo mucho más estrecho y más cercano al umbral
+que FRESCO (rms ~17&ndash;22&nbsp;%). En el transfer el factor de forma del deuterón y las distorsiones suavizan el pico del
+estado virtual: es exactamente la objeción de Mario, la forma no es sólo sin<sup>2</sup>&delta;/k.</li>
+</ul>
+<h3>Sensibilidad al peso de los bines (isc)</h3>
+<figure>@@isc_check.png@@<figcaption>Fig. 7. a<sub>s</sub> = &minus;5.38 fm con isc=2 (e<sup>&minus;i&delta;</sup>, usado en todo el documento)
+e isc=4 (T(k)<sup>*</sup>, el del input de Mario).</figcaption></figure>
+<p>Con bines de 50 keV los dos pesos dan la misma d&sigma;/dE salvo en dos sitios: el primer bin (+13&nbsp;%) y una caída
+artificial alrededor de E<sub>rel</sub> &asymp; 5 MeV con isc=4. Ahí el desfase s pasa por 0 (mod &pi;): el peso
+sin&delta; se anula dentro del bin y el bin deja de representar el continuo. isc=4 es bueno para resonancias
+(donde sin&delta; &asymp; 1), pero para una onda s no resonante lo correcto es <b>isc=2</b>, como recomienda el manual.</p>
+
+<h2>6. Relación con el BWL l = 0 del ajuste actual</h2>
+<p>En <code>Physics-Classes/src/FitModel.cxx</code>, <code>AddBWL(i, 0, Sn, mu, R)</code> usa
+&Gamma;(E) = &Gamma;<sub>0</sub>&radic;(E<sub>d</sub>/E<sub>r</sub>) (con E<sub>d</sub> = E<sub>x</sub> &minus; S<sub>n</sub>,
+E<sub>r</sub> = &mu; &minus; S<sub>n</sub>) en una Lorentziana &Gamma;/2&pi; / [(E<sub>x</sub>&minus;&mu;)<sup>2</sup> + &Gamma;<sup>2</sup>/4].
+Sustituyendo:</p>
+<div class="eq">BWL<sub>l=0</sub> &prop; &radic;E<sub>d</sub> / [ (E<sub>d</sub> &minus; E<sub>r</sub>)<sup>2</sup> + (&Gamma;<sub>0</sub><sup>2</sup>/4E<sub>r</sub>) E<sub>d</sub> ]</div>
+<p><b>Es exactamente la fórmula de GEMINI</b>, con E<sub>0</sub> = E<sub>r</sub> y g = &Gamma;<sub>0</sub><sup>2</sup>/(4E<sub>r</sub>).
+Así que probar "la fórmula del correo" no añade nada a lo que ya tienes en el ajuste. Lo que muestran los cálculos
+es que, para que esa forma imite la onda s del transfer, los parámetros tienen que irse a &Gamma;<sub>0</sub> de
+~10 MeV y E<sub>x,r</sub> ~ 4&ndash;5 MeV (tabla). Un BWL l = 0 con &Gamma; ~ 0.5 MeV en E<sub>x</sub> = 2.85 MeV (como
+v1 en <code>Fit_lDependent.cxx</code>) es mucho más estrecho que lo que da FRESCO para una onda s no resonante.
+Si en los datos hay una estructura estrecha en 2.85 MeV, una onda s sin resonancia no la produce, al menos con estos
+pozos.</p>
+
+<h2>7. Cómo usarlo en el ajuste y próximos pasos</h2>
+<ul>
+<li><code>shapes/&lt;tag&gt;_shape.dat</code>: E<sub>rel</sub>, E<sub>x</sub>, d&sigma;/dE (mb/MeV) y la forma normalizada.
+<code>root -l -b -q ExportShapes.cxx</code> &rarr; <code>shapes/swave_shapes.root</code> con <code>g_&lt;tag&gt;</code> (TGraph)
+y <code>h_&lt;tag&gt;</code> (TH1D con el binning de <code>Exdp_7Li</code>, 175 bines en [&minus;5, 25] MeV, suma 1).</li>
+<li><b>Ojo:</b> es la forma teórica, sin resolución ni aceptancia. Para meterla en <code>Fitters::Model</code> como plantilla
+(igual que <code>hPS</code>), lo correcto es generar con la simulación eventos con E<sub>x</sub> distribuida según esta forma
+(como se hace con el espacio de fases), o al menos convolucionarla con &sigma;(E<sub>x</sub>) de
+<code>sigmas_7Li_2H_1H.root</code>. Así la onda s entra con <b>una sola amplitud libre</b> y forma fija, sin E<sub>0</sub> ni &Gamma;.</li>
+<li>a<sub>s</sub> controla sobre todo los primeros ~1.5 MeV. Se puede hacer una rejilla en a<sub>s</sub> (V<sub>0</sub>) con
+<code>make_inputs.py --p1 ...</code> y elegir por &chi;<sup>2</sup> del ajuste. Para n+<sup>7</sup>Li los valores
+experimentales de las longitudes de dispersión por canal de espín (S=1: a &asymp; +0.9 fm; S=2: a &asymp; &minus;3.6 fm,
+valores de la literatura que conviene confirmar) sugieren que el caso 2<sup>&minus;</sup> estaría cerca del run a&minus;3.23;
+el 1<sup>&minus;</sup> (a &gt; 0) no está cubierto por estos runs y habría que calcularlo aparte.</li>
+<li>El rango de bines llega a E<sub>rel</sub> = 8 MeV (E<sub>x</sub> = 10 MeV, el final del rango de ajuste). Si la normalización
+sobre todo el espectro importa, conviene extenderlo (<code>--emax</code>).</li>
+<li>Limitaciones: potencial óptico del protón fijo (el del input de Mario, no depende de E<sub>x</sub>); pozo n+<sup>7</sup>Li
+independiente del espín (1<sup>&minus;</sup> y 2<sup>&minus;</sup> sólo difieren en la normalización); factor espectroscópico 1;
+DWBA a un paso.</li>
+</ul>
+

@@ -1,0 +1,10 @@
+BDT_Q     fold 0: KS(S) = 0.072  KS(B) = 0.994 | at cut 0.919: effS train 0.912 test 0.920, accB train 0.0225 test 0.0216
+BDT_Q     fold 1: KS(S) = 1.000  KS(B) = 1.000 | at cut 0.939: effS train 0.923 test 0.922, accB train 0.0220 test 0.0220
+FIS_Q     fold 0: KS(S) = 1.000  KS(B) = 0.975 | at cut 0.480: effS train 0.901 test 0.936, accB train 0.0237 test 0.0256
+FIS_Q     fold 1: KS(S) = 0.969  KS(B) = 0.999 | at cut 0.446: effS train 0.900 test 0.892, accB train 0.0248 test 0.0226
+BDT_QS    fold 0: KS(S) = 0.979  KS(B) = 0.997 | at cut 0.869: effS train 0.901 test 0.922, accB train 0.0076 test 0.0070
+BDT_QS    fold 1: KS(S) = 0.989  KS(B) = 1.000 | at cut 0.887: effS train 0.900 test 0.864, accB train 0.0060 test 0.0060
+BDT_QSPC  fold 0: KS(S) = 1.000  KS(B) = 1.000 | at cut 0.937: effS train 0.901 test 0.940, accB train 0.0009 test 0.0020
+BDT_QSPC  fold 1: KS(S) = 1.000  KS(B) = 0.999 | at cut 0.942: effS train 0.900 test 0.877, accB train 0.0012 test 0.0011
+BDT_S     fold 0: KS(S) = 0.879  KS(B) = 0.913 | at cut 0.176: effS train 0.902 test 0.907, accB train 0.0631 test 0.0642
+BDT_S     fold 1: KS(S) = 0.048  KS(B) = 0.786 | at cut 0.251: effS train 0.901 test 0.803, accB train 0.0522 test 0.0497

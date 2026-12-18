@@ -1,0 +1,16 @@
+n+7Li p3/2 phase shift, Mario well
+NAMELIST
+ &FRESCO hcm=0.05 rmatch=60.000 jtmin=1.5 jtmax=1.5 pset=-1 cutl=0.00
+     cutr=-10.00 cutc=0.00 ips=0.0000 it0=1 iter=1
+     nnu=24 chans=1 listcc=0 treneg=1
+     smats=2 xstabl=0
+     elab(1:2)= 0.005 10.0 nlab(1)= 1000 /
+ &PARTITION namep='n' massp=1.0087 zp=0 namet='7Li' masst=7.0144 zt=0 nex=1 /
+ &STATES jp=0.5 bandp=1 cpot=3 jt=0.0 bandt=1 /
+ &partition /
+ &POT kp=3 type=0 ap=7 at=0 rc=1.25 /
+ &POT kp=3 type=1 p1=30.1061 p2=1.25 p3=0.65 /
+ &POT kp=3 type=3 p1=6 p2=1.25 p3=0.65 /
+ &pot /
+ &overlap /
+ &coupling /

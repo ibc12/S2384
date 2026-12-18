@@ -1,0 +1,14 @@
+# BW l=1 (FitModel.cxx) vs FRESCO 3+ l=1 (pozo de Mario), area 1 en Ex = [2.083, 10.983] MeV
+# R=3.641 fm, mu=815.06 MeV, s=Sn=2.03262 MeV
+# Desfase p3/2 del pozo: delta=90 deg en Erel=1.297 (Ex=3.330), 2/(d delta/dE)=2.126 MeV; max. pendiente en Erel=0.843 (Ex=2.876), 2/(d delta/dE)=0.963 MeV
+# Er fija = 3.330 MeV (Ex)
+# Gamma0  rms/max
+  0.500  0.3751
+  1.000  0.1731
+  2.000  0.0914
+  3.000  0.1209
+  4.000  0.1604
+  6.000  0.2268
+  2.126  0.0927
+# optimo con Er fija: Gamma0 = 1.956 MeV, rms = 0.0913
+# referencia, Er libre: Er = 3.920 (Erel 1.887), Gamma0 = 6.214, rms = 0.0535

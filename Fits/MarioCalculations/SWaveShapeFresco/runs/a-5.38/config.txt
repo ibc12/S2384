@@ -1,0 +1,12 @@
+tag a-5.38
+p1 57.4292
+J 1.0
+emin 0.0
+emax 8.0
+de 0.05
+isc 2
+nk 100
+nbins 160
+nchunks 12
+Sn 2.03262
+Qgs -0.19194999999999984

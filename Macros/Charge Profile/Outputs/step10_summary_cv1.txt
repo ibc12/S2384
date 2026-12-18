@@ -1,0 +1,513 @@
+Loaded 52080 L1 events (0 without veto info)
+P-truth 2032   D-truth 37939
+
+CROSS-VALIDATION fold 1: calibration 26053 events, evaluation 26027 events
+=== Calibration, eps-dependent (fine bins) ===
+   RawTL     eps    0-  10 (med   5.0): nD  2958 nP  164 | d ridge @lnX=4.3: 11.729  sep(4.3) 0.312 | u: p -0.002+-0.208  d 0.999+-0.220  S=3.31
+   RawTL     eps   10-  20 (med  15.0): nD  3138 nP  177 | d ridge @lnX=4.3: 11.735  sep(4.3) 0.305 | u: p 0.009+-0.228  d 1.001+-0.214  S=3.17
+   RawTL     eps   20-  30 (med  24.9): nD  2950 nP  169 | d ridge @lnX=4.3: 11.743  sep(4.3) 0.298 | u: p 0.002+-0.244  d 1.001+-0.215  S=3.07
+   RawTL     eps   30-  40 (med  35.1): nD  2940 nP  187 | d ridge @lnX=4.3: 11.760  sep(4.3) 0.301 | u: p -0.006+-0.239  d 1.002+-0.215  S=3.13
+   RawTL     eps   40-  45 (med  42.6): nD  1490 nP   78 | d ridge @lnX=4.3: 11.752  sep(4.3) 0.292 | u: p 0.012+-0.259  d 1.001+-0.202  S=3.01
+   RawTL     eps   45-  50 (med  47.5): nD  1421 nP   74 | d ridge @lnX=4.3: 11.756  sep(4.3) 0.286 | u: p 0.003+-0.193  d 1.001+-0.207  S=3.53
+   RawTL     eps   50-  55 (med  52.4): nD  1323 nP   49 | d ridge @lnX=4.3: 11.765  sep(4.3) 0.298 | u: p -0.005+-0.198  d 1.005+-0.194  S=3.64
+   RawTL     eps   55-  60 (med  57.5): nD  1137 nP   47 | d ridge @lnX=4.3: 11.738  sep(4.3) 0.289 | u: p 0.002+-0.216  d 1.009+-0.199  S=3.43
+   RawTL     eps   60-  65 (med  62.3): nD   928 nP   23 | d ridge @lnX=4.3: 11.746  sep(4.3) 0.269 | u: p 0.005+-0.213  d 1.013+-0.226  S=3.25
+   RawTL     eps   65-  75 (med  67.5): nD   776 nP   20 | d ridge @lnX=4.3: 11.735  sep(4.3) 0.242 | u: p -0.015+-0.318  d 0.949+-0.291  S=2.23
+   RawTL     sep slope c1 = 0.0308
+   TL        eps    0-  10 (med   5.0): nD  2958 nP  164 | d ridge @lnX=4.3: 11.242  sep(4.3) 0.276 | u: p -0.001+-0.257  d 1.000+-0.239  S=2.85
+   TL        eps   10-  20 (med  15.0): nD  3138 nP  177 | d ridge @lnX=4.3: 11.242  sep(4.3) 0.273 | u: p 0.004+-0.240  d 1.007+-0.230  S=3.02
+   TL        eps   20-  30 (med  24.9): nD  2950 nP  167 | d ridge @lnX=4.3: 11.235  sep(4.3) 0.267 | u: p 0.011+-0.236  d 1.006+-0.226  S=3.05
+   TL        eps   30-  40 (med  35.1): nD  2940 nP  188 | d ridge @lnX=4.3: 11.208  sep(4.3) 0.274 | u: p 0.013+-0.257  d 1.005+-0.228  S=2.89
+   TL        eps   40-  45 (med  42.6): nD  1490 nP   78 | d ridge @lnX=4.3: 11.179  sep(4.3) 0.277 | u: p 0.002+-0.277  d 1.004+-0.211  S=2.88
+   TL        eps   45-  50 (med  47.5): nD  1421 nP   74 | d ridge @lnX=4.3: 11.142  sep(4.3) 0.267 | u: p -0.002+-0.201  d 1.002+-0.220  S=3.37
+   TL        eps   50-  55 (med  52.4): nD  1323 nP   49 | d ridge @lnX=4.3: 11.102  sep(4.3) 0.267 | u: p 0.007+-0.209  d 1.005+-0.215  S=3.33
+   TL        eps   55-  60 (med  57.5): nD  1137 nP   47 | d ridge @lnX=4.3: 11.047  sep(4.3) 0.268 | u: p -0.005+-0.253  d 1.011+-0.233  S=2.96
+   TL        eps   60-  65 (med  62.3): nD   928 nP   21 | d ridge @lnX=4.3: 10.977  sep(4.3) 0.238 | u: p 0.020+-0.251  d 1.035+-0.245  S=2.89
+   TL        eps   65-  75 (med  67.5): nD   776 nP   20 | d ridge @lnX=4.3: 10.882  sep(4.3) 0.247 | u: p -0.065+-0.317  d 0.949+-0.307  S=2.30
+   TL        sep slope c1 = 0.0294
+   TLvis     eps    0-  10 (med   5.0): nD  2958 nP  163 | d ridge @lnX=4.3: 11.302  sep(4.3) 0.288 | u: p -0.006+-0.215  d 0.995+-0.219  S=3.26
+   TLvis     eps   10-  20 (med  15.0): nD  3138 nP  176 | d ridge @lnX=4.3: 11.307  sep(4.3) 0.283 | u: p 0.005+-0.224  d 1.003+-0.212  S=3.24
+   TLvis     eps   20-  30 (med  24.9): nD  2950 nP  169 | d ridge @lnX=4.3: 11.304  sep(4.3) 0.274 | u: p 0.009+-0.238  d 1.010+-0.219  S=3.09
+   TLvis     eps   30-  40 (med  35.1): nD  2940 nP  187 | d ridge @lnX=4.3: 11.287  sep(4.3) 0.278 | u: p 0.001+-0.239  d 1.009+-0.217  S=3.12
+   TLvis     eps   40-  45 (med  42.6): nD  1490 nP   78 | d ridge @lnX=4.3: 11.268  sep(4.3) 0.267 | u: p 0.016+-0.265  d 1.005+-0.210  S=2.93
+   TLvis     eps   45-  50 (med  47.5): nD  1421 nP   74 | d ridge @lnX=4.3: 11.245  sep(4.3) 0.258 | u: p 0.011+-0.200  d 1.007+-0.212  S=3.42
+   TLvis     eps   50-  55 (med  52.4): nD  1323 nP   49 | d ridge @lnX=4.3: 11.220  sep(4.3) 0.269 | u: p -0.006+-0.202  d 1.012+-0.201  S=3.57
+   TLvis     eps   55-  60 (med  57.5): nD  1137 nP   47 | d ridge @lnX=4.3: 11.179  sep(4.3) 0.258 | u: p -0.008+-0.222  d 1.016+-0.209  S=3.36
+   TLvis     eps   60-  65 (med  62.3): nD   928 nP   23 | d ridge @lnX=4.3: 11.127  sep(4.3) 0.240 | u: p 0.000+-0.212  d 1.020+-0.239  S=3.20
+   TLvis     eps   65-  75 (med  67.5): nD   776 nP   20 | d ridge @lnX=4.3: 11.043  sep(4.3) 0.207 | u: p -0.031+-0.329  d 0.943+-0.309  S=2.16
+   TLvis     sep slope c1 = 0.0269
+   R1/2(AR)  eps    0-  10 (med   5.0): nD  2958 nP  165 | d ridge @lnX=4.3: 11.259  sep(4.3) 0.284 | u: p -0.002+-0.255  d 1.006+-0.224  S=2.97
+   R1/2(AR)  eps   10-  20 (med  15.0): nD  3138 nP  177 | d ridge @lnX=4.3: 11.256  sep(4.3) 0.279 | u: p -0.001+-0.222  d 1.010+-0.219  S=3.24
+   R1/2(AR)  eps   20-  30 (med  24.9): nD  2950 nP  166 | d ridge @lnX=4.3: 11.241  sep(4.3) 0.278 | u: p 0.008+-0.221  d 1.012+-0.215  S=3.26
+   R1/2(AR)  eps   30-  40 (med  35.1): nD  2940 nP  188 | d ridge @lnX=4.3: 11.213  sep(4.3) 0.278 | u: p 0.007+-0.241  d 1.008+-0.219  S=3.07
+   R1/2(AR)  eps   40-  45 (med  42.6): nD  1490 nP   78 | d ridge @lnX=4.3: 11.185  sep(4.3) 0.289 | u: p 0.007+-0.277  d 1.004+-0.203  S=2.90
+   R1/2(AR)  eps   45-  50 (med  47.5): nD  1421 nP   74 | d ridge @lnX=4.3: 11.148  sep(4.3) 0.277 | u: p 0.011+-0.213  d 1.000+-0.214  S=3.28
+   R1/2(AR)  eps   50-  55 (med  52.4): nD  1323 nP   49 | d ridge @lnX=4.3: 11.108  sep(4.3) 0.284 | u: p 0.000+-0.178  d 1.001+-0.209  S=3.65
+   R1/2(AR)  eps   55-  60 (med  57.5): nD  1137 nP   47 | d ridge @lnX=4.3: 11.058  sep(4.3) 0.276 | u: p 0.002+-0.252  d 1.001+-0.221  S=2.98
+   R1/2(AR)  eps   60-  65 (med  62.3): nD   928 nP   21 | d ridge @lnX=4.3: 10.990  sep(4.3) 0.248 | u: p 0.018+-0.240  d 1.037+-0.233  S=3.05
+   R1/2(AR)  eps   65-  75 (med  67.5): nD   776 nP   20 | d ridge @lnX=4.3: 10.889  sep(4.3) 0.252 | u: p -0.061+-0.302  d 0.953+-0.305  S=2.36
+   R1/2(AR)  sep slope c1 = 0.0195
+   R1/2vis(AR) eps    0-  10 (med   5.0): nD  2958 nP  164 | d ridge @lnX=4.3: 11.318  sep(4.3) 0.297 | u: p -0.005+-0.207  d 1.000+-0.208  S=3.42
+   R1/2vis(AR) eps   10-  20 (med  15.0): nD  3138 nP  176 | d ridge @lnX=4.3: 11.317  sep(4.3) 0.288 | u: p 0.007+-0.224  d 1.005+-0.204  S=3.30
+   R1/2vis(AR) eps   20-  30 (med  24.9): nD  2949 nP  169 | d ridge @lnX=4.3: 11.309  sep(4.3) 0.284 | u: p 0.001+-0.218  d 1.008+-0.205  S=3.37
+   R1/2vis(AR) eps   30-  40 (med  35.1): nD  2940 nP  187 | d ridge @lnX=4.3: 11.287  sep(4.3) 0.286 | u: p 0.005+-0.227  d 1.004+-0.207  S=3.25
+   R1/2vis(AR) eps   40-  45 (med  42.6): nD  1490 nP   78 | d ridge @lnX=4.3: 11.270  sep(4.3) 0.279 | u: p 0.010+-0.261  d 1.002+-0.206  S=2.98
+   R1/2vis(AR) eps   45-  50 (med  47.5): nD  1421 nP   74 | d ridge @lnX=4.3: 11.248  sep(4.3) 0.268 | u: p 0.003+-0.194  d 1.002+-0.204  S=3.54
+   R1/2vis(AR) eps   50-  55 (med  52.4): nD  1323 nP   49 | d ridge @lnX=4.3: 11.223  sep(4.3) 0.278 | u: p -0.006+-0.177  d 1.005+-0.199  S=3.79
+   R1/2vis(AR) eps   55-  60 (med  57.5): nD  1137 nP   47 | d ridge @lnX=4.3: 11.185  sep(4.3) 0.267 | u: p 0.009+-0.273  d 1.007+-0.201  S=2.95
+   R1/2vis(AR) eps   60-  65 (med  62.3): nD   928 nP   23 | d ridge @lnX=4.3: 11.135  sep(4.3) 0.248 | u: p -0.004+-0.226  d 1.023+-0.221  S=3.25
+   R1/2vis(AR) eps   65-  75 (med  67.5): nD   776 nP   20 | d ridge @lnX=4.3: 11.049  sep(4.3) 0.210 | u: p -0.030+-0.346  d 0.951+-0.306  S=2.12
+   R1/2vis(AR) sep slope c1 = 0.0200
+   R1/2vis(PC) eps    0-  10 (med   5.0): nD  2958 nP  164 | d ridge @lnX=4.3: 11.318  sep(4.3) 0.298 | u: p -0.005+-0.210  d 1.000+-0.206  S=3.41
+   R1/2vis(PC) eps   10-  20 (med  15.0): nD  3138 nP  176 | d ridge @lnX=4.3: 11.317  sep(4.3) 0.288 | u: p 0.007+-0.224  d 1.005+-0.200  S=3.33
+   R1/2vis(PC) eps   20-  30 (med  24.9): nD  2950 nP  169 | d ridge @lnX=4.3: 11.309  sep(4.3) 0.283 | u: p 0.005+-0.224  d 1.009+-0.204  S=3.31
+   R1/2vis(PC) eps   30-  40 (med  35.1): nD  2940 nP  187 | d ridge @lnX=4.3: 11.288  sep(4.3) 0.285 | u: p -0.002+-0.233  d 1.006+-0.206  S=3.24
+   R1/2vis(PC) eps   40-  45 (med  42.6): nD  1490 nP   78 | d ridge @lnX=4.3: 11.268  sep(4.3) 0.276 | u: p 0.008+-0.260  d 1.007+-0.199  S=3.06
+   R1/2vis(PC) eps   45-  50 (med  47.5): nD  1421 nP   74 | d ridge @lnX=4.3: 11.246  sep(4.3) 0.267 | u: p 0.007+-0.188  d 1.010+-0.197  S=3.69
+   R1/2vis(PC) eps   50-  55 (med  52.4): nD  1323 nP   49 | d ridge @lnX=4.3: 11.219  sep(4.3) 0.276 | u: p -0.003+-0.191  d 1.009+-0.184  S=3.81
+   R1/2vis(PC) eps   55-  60 (med  57.5): nD  1137 nP   47 | d ridge @lnX=4.3: 11.175  sep(4.3) 0.268 | u: p -0.008+-0.240  d 1.008+-0.184  S=3.36
+   R1/2vis(PC) eps   60-  65 (med  62.3): nD   928 nP   23 | d ridge @lnX=4.3: 11.122  sep(4.3) 0.249 | u: p 0.026+-0.218  d 1.020+-0.205  S=3.32
+   R1/2vis(PC) eps   65-  75 (med  67.5): nD   776 nP   20 | d ridge @lnX=4.3: 11.036  sep(4.3) 0.210 | u: p -0.035+-0.318  d 0.948+-0.284  S=2.31
+   R1/2vis(PC) sep slope c1 = 0.0184
+   RawTLmm   eps    0-  10 (med   5.0): nD  2958 nP  163 | d ridge @lnX=4.3: 11.301  sep(4.3) 0.289 | u: p -0.001+-0.213  d 0.996+-0.218  S=3.27
+   RawTLmm   eps   10-  20 (med  15.0): nD  3138 nP  176 | d ridge @lnX=4.3: 11.303  sep(4.3) 0.283 | u: p 0.009+-0.234  d 1.002+-0.213  S=3.14
+   RawTLmm   eps   20-  30 (med  24.9): nD  2950 nP  169 | d ridge @lnX=4.3: 11.296  sep(4.3) 0.274 | u: p 0.006+-0.237  d 1.004+-0.216  S=3.11
+   RawTLmm   eps   30-  40 (med  35.1): nD  2940 nP  187 | d ridge @lnX=4.3: 11.274  sep(4.3) 0.277 | u: p -0.000+-0.240  d 1.007+-0.215  S=3.13
+   RawTLmm   eps   40-  45 (med  42.6): nD  1490 nP   78 | d ridge @lnX=4.3: 11.256  sep(4.3) 0.267 | u: p 0.015+-0.265  d 1.002+-0.206  S=2.95
+   RawTLmm   eps   45-  50 (med  47.5): nD  1421 nP   74 | d ridge @lnX=4.3: 11.233  sep(4.3) 0.260 | u: p 0.011+-0.203  d 0.998+-0.207  S=3.41
+   RawTLmm   eps   50-  55 (med  52.4): nD  1323 nP   49 | d ridge @lnX=4.3: 11.209  sep(4.3) 0.269 | u: p -0.006+-0.201  d 1.008+-0.199  S=3.59
+   RawTLmm   eps   55-  60 (med  57.5): nD  1137 nP   47 | d ridge @lnX=4.3: 11.169  sep(4.3) 0.258 | u: p -0.008+-0.221  d 1.012+-0.207  S=3.37
+   RawTLmm   eps   60-  65 (med  62.3): nD   928 nP   23 | d ridge @lnX=4.3: 11.118  sep(4.3) 0.240 | u: p -0.001+-0.215  d 1.016+-0.235  S=3.19
+   RawTLmm   eps   65-  75 (med  67.5): nD   776 nP   20 | d ridge @lnX=4.3: 11.039  sep(4.3) 0.206 | u: p -0.031+-0.323  d 0.945+-0.305  S=2.20
+   RawTLmm   sep slope c1 = 0.0263
+   RawTLmmF  eps    0-  10 (med   5.0): nD  2958 nP  163 | d ridge @lnX=4.3: 11.301  sep(4.3) 0.289 | u: p 0.002+-0.209  d 0.997+-0.218  S=3.29
+   RawTLmmF  eps   10-  20 (med  15.0): nD  3138 nP  177 | d ridge @lnX=4.3: 11.302  sep(4.3) 0.282 | u: p 0.009+-0.230  d 1.005+-0.212  S=3.19
+   RawTLmmF  eps   20-  30 (med  24.9): nD  2950 nP  169 | d ridge @lnX=4.3: 11.295  sep(4.3) 0.277 | u: p 0.009+-0.241  d 1.007+-0.214  S=3.10
+   RawTLmmF  eps   30-  40 (med  35.1): nD  2940 nP  187 | d ridge @lnX=4.3: 11.274  sep(4.3) 0.279 | u: p -0.000+-0.231  d 1.006+-0.213  S=3.20
+   RawTLmmF  eps   40-  45 (med  42.6): nD  1490 nP   78 | d ridge @lnX=4.3: 11.257  sep(4.3) 0.267 | u: p 0.010+-0.268  d 1.003+-0.200  S=2.97
+   RawTLmmF  eps   45-  50 (med  47.5): nD  1421 nP   74 | d ridge @lnX=4.3: 11.232  sep(4.3) 0.263 | u: p 0.006+-0.227  d 1.006+-0.204  S=3.28
+   RawTLmmF  eps   50-  55 (med  52.4): nD  1323 nP   49 | d ridge @lnX=4.3: 11.210  sep(4.3) 0.269 | u: p 0.008+-0.184  d 1.005+-0.195  S=3.72
+   RawTLmmF  eps   55-  60 (med  57.5): nD  1137 nP   47 | d ridge @lnX=4.3: 11.168  sep(4.3) 0.261 | u: p -0.012+-0.230  d 1.012+-0.201  S=3.36
+   RawTLmmF  eps   60-  65 (med  62.3): nD   928 nP   23 | d ridge @lnX=4.3: 11.116  sep(4.3) 0.237 | u: p 0.003+-0.216  d 1.017+-0.230  S=3.21
+   RawTLmmF  eps   65-  75 (med  67.5): nD   776 nP   20 | d ridge @lnX=4.3: 11.038  sep(4.3) 0.208 | u: p -0.031+-0.334  d 0.941+-0.311  S=2.13
+   RawTLmmF  sep slope c1 = 0.0277
+   RawTLF    eps    0-  10 (med   5.0): nD  2958 nP  164 | d ridge @lnX=4.3: 11.729  sep(4.3) 0.311 | u: p -0.002+-0.208  d 0.999+-0.219  S=3.31
+   RawTLF    eps   10-  20 (med  15.0): nD  3138 nP  177 | d ridge @lnX=4.3: 11.734  sep(4.3) 0.304 | u: p 0.006+-0.230  d 1.001+-0.213  S=3.17
+   RawTLF    eps   20-  30 (med  24.9): nD  2950 nP  169 | d ridge @lnX=4.3: 11.745  sep(4.3) 0.299 | u: p 0.005+-0.242  d 1.001+-0.215  S=3.08
+   RawTLF    eps   30-  40 (med  35.1): nD  2940 nP  187 | d ridge @lnX=4.3: 11.759  sep(4.3) 0.301 | u: p -0.006+-0.234  d 1.002+-0.214  S=3.19
+   RawTLF    eps   40-  45 (med  42.6): nD  1490 nP   78 | d ridge @lnX=4.3: 11.752  sep(4.3) 0.291 | u: p 0.004+-0.267  d 1.004+-0.201  S=2.99
+   RawTLF    eps   45-  50 (med  47.5): nD  1421 nP   74 | d ridge @lnX=4.3: 11.756  sep(4.3) 0.284 | u: p -0.006+-0.230  d 1.005+-0.205  S=3.28
+   RawTLF    eps   50-  55 (med  52.4): nD  1323 nP   49 | d ridge @lnX=4.3: 11.762  sep(4.3) 0.298 | u: p 0.006+-0.184  d 1.004+-0.194  S=3.73
+   RawTLF    eps   55-  60 (med  57.5): nD  1137 nP   47 | d ridge @lnX=4.3: 11.740  sep(4.3) 0.289 | u: p -0.012+-0.231  d 1.009+-0.197  S=3.36
+   RawTLF    eps   60-  65 (med  62.3): nD   928 nP   23 | d ridge @lnX=4.3: 11.742  sep(4.3) 0.266 | u: p 0.005+-0.217  d 1.017+-0.223  S=3.25
+   RawTLF    eps   65-  75 (med  67.5): nD   776 nP   20 | d ridge @lnX=4.3: 11.706  sep(4.3) 0.239 | u: p -0.016+-0.325  d 0.953+-0.297  S=2.20
+   RawTLF    sep slope c1 = 0.0304
+=== Calibration, global (eps-independent) ===
+   RawTL     eps    0-  90 (med  30.1): nD 19061 nP  989 | d ridge @lnX=4.3: 11.743  sep(4.3) 0.297 | u: p 0.001+-0.244  d 1.001+-0.230  S=2.98
+   RawTL     sep slope c1 = 0.0303
+   TL        eps    0-  90 (med  30.1): nD 19061 nP  984 | d ridge @lnX=4.3: 11.177  sep(4.3) 0.251 | u: p -0.002+-0.334  d 1.028+-0.357  S=2.11
+   TL        sep slope c1 = 0.0204
+   TLvis     eps    0-  90 (med  30.1): nD 19061 nP  987 | d ridge @lnX=4.3: 11.261  sep(4.3) 0.260 | u: p -0.001+-0.279  d 1.003+-0.297  S=2.46
+   TLvis     sep slope c1 = 0.0143
+   R1/2(AR)  eps    0-  90 (med  30.1): nD 19061 nP  984 | d ridge @lnX=4.3: 11.184  sep(4.3) 0.259 | u: p 0.000+-0.335  d 1.026+-0.358  S=2.09
+   R1/2(AR)  sep slope c1 = 0.0107
+   R1/2vis(AR) eps    0-  90 (med  30.1): nD 19060 nP  986 | d ridge @lnX=4.3: 11.265  sep(4.3) 0.266 | u: p -0.001+-0.275  d 1.005+-0.297  S=2.48
+   R1/2vis(AR) sep slope c1 = 0.0070
+   R1/2vis(PC) eps    0-  90 (med  30.1): nD 19061 nP  985 | d ridge @lnX=4.3: 11.261  sep(4.3) 0.263 | u: p 0.000+-0.278  d 1.006+-0.305  S=2.44
+   R1/2vis(PC) sep slope c1 = 0.0051
+   RawTLmm   eps    0-  90 (med  30.1): nD 19061 nP  987 | d ridge @lnX=4.3: 11.251  sep(4.3) 0.258 | u: p 0.000+-0.281  d 1.006+-0.305  S=2.42
+   RawTLmm   sep slope c1 = 0.0131
+   RawTLmmF  eps    0-  90 (med  30.1): nD 19061 nP  987 | d ridge @lnX=4.3: 11.250  sep(4.3) 0.258 | u: p 0.001+-0.281  d 1.009+-0.305  S=2.43
+   RawTLmmF  sep slope c1 = 0.0132
+   RawTLF    eps    0-  90 (med  30.1): nD 19061 nP  989 | d ridge @lnX=4.3: 11.743  sep(4.3) 0.297 | u: p 0.001+-0.247  d 1.002+-0.230  S=2.97
+   RawTLF    sep slope c1 = 0.0309
+=== Calibration, SIGNED eps (+ towards cathode, - towards pad plane) ===
+   RawTL     eps  -75- -65 (med -66.9): nD   252 nP    2 | d ridge @lnX=4.3: 11.768  sep(4.3) 0.246 | u: p -0.015+-0.318  d 0.940+-0.244  S=2.38
+   RawTL     eps  -65- -60 (med -62.3): nD   393 nP   10 | d ridge @lnX=4.3: 11.694  sep(4.3) 0.269 | u: p 0.005+-0.213  d 1.012+-0.209  S=3.37
+   RawTL     eps  -60- -55 (med -57.5): nD   554 nP   22 | d ridge @lnX=4.3: 11.730  sep(4.3) 0.265 | u: p -0.007+-0.214  d 1.006+-0.193  S=3.52
+   RawTL     eps  -55- -50 (med -52.5): nD   619 nP   17 | d ridge @lnX=4.3: 11.781  sep(4.3) 0.268 | u: p 0.007+-0.168  d 1.000+-0.205  S=3.74
+   RawTL     eps  -50- -45 (med -47.6): nD   664 nP   32 | d ridge @lnX=4.3: 11.793  sep(4.3) 0.275 | u: p -0.001+-0.214  d 0.998+-0.204  S=3.38
+   RawTL     eps  -45- -40 (med -42.6): nD   724 nP   33 | d ridge @lnX=4.3: 11.783  sep(4.3) 0.268 | u: p 0.015+-0.243  d 1.003+-0.209  S=3.08
+   RawTL     eps  -40- -30 (med -35.0): nD  1520 nP   84 | d ridge @lnX=4.3: 11.776  sep(4.3) 0.290 | u: p -0.006+-0.206  d 1.006+-0.212  S=3.43
+   RawTL     eps  -30- -20 (med -25.0): nD  1457 nP   91 | d ridge @lnX=4.3: 11.761  sep(4.3) 0.295 | u: p -0.004+-0.239  d 1.005+-0.213  S=3.16
+   RawTL     eps  -20- -10 (med -14.9): nD  1588 nP   88 | d ridge @lnX=4.3: 11.754  sep(4.3) 0.297 | u: p 0.002+-0.210  d 1.004+-0.221  S=3.29
+   RawTL     eps  -10-   0 (med  -5.0): nD  1566 nP   83 | d ridge @lnX=4.3: 11.732  sep(4.3) 0.298 | u: p -0.003+-0.228  d 1.001+-0.223  S=3.15
+   RawTL     eps    0-  10 (med   5.0): nD  1392 nP   81 | d ridge @lnX=4.3: 11.726  sep(4.3) 0.320 | u: p -0.021+-0.189  d 0.995+-0.217  S=3.53
+   RawTL     eps   10-  20 (med  15.1): nD  1550 nP   89 | d ridge @lnX=4.3: 11.716  sep(4.3) 0.307 | u: p 0.010+-0.234  d 1.000+-0.206  S=3.18
+   RawTL     eps   20-  30 (med  24.9): nD  1493 nP   78 | d ridge @lnX=4.3: 11.718  sep(4.3) 0.296 | u: p 0.004+-0.240  d 0.999+-0.211  S=3.12
+   RawTL     eps   30-  40 (med  35.2): nD  1420 nP  103 | d ridge @lnX=4.3: 11.738  sep(4.3) 0.306 | u: p -0.003+-0.242  d 0.997+-0.213  S=3.11
+   RawTL     eps   40-  45 (med  42.5): nD   766 nP   45 | d ridge @lnX=4.3: 11.734  sep(4.3) 0.309 | u: p 0.003+-0.241  d 0.998+-0.185  S=3.28
+   RawTL     eps   45-  50 (med  47.4): nD   757 nP   42 | d ridge @lnX=4.3: 11.747  sep(4.3) 0.307 | u: p 0.002+-0.224  d 0.998+-0.197  S=3.34
+   RawTL     eps   50-  55 (med  52.4): nD   704 nP   32 | d ridge @lnX=4.3: 11.757  sep(4.3) 0.304 | u: p 0.005+-0.178  d 1.004+-0.194  S=3.79
+   RawTL     eps   55-  60 (med  57.6): nD   583 nP   25 | d ridge @lnX=4.3: 11.738  sep(4.3) 0.304 | u: p -0.010+-0.210  d 1.007+-0.200  S=3.51
+   RawTL     eps   60-  65 (med  62.3): nD   535 nP   13 | d ridge @lnX=4.3: 11.743  sep(4.3) 0.269 | u: p 0.005+-0.213  d 1.019+-0.203  S=3.44
+   RawTL     eps   65-  75 (med  67.9): nD   524 nP   18 | d ridge @lnX=4.3: 11.705  sep(4.3) 0.258 | u: p -0.028+-0.305  d 0.956+-0.246  S=2.51
+   RawTL     sep slope c1 = 0.0293
+   TL        eps  -75- -65 (med -66.9): nD   252 nP    2 | d ridge @lnX=4.3: 10.857  sep(4.3) 0.246 | u: p -0.065+-0.317  d 0.960+-0.293  S=2.37
+   TL        eps  -65- -60 (med -62.3): nD   393 nP    9 | d ridge @lnX=4.3: 10.971  sep(4.3) 0.239 | u: p 0.020+-0.251  d 1.029+-0.251  S=2.84
+   TL        eps  -60- -55 (med -57.5): nD   554 nP   22 | d ridge @lnX=4.3: 11.042  sep(4.3) 0.245 | u: p 0.026+-0.203  d 1.018+-0.235  S=3.19
+   TL        eps  -55- -50 (med -52.5): nD   619 nP   17 | d ridge @lnX=4.3: 11.103  sep(4.3) 0.234 | u: p 0.022+-0.276  d 1.015+-0.230  S=2.76
+   TL        eps  -50- -45 (med -47.6): nD   664 nP   32 | d ridge @lnX=4.3: 11.141  sep(4.3) 0.258 | u: p -0.021+-0.210  d 1.007+-0.230  S=3.30
+   TL        eps  -45- -40 (med -42.6): nD   724 nP   33 | d ridge @lnX=4.3: 11.180  sep(4.3) 0.240 | u: p 0.026+-0.258  d 1.011+-0.235  S=2.82
+   TL        eps  -40- -30 (med -35.0): nD  1520 nP   85 | d ridge @lnX=4.3: 11.216  sep(4.3) 0.260 | u: p 0.003+-0.211  d 1.011+-0.240  S=3.16
+   TL        eps  -30- -20 (med -25.0): nD  1457 nP   89 | d ridge @lnX=4.3: 11.244  sep(4.3) 0.269 | u: p 0.006+-0.218  d 1.007+-0.227  S=3.18
+   TL        eps  -20- -10 (med -14.9): nD  1588 nP   88 | d ridge @lnX=4.3: 11.250  sep(4.3) 0.265 | u: p -0.003+-0.212  d 1.008+-0.232  S=3.22
+   TL        eps  -10-   0 (med  -5.0): nD  1566 nP   83 | d ridge @lnX=4.3: 11.244  sep(4.3) 0.257 | u: p 0.023+-0.246  d 0.999+-0.250  S=2.78
+   TL        eps    0-  10 (med   5.0): nD  1392 nP   81 | d ridge @lnX=4.3: 11.238  sep(4.3) 0.292 | u: p -0.005+-0.210  d 0.998+-0.230  S=3.22
+   TL        eps   10-  20 (med  15.1): nD  1550 nP   89 | d ridge @lnX=4.3: 11.234  sep(4.3) 0.294 | u: p 0.001+-0.253  d 0.997+-0.218  S=2.98
+   TL        eps   20-  30 (med  24.9): nD  1493 nP   78 | d ridge @lnX=4.3: 11.224  sep(4.3) 0.272 | u: p 0.015+-0.229  d 1.004+-0.212  S=3.16
+   TL        eps   30-  40 (med  35.2): nD  1420 nP  103 | d ridge @lnX=4.3: 11.196  sep(4.3) 0.290 | u: p 0.013+-0.287  d 1.002+-0.207  S=2.79
+   TL        eps   40-  45 (med  42.5): nD   766 nP   45 | d ridge @lnX=4.3: 11.175  sep(4.3) 0.300 | u: p -0.015+-0.211  d 1.004+-0.195  S=3.54
+   TL        eps   45-  50 (med  47.4): nD   757 nP   42 | d ridge @lnX=4.3: 11.138  sep(4.3) 0.286 | u: p -0.007+-0.231  d 1.002+-0.202  S=3.29
+   TL        eps   50-  55 (med  52.4): nD   704 nP   32 | d ridge @lnX=4.3: 11.101  sep(4.3) 0.283 | u: p 0.008+-0.162  d 1.001+-0.210  S=3.75
+   TL        eps   55-  60 (med  57.6): nD   583 nP   25 | d ridge @lnX=4.3: 11.054  sep(4.3) 0.289 | u: p -0.014+-0.243  d 1.009+-0.223  S=3.10
+   TL        eps   60-  65 (med  62.3): nD   535 nP   12 | d ridge @lnX=4.3: 10.989  sep(4.3) 0.239 | u: p 0.020+-0.251  d 1.039+-0.226  S=3.01
+   TL        eps   65-  75 (med  67.9): nD   524 nP   18 | d ridge @lnX=4.3: 10.902  sep(4.3) 0.264 | u: p -0.082+-0.326  d 0.947+-0.285  S=2.38
+   TL        sep slope c1 = 0.0304
+   TLvis     eps  -75- -65 (med -66.9): nD   252 nP    2 | d ridge @lnX=4.3: 11.012  sep(4.3) 0.211 | u: p -0.031+-0.329  d 0.922+-0.261  S=2.27
+   TLvis     eps  -65- -60 (med -62.3): nD   393 nP   10 | d ridge @lnX=4.3: 11.105  sep(4.3) 0.239 | u: p 0.000+-0.212  d 1.012+-0.219  S=3.32
+   TLvis     eps  -60- -55 (med -57.5): nD   554 nP   22 | d ridge @lnX=4.3: 11.169  sep(4.3) 0.235 | u: p -0.002+-0.216  d 1.022+-0.208  S=3.42
+   TLvis     eps  -55- -50 (med -52.5): nD   619 nP   17 | d ridge @lnX=4.3: 11.219  sep(4.3) 0.255 | u: p 0.052+-0.160  d 1.011+-0.205  S=3.69
+   TLvis     eps  -50- -45 (med -47.6): nD   664 nP   32 | d ridge @lnX=4.3: 11.247  sep(4.3) 0.249 | u: p 0.003+-0.203  d 1.010+-0.211  S=3.43
+   TLvis     eps  -45- -40 (med -42.6): nD   724 nP   33 | d ridge @lnX=4.3: 11.275  sep(4.3) 0.244 | u: p 0.020+-0.252  d 1.014+-0.227  S=2.93
+   TLvis     eps  -40- -30 (med -35.0): nD  1520 nP   84 | d ridge @lnX=4.3: 11.299  sep(4.3) 0.269 | u: p 0.001+-0.204  d 1.012+-0.217  S=3.39
+   TLvis     eps  -30- -20 (med -25.0): nD  1457 nP   91 | d ridge @lnX=4.3: 11.317  sep(4.3) 0.276 | u: p 0.000+-0.227  d 1.008+-0.217  S=3.21
+   TLvis     eps  -20- -10 (med -14.9): nD  1588 nP   87 | d ridge @lnX=4.3: 11.317  sep(4.3) 0.277 | u: p 0.007+-0.210  d 1.002+-0.220  S=3.27
+   TLvis     eps  -10-   0 (med  -5.0): nD  1566 nP   82 | d ridge @lnX=4.3: 11.305  sep(4.3) 0.279 | u: p 0.010+-0.221  d 0.998+-0.221  S=3.16
+   TLvis     eps    0-  10 (med   5.0): nD  1392 nP   81 | d ridge @lnX=4.3: 11.299  sep(4.3) 0.298 | u: p -0.017+-0.192  d 0.993+-0.217  S=3.49
+   TLvis     eps   10-  20 (med  15.1): nD  1550 nP   89 | d ridge @lnX=4.3: 11.297  sep(4.3) 0.287 | u: p -0.002+-0.222  d 1.000+-0.207  S=3.30
+   TLvis     eps   20-  30 (med  24.9): nD  1493 nP   78 | d ridge @lnX=4.3: 11.291  sep(4.3) 0.274 | u: p 0.012+-0.245  d 1.008+-0.213  S=3.07
+   TLvis     eps   30-  40 (med  35.2): nD  1420 nP  103 | d ridge @lnX=4.3: 11.275  sep(4.3) 0.286 | u: p 0.000+-0.236  d 1.001+-0.215  S=3.14
+   TLvis     eps   40-  45 (med  42.5): nD   766 nP   45 | d ridge @lnX=4.3: 11.268  sep(4.3) 0.285 | u: p 0.005+-0.250  d 1.000+-0.190  S=3.17
+   TLvis     eps   45-  50 (med  47.4): nD   757 nP   42 | d ridge @lnX=4.3: 11.243  sep(4.3) 0.279 | u: p 0.004+-0.232  d 1.009+-0.204  S=3.25
+   TLvis     eps   50-  55 (med  52.4): nD   704 nP   32 | d ridge @lnX=4.3: 11.224  sep(4.3) 0.277 | u: p 0.006+-0.183  d 1.013+-0.200  S=3.72
+   TLvis     eps   55-  60 (med  57.6): nD   583 nP   25 | d ridge @lnX=4.3: 11.190  sep(4.3) 0.278 | u: p -0.013+-0.215  d 1.013+-0.201  S=3.49
+   TLvis     eps   60-  65 (med  62.3): nD   535 nP   13 | d ridge @lnX=4.3: 11.146  sep(4.3) 0.240 | u: p 0.000+-0.212  d 1.023+-0.214  S=3.40
+   TLvis     eps   65-  75 (med  67.9): nD   524 nP   18 | d ridge @lnX=4.3: 11.064  sep(4.3) 0.227 | u: p -0.047+-0.317  d 0.939+-0.274  S=2.35
+   TLvis     sep slope c1 = 0.0278
+   R1/2(AR)  eps  -75- -65 (med -66.9): nD   252 nP    2 | d ridge @lnX=4.3: 10.881  sep(4.3) 0.252 | u: p -0.061+-0.302  d 0.955+-0.317  S=2.32
+   R1/2(AR)  eps  -65- -60 (med -62.3): nD   393 nP    9 | d ridge @lnX=4.3: 10.997  sep(4.3) 0.248 | u: p 0.018+-0.240  d 1.046+-0.256  S=2.93
+   R1/2(AR)  eps  -60- -55 (med -57.5): nD   554 nP   22 | d ridge @lnX=4.3: 11.058  sep(4.3) 0.254 | u: p 0.009+-0.229  d 1.009+-0.247  S=2.97
+   R1/2(AR)  eps  -55- -50 (med -52.5): nD   619 nP   17 | d ridge @lnX=4.3: 11.114  sep(4.3) 0.253 | u: p 0.013+-0.423  d 1.007+-0.239  S=2.05
+   R1/2(AR)  eps  -50- -45 (med -47.6): nD   664 nP   32 | d ridge @lnX=4.3: 11.153  sep(4.3) 0.278 | u: p 0.019+-0.191  d 0.995+-0.216  S=3.38
+   R1/2(AR)  eps  -45- -40 (med -42.6): nD   724 nP   33 | d ridge @lnX=4.3: 11.186  sep(4.3) 0.259 | u: p 0.018+-0.291  d 1.004+-0.224  S=2.69
+   R1/2(AR)  eps  -40- -30 (med -35.0): nD  1520 nP   85 | d ridge @lnX=4.3: 11.220  sep(4.3) 0.269 | u: p 0.007+-0.203  d 1.011+-0.227  S=3.30
+   R1/2(AR)  eps  -30- -20 (med -25.0): nD  1457 nP   89 | d ridge @lnX=4.3: 11.252  sep(4.3) 0.278 | u: p 0.004+-0.202  d 1.016+-0.209  S=3.49
+   R1/2(AR)  eps  -20- -10 (med -14.9): nD  1588 nP   88 | d ridge @lnX=4.3: 11.264  sep(4.3) 0.274 | u: p 0.010+-0.187  d 1.009+-0.223  S=3.44
+   R1/2(AR)  eps  -10-   0 (med  -5.0): nD  1566 nP   84 | d ridge @lnX=4.3: 11.262  sep(4.3) 0.265 | u: p 0.030+-0.236  d 1.004+-0.236  S=2.92
+   R1/2(AR)  eps    0-  10 (med   5.0): nD  1392 nP   81 | d ridge @lnX=4.3: 11.256  sep(4.3) 0.302 | u: p -0.010+-0.212  d 1.004+-0.212  S=3.39
+   R1/2(AR)  eps   10-  20 (med  15.1): nD  1550 nP   89 | d ridge @lnX=4.3: 11.249  sep(4.3) 0.298 | u: p -0.009+-0.235  d 1.007+-0.202  S=3.28
+   R1/2(AR)  eps   20-  30 (med  24.9): nD  1493 nP   77 | d ridge @lnX=4.3: 11.231  sep(4.3) 0.284 | u: p 0.021+-0.228  d 1.005+-0.204  S=3.21
+   R1/2(AR)  eps   30-  40 (med  35.2): nD  1420 nP  103 | d ridge @lnX=4.3: 11.203  sep(4.3) 0.298 | u: p 0.014+-0.271  d 1.000+-0.199  S=2.93
+   R1/2(AR)  eps   40-  45 (med  42.5): nD   766 nP   45 | d ridge @lnX=4.3: 11.180  sep(4.3) 0.310 | u: p -0.005+-0.202  d 1.004+-0.188  S=3.66
+   R1/2(AR)  eps   45-  50 (med  47.4): nD   757 nP   42 | d ridge @lnX=4.3: 11.140  sep(4.3) 0.296 | u: p 0.007+-0.240  d 0.999+-0.200  S=3.17
+   R1/2(AR)  eps   50-  55 (med  52.4): nD   704 nP   32 | d ridge @lnX=4.3: 11.101  sep(4.3) 0.290 | u: p 0.023+-0.158  d 0.998+-0.197  S=3.86
+   R1/2(AR)  eps   55-  60 (med  57.6): nD   583 nP   25 | d ridge @lnX=4.3: 11.059  sep(4.3) 0.297 | u: p -0.011+-0.241  d 0.995+-0.206  S=3.17
+   R1/2(AR)  eps   60-  65 (med  62.3): nD   535 nP   12 | d ridge @lnX=4.3: 10.990  sep(4.3) 0.248 | u: p 0.018+-0.240  d 1.037+-0.206  S=3.23
+   R1/2(AR)  eps   65-  75 (med  67.9): nD   524 nP   18 | d ridge @lnX=4.3: 10.901  sep(4.3) 0.267 | u: p -0.074+-0.304  d 0.950+-0.279  S=2.48
+   R1/2(AR)  sep slope c1 = 0.0207
+   R1/2vis(AR) eps  -75- -65 (med -66.9): nD   252 nP    2 | d ridge @lnX=4.3: 11.034  sep(4.3) 0.215 | u: p -0.030+-0.346  d 0.930+-0.304  S=2.08
+   R1/2vis(AR) eps  -65- -60 (med -62.3): nD   393 nP   10 | d ridge @lnX=4.3: 11.125  sep(4.3) 0.248 | u: p -0.004+-0.226  d 1.041+-0.234  S=3.21
+   R1/2vis(AR) eps  -60- -55 (med -57.5): nD   554 nP   22 | d ridge @lnX=4.3: 11.185  sep(4.3) 0.248 | u: p 0.023+-0.258  d 1.020+-0.216  S=2.96
+   R1/2vis(AR) eps  -55- -50 (med -52.5): nD   619 nP   17 | d ridge @lnX=4.3: 11.229  sep(4.3) 0.256 | u: p 0.074+-0.232  d 1.015+-0.208  S=3.02
+   R1/2vis(AR) eps  -50- -45 (med -47.6): nD   664 nP   32 | d ridge @lnX=4.3: 11.257  sep(4.3) 0.264 | u: p 0.011+-0.163  d 1.010+-0.209  S=3.77
+   R1/2vis(AR) eps  -45- -40 (med -42.6): nD   724 nP   33 | d ridge @lnX=4.3: 11.278  sep(4.3) 0.258 | u: p 0.015+-0.236  d 1.008+-0.221  S=3.07
+   R1/2vis(AR) eps  -40- -30 (med -35.0): nD  1520 nP   84 | d ridge @lnX=4.3: 11.302  sep(4.3) 0.273 | u: p 0.008+-0.194  d 1.009+-0.206  S=3.54
+   R1/2vis(AR) eps  -30- -20 (med -25.0): nD  1456 nP   91 | d ridge @lnX=4.3: 11.323  sep(4.3) 0.289 | u: p -0.006+-0.203  d 1.008+-0.199  S=3.56
+   R1/2vis(AR) eps  -20- -10 (med -14.9): nD  1588 nP   87 | d ridge @lnX=4.3: 11.326  sep(4.3) 0.283 | u: p 0.007+-0.196  d 1.002+-0.205  S=3.50
+   R1/2vis(AR) eps  -10-   0 (med  -5.0): nD  1566 nP   84 | d ridge @lnX=4.3: 11.322  sep(4.3) 0.286 | u: p 0.008+-0.205  d 0.993+-0.208  S=3.37
+   R1/2vis(AR) eps    0-  10 (med   5.0): nD  1392 nP   81 | d ridge @lnX=4.3: 11.313  sep(4.3) 0.307 | u: p -0.016+-0.187  d 0.998+-0.203  S=3.68
+   R1/2vis(AR) eps   10-  20 (med  15.1): nD  1550 nP   89 | d ridge @lnX=4.3: 11.308  sep(4.3) 0.294 | u: p 0.013+-0.240  d 1.002+-0.193  S=3.21
+   R1/2vis(AR) eps   20-  30 (med  24.9): nD  1493 nP   78 | d ridge @lnX=4.3: 11.296  sep(4.3) 0.283 | u: p 0.010+-0.227  d 1.008+-0.202  S=3.29
+   R1/2vis(AR) eps   30-  40 (med  35.2): nD  1420 nP  103 | d ridge @lnX=4.3: 11.278  sep(4.3) 0.291 | u: p 0.004+-0.229  d 1.001+-0.204  S=3.25
+   R1/2vis(AR) eps   40-  45 (med  42.5): nD   766 nP   45 | d ridge @lnX=4.3: 11.269  sep(4.3) 0.295 | u: p 0.002+-0.216  d 1.003+-0.187  S=3.51
+   R1/2vis(AR) eps   45-  50 (med  47.4): nD   757 nP   42 | d ridge @lnX=4.3: 11.245  sep(4.3) 0.288 | u: p 0.003+-0.221  d 1.003+-0.192  S=3.42
+   R1/2vis(AR) eps   50-  55 (med  52.4): nD   704 nP   32 | d ridge @lnX=4.3: 11.222  sep(4.3) 0.283 | u: p 0.022+-0.143  d 1.005+-0.191  S=4.13
+   R1/2vis(AR) eps   55-  60 (med  57.6): nD   583 nP   25 | d ridge @lnX=4.3: 11.187  sep(4.3) 0.295 | u: p -0.020+-0.213  d 1.008+-0.186  S=3.64
+   R1/2vis(AR) eps   60-  65 (med  62.3): nD   535 nP   13 | d ridge @lnX=4.3: 11.144  sep(4.3) 0.248 | u: p -0.004+-0.226  d 1.024+-0.200  S=3.40
+   R1/2vis(AR) eps   65-  75 (med  67.9): nD   524 nP   18 | d ridge @lnX=4.3: 11.060  sep(4.3) 0.226 | u: p -0.041+-0.329  d 0.951+-0.264  S=2.35
+   R1/2vis(AR) sep slope c1 = 0.0190
+   R1/2vis(PC) eps  -75- -65 (med -66.9): nD   252 nP    2 | d ridge @lnX=4.3: 11.013  sep(4.3) 0.216 | u: p -0.035+-0.318  d 0.944+-0.241  S=2.45
+   R1/2vis(PC) eps  -65- -60 (med -62.3): nD   393 nP   10 | d ridge @lnX=4.3: 11.107  sep(4.3) 0.249 | u: p 0.026+-0.218  d 1.019+-0.192  S=3.42
+   R1/2vis(PC) eps  -60- -55 (med -57.5): nD   554 nP   22 | d ridge @lnX=4.3: 11.170  sep(4.3) 0.250 | u: p 0.014+-0.231  d 1.014+-0.173  S=3.47
+   R1/2vis(PC) eps  -55- -50 (med -52.5): nD   619 nP   17 | d ridge @lnX=4.3: 11.221  sep(4.3) 0.246 | u: p 0.015+-0.180  d 1.009+-0.193  S=3.77
+   R1/2vis(PC) eps  -50- -45 (med -47.6): nD   664 nP   32 | d ridge @lnX=4.3: 11.249  sep(4.3) 0.260 | u: p -0.008+-0.187  d 1.009+-0.192  S=3.80
+   R1/2vis(PC) eps  -45- -40 (med -42.6): nD   724 nP   33 | d ridge @lnX=4.3: 11.271  sep(4.3) 0.256 | u: p 0.017+-0.231  d 1.001+-0.208  S=3.17
+   R1/2vis(PC) eps  -40- -30 (med -35.0): nD  1520 nP   84 | d ridge @lnX=4.3: 11.299  sep(4.3) 0.272 | u: p 0.006+-0.185  d 1.007+-0.203  S=3.64
+   R1/2vis(PC) eps  -30- -20 (med -25.0): nD  1457 nP   91 | d ridge @lnX=4.3: 11.323  sep(4.3) 0.285 | u: p -0.012+-0.205  d 1.009+-0.200  S=3.57
+   R1/2vis(PC) eps  -20- -10 (med -14.9): nD  1588 nP   87 | d ridge @lnX=4.3: 11.326  sep(4.3) 0.284 | u: p 0.006+-0.197  d 1.002+-0.202  S=3.53
+   R1/2vis(PC) eps  -10-   0 (med  -5.0): nD  1566 nP   83 | d ridge @lnX=4.3: 11.323  sep(4.3) 0.286 | u: p 0.009+-0.208  d 1.001+-0.209  S=3.37
+   R1/2vis(PC) eps    0-  10 (med   5.0): nD  1392 nP   81 | d ridge @lnX=4.3: 11.313  sep(4.3) 0.306 | u: p -0.016+-0.187  d 0.999+-0.203  S=3.68
+   R1/2vis(PC) eps   10-  20 (med  15.1): nD  1550 nP   89 | d ridge @lnX=4.3: 11.307  sep(4.3) 0.292 | u: p 0.002+-0.231  d 1.005+-0.193  S=3.34
+   R1/2vis(PC) eps   20-  30 (med  24.9): nD  1493 nP   78 | d ridge @lnX=4.3: 11.296  sep(4.3) 0.283 | u: p 0.017+-0.236  d 1.009+-0.201  S=3.20
+   R1/2vis(PC) eps   30-  40 (med  35.2): nD  1420 nP  103 | d ridge @lnX=4.3: 11.276  sep(4.3) 0.294 | u: p 0.006+-0.228  d 1.003+-0.205  S=3.25
+   R1/2vis(PC) eps   40-  45 (med  42.5): nD   766 nP   45 | d ridge @lnX=4.3: 11.266  sep(4.3) 0.293 | u: p 0.007+-0.237  d 1.005+-0.187  S=3.30
+   R1/2vis(PC) eps   45-  50 (med  47.4): nD   757 nP   42 | d ridge @lnX=4.3: 11.243  sep(4.3) 0.286 | u: p 0.001+-0.215  d 1.011+-0.190  S=3.52
+   R1/2vis(PC) eps   50-  55 (med  52.4): nD   704 nP   32 | d ridge @lnX=4.3: 11.218  sep(4.3) 0.283 | u: p 0.005+-0.160  d 1.008+-0.189  S=4.06
+   R1/2vis(PC) eps   55-  60 (med  57.6): nD   583 nP   25 | d ridge @lnX=4.3: 11.183  sep(4.3) 0.285 | u: p -0.032+-0.231  d 1.004+-0.187  S=3.48
+   R1/2vis(PC) eps   60-  65 (med  62.3): nD   535 nP   13 | d ridge @lnX=4.3: 11.136  sep(4.3) 0.249 | u: p 0.026+-0.218  d 1.021+-0.189  S=3.45
+   R1/2vis(PC) eps   65-  75 (med  67.9): nD   524 nP   18 | d ridge @lnX=4.3: 11.050  sep(4.3) 0.232 | u: p -0.048+-0.297  d 0.936+-0.264  S=2.48
+   R1/2vis(PC) sep slope c1 = 0.0179
+   RawTLmm   eps  -75- -65 (med -66.9): nD   252 nP    2 | d ridge @lnX=4.3: 11.009  sep(4.3) 0.211 | u: p -0.031+-0.323  d 0.910+-0.261  S=2.27
+   RawTLmm   eps  -65- -60 (med -62.3): nD   393 nP   10 | d ridge @lnX=4.3: 11.100  sep(4.3) 0.240 | u: p -0.001+-0.215  d 1.012+-0.212  S=3.36
+   RawTLmm   eps  -60- -55 (med -57.5): nD   554 nP   22 | d ridge @lnX=4.3: 11.162  sep(4.3) 0.237 | u: p -0.010+-0.217  d 1.016+-0.208  S=3.42
+   RawTLmm   eps  -55- -50 (med -52.5): nD   619 nP   17 | d ridge @lnX=4.3: 11.206  sep(4.3) 0.239 | u: p 0.009+-0.170  d 1.013+-0.210  S=3.72
+   RawTLmm   eps  -50- -45 (med -47.6): nD   664 nP   32 | d ridge @lnX=4.3: 11.230  sep(4.3) 0.246 | u: p -0.004+-0.212  d 1.014+-0.210  S=3.41
+   RawTLmm   eps  -45- -40 (med -42.6): nD   724 nP   33 | d ridge @lnX=4.3: 11.260  sep(4.3) 0.244 | u: p 0.018+-0.248  d 1.011+-0.215  S=3.03
+   RawTLmm   eps  -40- -30 (med -35.0): nD  1520 nP   84 | d ridge @lnX=4.3: 11.286  sep(4.3) 0.267 | u: p -0.001+-0.205  d 1.012+-0.212  S=3.44
+   RawTLmm   eps  -30- -20 (med -25.0): nD  1457 nP   91 | d ridge @lnX=4.3: 11.308  sep(4.3) 0.275 | u: p -0.011+-0.220  d 1.004+-0.214  S=3.31
+   RawTLmm   eps  -20- -10 (med -14.9): nD  1588 nP   88 | d ridge @lnX=4.3: 11.312  sep(4.3) 0.276 | u: p 0.006+-0.209  d 1.003+-0.219  S=3.29
+   RawTLmm   eps  -10-   0 (med  -5.0): nD  1566 nP   83 | d ridge @lnX=4.3: 11.305  sep(4.3) 0.276 | u: p 0.008+-0.220  d 1.000+-0.222  S=3.18
+   RawTLmm   eps    0-  10 (med   5.0): nD  1392 nP   81 | d ridge @lnX=4.3: 11.298  sep(4.3) 0.297 | u: p -0.017+-0.192  d 0.994+-0.215  S=3.51
+   RawTLmm   eps   10-  20 (med  15.1): nD  1550 nP   89 | d ridge @lnX=4.3: 11.293  sep(4.3) 0.287 | u: p 0.005+-0.245  d 0.998+-0.205  S=3.10
+   RawTLmm   eps   20-  30 (med  24.9): nD  1493 nP   78 | d ridge @lnX=4.3: 11.282  sep(4.3) 0.272 | u: p 0.011+-0.247  d 1.005+-0.211  S=3.06
+   RawTLmm   eps   30-  40 (med  35.2): nD  1420 nP  103 | d ridge @lnX=4.3: 11.263  sep(4.3) 0.283 | u: p -0.001+-0.238  d 1.002+-0.213  S=3.14
+   RawTLmm   eps   40-  45 (med  42.5): nD   766 nP   45 | d ridge @lnX=4.3: 11.253  sep(4.3) 0.285 | u: p 0.006+-0.248  d 0.996+-0.188  S=3.18
+   RawTLmm   eps   45-  50 (med  47.4): nD   757 nP   42 | d ridge @lnX=4.3: 11.232  sep(4.3) 0.283 | u: p 0.002+-0.230  d 0.995+-0.198  S=3.27
+   RawTLmm   eps   50-  55 (med  52.4): nD   704 nP   32 | d ridge @lnX=4.3: 11.212  sep(4.3) 0.278 | u: p 0.005+-0.180  d 1.001+-0.195  S=3.76
+   RawTLmm   eps   55-  60 (med  57.6): nD   583 nP   25 | d ridge @lnX=4.3: 11.181  sep(4.3) 0.280 | u: p -0.013+-0.214  d 1.006+-0.201  S=3.47
+   RawTLmm   eps   60-  65 (med  62.3): nD   535 nP   13 | d ridge @lnX=4.3: 11.138  sep(4.3) 0.240 | u: p -0.001+-0.215  d 1.018+-0.210  S=3.39
+   RawTLmm   eps   65-  75 (med  67.9): nD   524 nP   18 | d ridge @lnX=4.3: 11.058  sep(4.3) 0.225 | u: p -0.048+-0.312  d 0.951+-0.268  S=2.43
+   RawTLmm   sep slope c1 = 0.0246
+   RawTLmmF  eps  -75- -65 (med -66.9): nD   252 nP    2 | d ridge @lnX=4.3: 11.012  sep(4.3) 0.212 | u: p -0.031+-0.334  d 0.921+-0.261  S=2.25
+   RawTLmmF  eps  -65- -60 (med -62.3): nD   393 nP   10 | d ridge @lnX=4.3: 11.099  sep(4.3) 0.237 | u: p 0.003+-0.216  d 1.030+-0.213  S=3.38
+   RawTLmmF  eps  -60- -55 (med -57.5): nD   554 nP   22 | d ridge @lnX=4.3: 11.161  sep(4.3) 0.243 | u: p 0.011+-0.215  d 1.022+-0.200  S=3.44
+   RawTLmmF  eps  -55- -50 (med -52.5): nD   619 nP   17 | d ridge @lnX=4.3: 11.207  sep(4.3) 0.239 | u: p 0.012+-0.147  d 1.002+-0.205  S=3.92
+   RawTLmmF  eps  -50- -45 (med -47.6): nD   664 nP   32 | d ridge @lnX=4.3: 11.232  sep(4.3) 0.247 | u: p -0.004+-0.213  d 1.009+-0.209  S=3.39
+   RawTLmmF  eps  -45- -40 (med -42.6): nD   724 nP   33 | d ridge @lnX=4.3: 11.260  sep(4.3) 0.245 | u: p 0.016+-0.244  d 1.007+-0.219  S=3.03
+   RawTLmmF  eps  -40- -30 (med -35.0): nD  1520 nP   84 | d ridge @lnX=4.3: 11.285  sep(4.3) 0.269 | u: p -0.007+-0.189  d 1.010+-0.211  S=3.60
+   RawTLmmF  eps  -30- -20 (med -25.0): nD  1457 nP   91 | d ridge @lnX=4.3: 11.309  sep(4.3) 0.275 | u: p 0.004+-0.233  d 1.009+-0.210  S=3.21
+   RawTLmmF  eps  -20- -10 (med -14.9): nD  1588 nP   88 | d ridge @lnX=4.3: 11.311  sep(4.3) 0.278 | u: p 0.011+-0.208  d 1.004+-0.216  S=3.31
+   RawTLmmF  eps  -10-   0 (med  -5.0): nD  1566 nP   82 | d ridge @lnX=4.3: 11.306  sep(4.3) 0.277 | u: p 0.009+-0.219  d 0.999+-0.220  S=3.19
+   RawTLmmF  eps    0-  10 (med   5.0): nD  1392 nP   81 | d ridge @lnX=4.3: 11.298  sep(4.3) 0.297 | u: p -0.016+-0.192  d 0.997+-0.215  S=3.52
+   RawTLmmF  eps   10-  20 (med  15.1): nD  1550 nP   89 | d ridge @lnX=4.3: 11.293  sep(4.3) 0.286 | u: p 0.006+-0.243  d 1.004+-0.204  S=3.14
+   RawTLmmF  eps   20-  30 (med  24.9): nD  1493 nP   78 | d ridge @lnX=4.3: 11.282  sep(4.3) 0.272 | u: p 0.011+-0.245  d 1.007+-0.212  S=3.08
+   RawTLmmF  eps   30-  40 (med  35.2): nD  1420 nP  103 | d ridge @lnX=4.3: 11.263  sep(4.3) 0.283 | u: p 0.005+-0.236  d 1.004+-0.211  S=3.16
+   RawTLmmF  eps   40-  45 (med  42.5): nD   766 nP   45 | d ridge @lnX=4.3: 11.256  sep(4.3) 0.284 | u: p 0.009+-0.248  d 0.999+-0.184  S=3.21
+   RawTLmmF  eps   45-  50 (med  47.4): nD   757 nP   42 | d ridge @lnX=4.3: 11.234  sep(4.3) 0.282 | u: p 0.002+-0.229  d 1.004+-0.198  S=3.32
+   RawTLmmF  eps   50-  55 (med  52.4): nD   704 nP   32 | d ridge @lnX=4.3: 11.212  sep(4.3) 0.277 | u: p 0.019+-0.160  d 1.005+-0.196  S=3.90
+   RawTLmmF  eps   55-  60 (med  57.6): nD   583 nP   25 | d ridge @lnX=4.3: 11.179  sep(4.3) 0.279 | u: p -0.036+-0.228  d 1.007+-0.195  S=3.47
+   RawTLmmF  eps   60-  65 (med  62.3): nD   535 nP   13 | d ridge @lnX=4.3: 11.135  sep(4.3) 0.238 | u: p 0.003+-0.216  d 1.018+-0.208  S=3.39
+   RawTLmmF  eps   65-  75 (med  67.9): nD   524 nP   18 | d ridge @lnX=4.3: 11.058  sep(4.3) 0.225 | u: p -0.047+-0.325  d 0.955+-0.272  S=2.37
+   RawTLmmF  sep slope c1 = 0.0249
+   RawTLF    eps  -75- -65 (med -66.9): nD   252 nP    2 | d ridge @lnX=4.3: 11.727  sep(4.3) 0.242 | u: p -0.016+-0.325  d 0.940+-0.240  S=2.37
+   RawTLF    eps  -65- -60 (med -62.3): nD   393 nP   10 | d ridge @lnX=4.3: 11.702  sep(4.3) 0.266 | u: p 0.005+-0.217  d 1.013+-0.211  S=3.33
+   RawTLF    eps  -60- -55 (med -57.5): nD   554 nP   22 | d ridge @lnX=4.3: 11.737  sep(4.3) 0.271 | u: p 0.009+-0.213  d 1.005+-0.186  S=3.52
+   RawTLF    eps  -55- -50 (med -52.5): nD   619 nP   17 | d ridge @lnX=4.3: 11.776  sep(4.3) 0.266 | u: p 0.013+-0.156  d 0.999+-0.204  S=3.84
+   RawTLF    eps  -50- -45 (med -47.6): nD   664 nP   32 | d ridge @lnX=4.3: 11.785  sep(4.3) 0.273 | u: p -0.001+-0.216  d 1.006+-0.209  S=3.35
+   RawTLF    eps  -45- -40 (med -42.6): nD   724 nP   33 | d ridge @lnX=4.3: 11.785  sep(4.3) 0.267 | u: p 0.015+-0.243  d 1.008+-0.217  S=3.05
+   RawTLF    eps  -40- -30 (med -35.0): nD  1520 nP   84 | d ridge @lnX=4.3: 11.778  sep(4.3) 0.290 | u: p -0.006+-0.201  d 1.006+-0.209  S=3.49
+   RawTLF    eps  -30- -20 (med -25.0): nD  1457 nP   91 | d ridge @lnX=4.3: 11.763  sep(4.3) 0.297 | u: p -0.003+-0.236  d 1.002+-0.210  S=3.18
+   RawTLF    eps  -20- -10 (med -14.9): nD  1588 nP   88 | d ridge @lnX=4.3: 11.755  sep(4.3) 0.299 | u: p 0.007+-0.209  d 1.002+-0.219  S=3.29
+   RawTLF    eps  -10-   0 (med  -5.0): nD  1566 nP   83 | d ridge @lnX=4.3: 11.732  sep(4.3) 0.297 | u: p 0.005+-0.218  d 1.000+-0.222  S=3.20
+   RawTLF    eps    0-  10 (med   5.0): nD  1392 nP   81 | d ridge @lnX=4.3: 11.727  sep(4.3) 0.319 | u: p -0.021+-0.189  d 0.996+-0.217  S=3.53
+   RawTLF    eps   10-  20 (med  15.1): nD  1550 nP   89 | d ridge @lnX=4.3: 11.718  sep(4.3) 0.307 | u: p 0.011+-0.231  d 1.002+-0.206  S=3.20
+   RawTLF    eps   20-  30 (med  24.9): nD  1493 nP   78 | d ridge @lnX=4.3: 11.717  sep(4.3) 0.296 | u: p 0.003+-0.240  d 1.002+-0.210  S=3.13
+   RawTLF    eps   30-  40 (med  35.2): nD  1420 nP  103 | d ridge @lnX=4.3: 11.737  sep(4.3) 0.305 | u: p -0.003+-0.237  d 0.996+-0.212  S=3.15
+   RawTLF    eps   40-  45 (med  42.5): nD   766 nP   45 | d ridge @lnX=4.3: 11.737  sep(4.3) 0.307 | u: p 0.005+-0.242  d 0.998+-0.184  S=3.27
+   RawTLF    eps   45-  50 (med  47.4): nD   757 nP   42 | d ridge @lnX=4.3: 11.748  sep(4.3) 0.305 | u: p 0.001+-0.226  d 1.001+-0.195  S=3.35
+   RawTLF    eps   50-  55 (med  52.4): nD   704 nP   32 | d ridge @lnX=4.3: 11.760  sep(4.3) 0.303 | u: p 0.008+-0.174  d 1.005+-0.193  S=3.83
+   RawTLF    eps   55-  60 (med  57.6): nD   583 nP   25 | d ridge @lnX=4.3: 11.741  sep(4.3) 0.309 | u: p -0.017+-0.226  d 1.010+-0.193  S=3.46
+   RawTLF    eps   60-  65 (med  62.3): nD   535 nP   13 | d ridge @lnX=4.3: 11.740  sep(4.3) 0.266 | u: p 0.005+-0.217  d 1.018+-0.204  S=3.40
+   RawTLF    eps   65-  75 (med  67.9): nD   524 nP   18 | d ridge @lnX=4.3: 11.685  sep(4.3) 0.255 | u: p -0.029+-0.312  d 0.963+-0.253  S=2.47
+   RawTLF    sep slope c1 = 0.0287
+
+=== Performance per eps class (fiducial RawTL in [16.9, 80]) ===
+eff_p: P-truth kept | eff_d: D-truth (elastic d) accepted | win: events in Ex(d,p) [4.8,6.3] |
+C: elastic d in the window (heavy-tag estimate) | res+veto: C*(1-effEl) after the heavy veto |
+bnd: events with -1.5<Ex<4 (signal yield) | kz: u_hi = mu_p + kz sigma_p
+--- eps 0-20 ---
+selection                   eff_p   eff_d   win      C  C/win res+veto   bnd    kz
+official cut (RawTL)        0.895  0.0069   158   18.9   0.12      1.4   348  0.00
+RawTL global 90%            0.951  0.0059   158   14.3   0.09      1.1   370  1.28
+RawTL |eps| 90%             0.895  0.0056   142   14.3   0.10      1.1   355  1.28
+RawTL signed 90%            0.902  0.0053   140   13.2   0.09      1.0   357  1.28
+RawTL signed iso-eff        0.895  0.0053   138   13.4   0.10      1.0   354  1.26
+TL global 90%               0.889  0.0099   158   31.6   0.20      2.3   355  1.28
+TL |eps| 90%                0.941  0.0109   173   35.2   0.20      2.6   363  1.28
+TL signed 90%               0.899  0.0099   163   31.3   0.19      2.3   355  1.28
+TL signed iso-eff           0.895  0.0099   163   31.3   0.19      2.3   353  1.24
+TLvis global 90%            0.895  0.0061   145   16.4   0.11      1.2   356  1.28
+TLvis |eps| 90%             0.906  0.0056   145   14.1   0.10      1.0   358  1.28
+TLvis signed 90%            0.902  0.0053   137   13.5   0.10      1.0   355  1.28
+TLvis signed iso-eff        0.895  0.0053   137   13.5   0.10      1.0   354  1.26
+R1/2(AR) global 90%         0.875  0.0096   153   30.8   0.20      2.3   349  1.28
+R1/2(AR) |eps| 90%          0.913  0.0107   172   34.1   0.20      2.5   356  1.28
+R1/2(AR) signed 90%         0.892  0.0093   159   29.2   0.18      2.2   348  1.28
+R1/2(AR) signed iso-eff     0.902  0.0093   159   29.2   0.18      2.2   352  1.30
+R1/2vis(AR) global 90%      0.861  0.0059   134   16.0   0.12      1.2   345  1.28
+R1/2vis(AR) |eps| 90%       0.885  0.0053   142   13.1   0.09      1.0   353  1.28
+R1/2vis(AR) signed 90%      0.885  0.0051   135   12.4   0.09      0.9   351  1.28
+R1/2vis(AR) signed iso-eff  0.895  0.0051   136   12.4   0.09      0.9   354  1.30
+R1/2vis(PC) global 90%      0.854  0.0059   134   16.0   0.12      1.2   344  1.28
+R1/2vis(PC) |eps| 90%       0.892  0.0053   141   13.2   0.09      1.0   355  1.28
+R1/2vis(PC) signed 90%      0.885  0.0051   135   12.4   0.09      0.9   352  1.28
+R1/2vis(PC) signed iso-eff  0.895  0.0051   137   12.3   0.09      0.9   355  1.32
+RawTLmm global 90%          0.871  0.0061   141   16.6   0.12      1.2   348  1.28
+RawTLmm |eps| 90%           0.909  0.0056   146   14.0   0.10      1.0   360  1.28
+RawTLmm signed 90%          0.899  0.0053   140   13.2   0.09      1.0   355  1.28
+RawTLmm signed iso-eff      0.899  0.0053   135   13.6   0.10      1.0   354  1.21
+RawTLmmF global 90%         0.868  0.0059   135   15.9   0.12      1.2   348  1.28
+RawTLmmF |eps| 90%          0.906  0.0056   147   13.9   0.09      1.0   359  1.28
+RawTLmmF signed 90%         0.902  0.0053   140   13.2   0.09      1.0   356  1.28
+RawTLmmF signed iso-eff     0.895  0.0053   135   13.6   0.10      1.0   354  1.21
+RawTLF global 90%           0.962  0.0061   160   15.3   0.10      1.1   373  1.28
+RawTLF |eps| 90%            0.895  0.0053   141   13.2   0.09      1.0   356  1.28
+RawTLF signed 90%           0.899  0.0053   138   13.4   0.10      1.0   356  1.28
+RawTLF signed iso-eff       0.895  0.0053   138   13.4   0.10      1.0   355  1.27
+--- eps 20-40 ---
+selection                   eff_p   eff_d   win      C  C/win res+veto   bnd    kz
+official cut (RawTL)        0.886  0.0042   167    7.6   0.05      0.7   317  0.00
+RawTL global 90%            0.903  0.0055   173   13.1   0.08      1.2   334  1.28
+RawTL |eps| 90%             0.931  0.0063   179   16.2   0.09      1.5   339  1.28
+RawTL signed 90%            0.931  0.0060   181   14.9   0.08      1.4   340  1.28
+RawTL signed iso-eff        0.886  0.0050   165   11.3   0.07      1.0   327  1.05
+TL global 90%               0.921  0.0104   204   33.3   0.16      3.0   337  1.28
+TL |eps| 90%                0.938  0.0091   200   27.7   0.14      2.5   336  1.28
+TL signed 90%               0.928  0.0083   195   24.5   0.13      2.2   330  1.28
+TL signed iso-eff           0.886  0.0070   172   20.2   0.12      1.8   324  1.01
+TLvis global 90%            0.893  0.0057   173   14.2   0.08      1.3   330  1.28
+TLvis |eps| 90%             0.928  0.0060   181   14.9   0.08      1.4   339  1.28
+TLvis signed 90%            0.928  0.0050   175   10.6   0.06      1.0   340  1.28
+TLvis signed iso-eff        0.886  0.0047   164   10.2   0.06      0.9   328  1.04
+R1/2(AR) global 90%         0.934  0.0102   201   32.3   0.16      2.9   341  1.28
+R1/2(AR) |eps| 90%          0.931  0.0091   194   28.1   0.14      2.6   337  1.28
+R1/2(AR) signed 90%         0.931  0.0083   188   25.0   0.13      2.3   335  1.28
+R1/2(AR) signed iso-eff     0.886  0.0063   172   16.7   0.10      1.5   325  1.08
+R1/2vis(AR) global 90%      0.910  0.0050   168   11.1   0.07      1.0   334  1.28
+R1/2vis(AR) |eps| 90%       0.914  0.0047   169    9.8   0.06      0.9   335  1.28
+R1/2vis(AR) signed 90%      0.914  0.0042   166    7.7   0.05      0.7   336  1.28
+R1/2vis(AR) signed iso-eff  0.886  0.0042   160    8.1   0.05      0.7   329  1.14
+R1/2vis(PC) global 90%      0.907  0.0052   169   12.2   0.07      1.1   333  1.28
+R1/2vis(PC) |eps| 90%       0.928  0.0052   173   11.9   0.07      1.1   338  1.28
+R1/2vis(PC) signed 90%      0.928  0.0047   170    9.8   0.06      0.9   339  1.28
+R1/2vis(PC) signed iso-eff  0.886  0.0042   161    8.0   0.05      0.7   330  1.13
+RawTLmm global 90%          0.903  0.0060   174   15.4   0.09      1.4   332  1.28
+RawTLmm |eps| 90%           0.928  0.0057   180   13.8   0.08      1.3   339  1.28
+RawTLmm signed 90%          0.924  0.0050   176   10.5   0.06      1.0   339  1.28
+RawTLmm signed iso-eff      0.893  0.0042   164    7.8   0.05      0.7   331  1.11
+RawTLmmF global 90%         0.907  0.0060   173   15.4   0.09      1.4   333  1.28
+RawTLmmF |eps| 90%          0.917  0.0057   176   14.0   0.08      1.3   336  1.28
+RawTLmmF signed 90%         0.921  0.0047   171    9.7   0.06      0.9   338  1.28
+RawTLmmF signed iso-eff     0.886  0.0044   160    9.2   0.06      0.8   330  1.10
+RawTLF global 90%           0.900  0.0055   171   13.2   0.08      1.2   333  1.28
+RawTLF |eps| 90%            0.921  0.0063   178   16.3   0.09      1.5   336  1.28
+RawTLF signed 90%           0.931  0.0060   180   15.0   0.08      1.4   341  1.28
+RawTLF signed iso-eff       0.890  0.0050   162   11.5   0.07      1.0   328  1.08
+--- eps 40-50 ---
+selection                   eff_p   eff_d   win      C  C/win res+veto   bnd    kz
+official cut (RawTL)        0.848  0.0054    84    4.3   0.05      0.4   100  0.00
+RawTL global 90%            0.933  0.0049    86    2.8   0.03      0.2   111  1.28
+RawTL |eps| 90%             0.933  0.0064    95    5.5   0.06      0.5   111  1.28
+RawTL signed 90%            0.943  0.0054    95    3.1   0.03      0.3   112  1.28
+RawTL signed iso-eff        0.848  0.0035    71    0.8   0.01      0.1   106  0.62
+TL global 90%               0.971  0.0277   153   51.4   0.34      4.5   113  1.28
+TL |eps| 90%                0.933  0.0109    98   16.1   0.16      1.4   111  1.28
+TL signed 90%               0.895  0.0099    95   14.0   0.15      1.2   107  1.28
+TL signed iso-eff           0.848  0.0089    90   12.1   0.13      1.1   105  1.08
+TLvis global 90%            0.962  0.0094   104   11.8   0.11      1.0   113  1.28
+TLvis |eps| 90%             0.933  0.0069    98    6.4   0.07      0.6   111  1.28
+TLvis signed 90%            0.943  0.0059    96    4.2   0.04      0.4   112  1.28
+TLvis signed iso-eff        0.848  0.0035    70    0.9   0.01      0.1   105  0.60
+R1/2(AR) global 90%         0.971  0.0291   156   54.8   0.35      4.8   113  1.28
+R1/2(AR) |eps| 90%          0.924  0.0109   104   15.5   0.15      1.3   110  1.28
+R1/2(AR) signed 90%         0.905  0.0109    99   16.0   0.16      1.4   108  1.28
+R1/2(AR) signed iso-eff     0.848  0.0069    86    7.7   0.09      0.7   106  0.97
+R1/2vis(AR) global 90%      0.962  0.0089   104   10.6   0.10      0.9   113  1.28
+R1/2vis(AR) |eps| 90%       0.933  0.0049    91    2.3   0.03      0.2   111  1.28
+R1/2vis(AR) signed 90%      0.933  0.0044    89    1.3   0.01      0.1   111  1.28
+R1/2vis(AR) signed iso-eff  0.848  0.0035    69    1.0   0.02      0.1   105  0.71
+R1/2vis(PC) global 90%      0.962  0.0089   104   10.6   0.10      0.9   113  1.28
+R1/2vis(PC) |eps| 90%       0.933  0.0059    92    4.6   0.05      0.4   111  1.28
+R1/2vis(PC) signed 90%      0.943  0.0049    90    2.4   0.03      0.2   112  1.28
+R1/2vis(PC) signed iso-eff  0.848  0.0035    71    0.8   0.01      0.1   105  0.75
+RawTLmm global 90%          0.962  0.0094   107   11.5   0.11      1.0   113  1.28
+RawTLmm |eps| 90%           0.933  0.0059    96    4.2   0.04      0.4   111  1.28
+RawTLmm signed 90%          0.943  0.0049    93    2.1   0.02      0.2   112  1.28
+RawTLmm signed iso-eff      0.848  0.0030    68    0.0   0.00      0.0   104  0.58
+RawTLmmF global 90%         0.962  0.0099   107   12.7   0.12      1.1   113  1.28
+RawTLmmF |eps| 90%          0.952  0.0074    99    7.5   0.08      0.7   112  1.28
+RawTLmmF signed 90%         0.943  0.0059    94    4.4   0.05      0.4   112  1.28
+RawTLmmF signed iso-eff     0.848  0.0030    66    0.2   0.00      0.0   104  0.62
+RawTLF global 90%           0.933  0.0054    86    4.1   0.05      0.4   111  1.28
+RawTLF |eps| 90%            0.952  0.0074   100    7.4   0.07      0.6   112  1.28
+RawTLF signed 90%           0.943  0.0059    94    4.4   0.05      0.4   112  1.28
+RawTLF signed iso-eff       0.848  0.0040    70    2.1   0.03      0.2   103  0.62
+--- eps 50-60 ---
+selection                   eff_p   eff_d   win      C  C/win res+veto   bnd    kz
+official cut (RawTL)        0.892  0.0067    82    7.9   0.10      0.7    75  0.00
+RawTL global 90%            0.914  0.0050    73    5.0   0.07      0.5    80  1.28
+RawTL |eps| 90%             0.892  0.0039    70    2.9   0.04      0.3    78  1.28
+RawTL signed 90%            0.914  0.0056    69    6.5   0.09      0.6    76  1.28
+RawTL signed iso-eff        0.892  0.0050    68    5.4   0.08      0.5    75  1.20
+TL global 90%               0.978  0.1831   467  353.4   0.76     31.8    80  1.28
+TL |eps| 90%                0.882  0.0067    80    8.0   0.10      0.7    74  1.28
+TL signed 90%               0.903  0.0083    81   11.5   0.14      1.0    75  1.28
+TL signed iso-eff           0.892  0.0083    79   11.7   0.15      1.1    74  1.15
+TLvis global 90%            0.978  0.0362   156   64.9   0.42      5.8    81  1.28
+TLvis |eps| 90%             0.882  0.0045    70    4.1   0.06      0.4    76  1.28
+TLvis signed 90%            0.903  0.0050    72    5.1   0.07      0.5    76  1.28
+TLvis signed iso-eff        0.892  0.0045    66    4.4   0.07      0.4    75  1.21
+R1/2(AR) global 90%         0.989  0.1720   443  331.6   0.75     29.8    81  1.28
+R1/2(AR) |eps| 90%          0.903  0.0061    74    7.3   0.10      0.7    75  1.28
+R1/2(AR) signed 90%         0.925  0.0106    89   15.6   0.18      1.4    76  1.28
+R1/2(AR) signed iso-eff     0.892  0.0083    78   11.8   0.15      1.1    74  1.06
+R1/2vis(AR) global 90%      0.989  0.0334   148   59.6   0.40      5.4    81  1.28
+R1/2vis(AR) |eps| 90%       0.935  0.0045    69    4.2   0.06      0.4    79  1.28
+R1/2vis(AR) signed 90%      0.892  0.0061    71    7.6   0.11      0.7    74  1.28
+R1/2vis(AR) signed iso-eff  0.892  0.0050    64    5.7   0.09      0.5    73  1.08
+R1/2vis(PC) global 90%      0.989  0.0345   149   61.9   0.42      5.6    81  1.28
+R1/2vis(PC) |eps| 90%       0.925  0.0039    70    2.9   0.04      0.3    79  1.28
+R1/2vis(PC) signed 90%      0.903  0.0050    71    5.2   0.07      0.5    75  1.28
+R1/2vis(PC) signed iso-eff  0.892  0.0050    67    5.5   0.08      0.5    74  1.17
+RawTLmm global 90%          0.989  0.0384   160   69.3   0.43      6.2    81  1.28
+RawTLmm |eps| 90%           0.882  0.0045    70    4.1   0.06      0.4    76  1.28
+RawTLmm signed 90%          0.914  0.0045    70    4.1   0.06      0.4    76  1.28
+RawTLmm signed iso-eff      0.892  0.0045    69    4.2   0.06      0.4    75  1.21
+RawTLmmF global 90%         0.989  0.0351   153   62.8   0.41      5.7    81  1.28
+RawTLmmF |eps| 90%          0.892  0.0039    69    3.0   0.04      0.3    77  1.28
+RawTLmmF signed 90%         0.892  0.0050    69    5.3   0.08      0.5    75  1.28
+RawTLmmF signed iso-eff     0.892  0.0050    69    5.3   0.08      0.5    75  1.28
+RawTLF global 90%           0.925  0.0045    74    3.8   0.05      0.3    79  1.28
+RawTLF |eps| 90%            0.882  0.0039    67    3.1   0.05      0.3    77  1.28
+RawTLF signed 90%           0.892  0.0056    71    6.4   0.09      0.6    76  1.28
+RawTLF signed iso-eff       0.892  0.0056    68    6.6   0.10      0.6    76  1.23
+--- eps 60-75 ---
+selection                   eff_p   eff_d   win      C  C/win res+veto   bnd    kz
+official cut (RawTL)        0.930  0.0843   186  124.6   0.67     13.5    47  0.00
+RawTL global 90%            0.947  0.0411   126   54.8   0.43      5.9    48  1.28
+RawTL |eps| 90%             0.930  0.0206    83   24.1   0.29      2.6    47  1.28
+RawTL signed 90%            0.877  0.0163    77   17.2   0.22      1.9    44  1.28
+RawTL signed iso-eff        0.930  0.0198    88   21.9   0.25      2.4    45  1.47
+TL global 90%               0.912  0.7661  1309 1195.6   0.91    129.1    46  1.28
+TL |eps| 90%                0.842  0.0298   102   37.9   0.37      4.1    44  1.28
+TL signed 90%               0.842  0.0255    95   31.2   0.33      3.4    44  1.28
+TL signed iso-eff           0.930  0.0376   117   49.8   0.43      5.4    46  1.67
+TLvis global 90%            0.912  0.4805   847  745.5   0.88     80.5    47  1.28
+TLvis |eps| 90%             0.947  0.0262    91   33.2   0.36      3.6    48  1.28
+TLvis signed 90%            0.895  0.0177    79   19.5   0.25      2.1    45  1.28
+TLvis signed iso-eff        0.930  0.0227    92   26.5   0.29      2.9    45  1.42
+R1/2(AR) global 90%         0.912  0.7434  1276 1159.3   0.91    125.2    46  1.28
+R1/2(AR) |eps| 90%          0.825  0.0255    93   31.5   0.34      3.4    42  1.28
+R1/2(AR) signed 90%         0.807  0.0241    90   29.4   0.33      3.2    41  1.28
+R1/2(AR) signed iso-eff     0.930  0.0560   153   77.8   0.51      8.4    46  2.04
+R1/2vis(AR) global 90%      0.912  0.4458   793  690.4   0.87     74.6    47  1.28
+R1/2vis(AR) |eps| 90%       0.912  0.0276   101   34.1   0.34      3.7    45  1.28
+R1/2vis(AR) signed 90%      0.842  0.0184    83   20.1   0.24      2.2    42  1.28
+R1/2vis(AR) signed iso-eff  0.930  0.0496   142   67.8   0.48      7.3    46  1.78
+R1/2vis(PC) global 90%      0.912  0.5067   895  785.9   0.88     84.9    47  1.28
+R1/2vis(PC) |eps| 90%       0.947  0.0241    95   28.6   0.30      3.1    47  1.28
+R1/2vis(PC) signed 90%      0.912  0.0177    84   18.6   0.22      2.0    44  1.28
+R1/2vis(PC) signed iso-eff  0.930  0.0198    88   21.9   0.25      2.4    46  1.35
+RawTLmm global 90%          0.912  0.4791   845  743.2   0.88     80.3    47  1.28
+RawTLmm |eps| 90%           0.947  0.0262    93   32.8   0.35      3.5    48  1.28
+RawTLmm signed 90%          0.895  0.0177    78   19.7   0.25      2.1    45  1.28
+RawTLmm signed iso-eff      0.930  0.0213    89   24.4   0.27      2.6    45  1.39
+RawTLmmF global 90%         0.912  0.4833   852  749.9   0.88     81.0    47  1.28
+RawTLmmF |eps| 90%          0.930  0.0234    88   28.5   0.32      3.1    46  1.28
+RawTLmmF signed 90%         0.877  0.0170    77   18.5   0.24      2.0    43  1.28
+RawTLmmF signed iso-eff     0.930  0.0227    93   26.3   0.28      2.8    45  1.45
+RawTLF global 90%           0.947  0.0468   134   63.9   0.48      6.9    48  1.28
+RawTLF |eps| 90%            0.912  0.0220    87   26.0   0.30      2.8    46  1.28
+RawTLF signed 90%           0.877  0.0156    74   16.4   0.22      1.8    43  1.28
+RawTLF signed iso-eff       0.930  0.0213    91   24.0   0.26      2.6    46  1.52

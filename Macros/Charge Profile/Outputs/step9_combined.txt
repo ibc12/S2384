@@ -1,0 +1,7 @@
+# Light cut z_gain < 0.269156 (90 % of clean p)
+# eps | kappa = light-cut eff. on heavy-tagged leaked d | bound p kept by light cut | window N: pcut -> heavy -> light -> both | elastic C before -> after light | residual contamination: heavy only, light only (C*kappa), both (C*kappa*(1-eff))
+ 0-20 | 0.06 (  3/ 48) | 0.94 |  216  169  141  138 |  39.1 ->   0.0 |   2.9 /   2.4 /  0.2
+20-40 | 0.12 (  5/ 42) | 0.92 |  245  203  174  169 |  32.9 ->   0.0 |   3.0 /   3.9 /  0.4
+40-50 | 0.31 (  8/ 26) | 0.86 |  123   97   86   78 |  18.3 ->   0.4 |   1.6 /   5.6 /  0.5
+50-60 | 0.12 (  3/ 26) | 0.94 |  122   96   73   70 |  21.4 ->   0.0 |   1.9 /   2.5 /  0.2
+60-75 | 0.07 ( 18/243) | 0.94 |  338   98   79   61 | 257.5 ->  10.3 |  27.8 /  19.1 /  2.1

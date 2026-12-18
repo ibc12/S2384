@@ -1,0 +1,16 @@
+tag a+0.87_ext
+p1 46.5376
+J 1.0
+emin 8.0
+emax 9.0
+de 0.05
+isc 2
+nk 100
+l 0
+j 0.5
+parity -1
+rnl 90.0
+nbins 20
+nchunks 10
+Sn 2.03262
+Qgs -0.19194999999999984
