@@ -1,0 +1,6 @@
+
+Processing do_simuL1_variants.cxx+O("7Li","2H","1H","8Li",0,0,52.906,0.,false,"Outputs/variants/v_eps60_Ex_0._part4.root","eps60",5e5)...
+[1m[36mVariant: eps60  niter = 500000[0m
+rp.x cut = 230 mm
+[1m[33mkCalib = 0.000785191 units / (e x gain); trigger threshold 30000 e  = 23.5557 units[0m
+Total xs: 688.246

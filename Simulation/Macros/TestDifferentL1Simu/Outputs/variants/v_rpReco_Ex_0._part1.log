@@ -1,0 +1,9 @@
+
+Processing do_simuL1_variants.cxx+O("7Li","2H","1H","8Li",0,0,52.906,0.,false,"Outputs/variants/v_rpReco_Ex_0._part1.root","rpReco",2e6)...
+[1m[36mVariant: rpReco  niter = 2000000[0m
+rp.x cut = 230 mm
+Total xs: 688.246
+[1m[35mRunning for Ex = 0 MeV[0m
+[1m[32m|5%||10%|||15%||||20%|||||25%||||||30%|||||||35%||||||||40%|||||||||45%||||||||||50%|||||||||||55%||||||||||||60%|||||||||||||65%||||||||||||||70%|||||||||||||||75%||||||||||||||||80%|||||||||||||||||85%||||||||||||||||||90%|||||||||||||||||||95%[0m
+Events rejected for invalid TL: 0
+Events rejected by z fiducial cut: 3813

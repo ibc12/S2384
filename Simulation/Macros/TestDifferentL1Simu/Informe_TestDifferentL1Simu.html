@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Test de variantes de la simulación L1 – 7Li(d,p)8Li</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10pt; line-height: 1.38; color: #222; }
+  h1 { font-size: 18pt; margin: 0 0 4px 0; }
+  h2 { font-size: 13.5pt; border-bottom: 1.5px solid #346; padding-bottom: 2px; margin-top: 22px; color: #234; }
+  h3 { font-size: 11pt; margin: 14px 0 4px 0; color: #234; }
+  .sub { color: #555; margin-bottom: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.8pt; margin: 6px 0 10px 0; }
+  th, td { border: 1px solid #bbb; padding: 2.5px 5px; text-align: center; }
+  th { background: #e6ecf2; }
+  td.l { text-align: left; }
+  tr.hl td { background: #fff4d6; }
+  tr.base td { background: #eef5ee; }
+  .pos { color: #0a6a2a; } .neg { color: #b0201a; }
+  .box { background: #f3f6f9; border-left: 4px solid #346; padding: 6px 10px; margin: 8px 0; }
+  .warn { background: #fff6e6; border-left: 4px solid #d08a00; padding: 6px 10px; margin: 8px 0; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.8pt; background: #f2f2f2; padding: 0 2px; }
+  figure { margin: 8px 0 12px 0; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 8.6pt; color: #444; text-align: left; margin-top: 2px; }
+  .pb { page-break-before: always; }
+  .chg { page-break-inside: avoid; margin-bottom: 6px; }
+  ul { margin: 3px 0 6px 0; padding-left: 20px; }
+  li { margin: 1px 0; }
+</style>
+</head>
+<body>
+
+<h1>Test de variantes de la simulación L1</h1>
+<div class="sub">S2384 · 7Li(d,p)8Li · trigger L1 · estados g0 (g.s.) y v0 (2.255 MeV) · carpeta
+<code>Simulation/Macros/TestDifferentL1Simu</code> · 22-12-2026</div>
+
+<div class="box">
+<b>Resumen.</b>
+<ul>
+<li>He aplicado los cambios propuestos en la revisión de <code>do_simuL1.cxx</code> uno a uno, cada uno con un interruptor, y además todos juntos.</li>
+<li>En el rango angular que usa el ajuste L1 (<code>Fits/7Li_dp_testL1/Ang_lDependent.cxx</code>: g0 7–15.5°, v0 16–22.5° θ<sub>CM</sub>), casi ningún cambio físico mueve la eficiencia más de un 1 %.</li>
+<li><b>Lo único que cambia la eficiencia de forma apreciable es el corte de PID</b> cuando se aplica como en los datos, es decir, en la variable visible (RawTL o TL<sub>vis</sub>, Q<sub>tot</sub>):
+  <ul>
+  <li>corte 2D oficial: −3.4 % (g0) y −5.3 % (v0);</li>
+  <li>cortes TL<sub>vis</sub> por |ε|: −3.2 % y −4.9 %.</li>
+  </ul></li>
+<li>El corte rp.x &lt; 230 mm para g0 es correcto y se mantiene: emula que el clustering falla para los protones de g0, que van más inclinados, a rp.x altos (en los datos no hay g0 más allá). La prueba con 240 mm (+8.4 %) solo indica lo sensible que es la eficiencia a la posición de ese borde: ≈ 0.8 % por mm.</li>
+<li>La resolución en E<sub>x</sub> sí cambia mucho:
+  <ul>
+  <li>straggling en alcance: g0 103 → 144 keV;</li>
+  <li>E del haz media en la reconstrucción: g0 103 → 123 keV, v0 168 → 183 keV;</li>
+  <li>θ ajustado con dispersión múltiple en vez del suavizado de 6° FWHM: la anchura baja a la mitad.</li>
+  </ul></li>
+<li>Con todos los cambios físicos juntos (sin PID): Δε = +0.7 % (g0) y +0.6 % (v0); σ(E<sub>x</sub>) = 133 keV (g0) y 132 keV (v0).</li>
+</ul>
+</div>
+
+<h2>1. Qué se ha hecho</h2>
+<ul>
+<li><b>Sin cambios.</b> <code>do_simuL1.cxx</code> y <code>runnerL1.cxx</code> se han copiado tal cual. Solo he cambiado las rutas relativas, y <code>Exs = {0, 2.255}</code> en el runner. Se han ejecutado igual que en producción: 4 × 2·10<sup>6</sup> eventos por estado, g0 con la XS ADWA (<code>gs_ADWA.dat</code>) y v0 isótropo. Salida: <code>Outputs/7Li/2H_1H_TRIUMF_Eex_{0.000,2.255}_nPS_0_pPS_0_L1.root</code>.</li>
+<li><b>Versión con interruptores.</b> <code>do_simuL1_variants.cxx</code> tiene el último argumento <code>variant</code>, una lista separada por comas. Con <code>"baseline"</code> no hay ningún cambio. Cada interruptor activa un solo cambio. <code>"all"</code> activa todos los cambios físicos, pero no los extras (rpx240, beamCharge) ni las variantes de PID.</li>
+<li><b>Producción.</b> <code>runVariants.sh</code> (10 trabajos en paralelo): g0 con 1 × 2·10<sup>6</sup> eventos y v0 con 4 × 2·10<sup>6</sup> por variante. Salida: <code>Outputs/variants/v_&lt;variante&gt;_Ex_{0,2.255}.root</code>.</li>
+<li><b>Análisis.</b> <code>python3 analyze.py</code> deja en <code>Outputs/analysis/</code> el fichero <code>summary.csv/json</code> y las figuras de este informe.</li>
+<li><b>Métricas:</b>
+  <ul>
+  <li>eficiencia integrada en el rango del ajuste L1 (TEfficiency <code>effCM</code>, sumando aceptados y generados en el rango);</li>
+  <li>cociente con la base, con error binomial: ±0.23 % en g0 y ±0.32 % en v0;</li>
+  <li>media y σ del pico de E<sub>x</sub> (gaussiana iterativa en ±1.5σ);</li>
+  <li>flujo de cortes.</li>
+  </ul></li>
+</ul>
+
+<h3>Validación de la base</h3>
+<p>La base de <code>do_simuL1_variants.cxx</code> reproduce el código original:</p>
+<ul>
+<li>ε(g0) = 0.3551 ± 0.0006 frente a 0.3557 ± 0.0003 del original (cociente 1.0018 ± 0.0018);</li>
+<li>ε(v0) = 0.5597 frente a 0.5627 (1.0054 ± 0.0032, 1.7σ);</li>
+<li>σ(E<sub>x</sub>): 102.6 frente a 103.0 keV (g0) y 167.9 frente a 168.2 keV (v0);</li>
+<li>⟨nPads⟩: 83.1 frente a 83.1 (g0) y 63.9 frente a 64.0 (v0).</li>
+</ul>
+<p>Por tanto, las diferencias de abajo se deben a cada cambio y no a la reescritura del código.</p>
+
+<h2>2. Tabla de resultados</h2>
+<p>Δε se da relativa a la base y en el rango del ajuste L1. El error estadístico es ±0.23 % (g0) y ±0.32 % (v0). Las variantes se generan de forma independiente, así que |Δε| &lt; 0.6 % no es significativo.</p>
+<table>
+<tr><th rowspan="2">Variante</th><th colspan="3">g0 (θ<sub>CM</sub> 7–15.5°)</th><th colspan="3">v0 (θ<sub>CM</sub> 16–22.5°)</th></tr>
+<tr><th>ε</th><th>Δε [%]</th><th>σ E<sub>x</sub> [keV]</th><th>ε</th><th>Δε [%]</th><th>σ E<sub>x</sub> [keV]</th></tr>
+<tr class="base"><td class="l">Original (do_simuL1.cxx, 8·10<sup>6</sup>)</td><td>0.3557</td><td>+0.18</td><td>103.0</td><td>0.5627</td><td>+0.54</td><td>168.2</td></tr>
+<tr class="base"><td class="l">Base (interruptores apagados)</td><td>0.3551</td><td>0</td><td>102.6</td><td>0.5597</td><td>0</td><td>167.9</td></tr>
+<tr><td class="l">1 · portions: porciones repartidas en el paso</td><td>0.3549</td><td>−0.05</td><td>103.0</td><td>0.5589</td><td>−0.16</td><td>167.9</td></tr>
+<tr><td class="l">2 · heavyE: pesado con T4Lab</td><td>0.3553</td><td>+0.05</td><td>104.8</td><td>0.5634</td><td>+0.65</td><td>167.3</td></tr>
+<tr class="hl"><td class="l">3 · beamEmean: E<sub>x</sub> con E del haz media</td><td>0.3563</td><td>+0.33</td><td><b>122.8</b></td><td>0.5606</td><td>+0.16</td><td><b>182.6</b></td></tr>
+<tr><td class="l">4 · phiFix: corte en φ con la φ real</td><td>0.3552</td><td>+0.04</td><td>102.6</td><td>0.5619</td><td>+0.39</td><td>167.9</td></tr>
+<tr><td class="l">5 · polyaSeed: semilla de la Polya</td><td>0.3555</td><td>+0.12</td><td>102.9</td><td>0.5634</td><td>+0.65</td><td>167.8</td></tr>
+<tr><td class="l">6 · getTrigger: trigger con amplitud GET</td><td>0.3557</td><td>+0.16</td><td>104.2</td><td>0.5618</td><td>+0.36</td><td>167.4</td></tr>
+<tr><td class="l">7a · voxThr: umbral 60 por vóxel</td><td>0.3578</td><td><b>+0.75</b></td><td>103.7</td><td>0.5643</td><td><b>+0.82</b></td><td>166.8</td></tr>
+<tr><td class="l">7b · getReadout: lectura GET (1 vóxel/pad)</td><td>0.3574</td><td><b>+0.66</b></td><td>103.6</td><td>0.5659</td><td><b>+1.11</b></td><td>167.8</td></tr>
+<tr><td class="l">8 · noise: ruido + ganancia pad a pad</td><td>0.3550</td><td>−0.02</td><td>104.4</td><td>0.5630</td><td>+0.59</td><td>168.7</td></tr>
+<tr class="hl"><td class="l">9a · rangeStrag: straggling en alcance</td><td>0.3554</td><td>+0.08</td><td><b>144.2</b></td><td>0.5590</td><td>−0.12</td><td>180.0</td></tr>
+<tr><td class="l">9b · rpReco: RP reconstruido</td><td>0.3553</td><td>+0.07</td><td>102.4</td><td>0.5614</td><td>+0.29</td><td>168.2</td></tr>
+<tr class="hl"><td class="l">10 · thetaFit: θ ajustado + dispersión múltiple</td><td>0.3552</td><td>+0.02</td><td><b>54.7</b></td><td>0.5600</td><td>+0.05</td><td><b>88.8</b></td></tr>
+<tr><td class="l">11a · pidRawTL1D: RawTL visible, corte 1D</td><td>0.3554</td><td>+0.07</td><td>105.0</td><td>0.5624</td><td>+0.48</td><td>174.2</td></tr>
+<tr class="hl"><td class="l">11b · pidRawTL2D: corte 2D oficial (RawTL, Q<sub>tot</sub>)</td><td>0.3430</td><td class="neg"><b>−3.40</b></td><td>102.9</td><td>0.5299</td><td class="neg"><b>−5.34</b></td><td>180.4</td></tr>
+<tr class="hl"><td class="l">11c · pidTLvis: cortes TL<sub>vis</sub> por |ε|</td><td>0.3439</td><td class="neg"><b>−3.16</b></td><td>105.9</td><td>0.5321</td><td class="neg"><b>−4.94</b></td><td>175.2</td></tr>
+<tr><td class="l">Extra · diffT: difusión σ<sub>T</sub>²=0.006·d</td><td>0.3564</td><td>+0.36</td><td>102.8</td><td>0.5657</td><td><b>+1.07</b></td><td>168.3</td></tr>
+<tr class="hl"><td class="l">Extra · rpx240: rp.x &lt; 240 mm en g0 (solo sensibilidad)</td><td>0.3848</td><td class="pos"><b>+8.37</b></td><td>104.4</td><td>–</td><td>–</td><td>–</td></tr>
+<tr><td class="l">Extra · beamCharge: carga del haz en el trigger</td><td>0.3549</td><td>−0.05</td><td>103.2</td><td>0.5620</td><td>+0.41</td><td>167.8</td></tr>
+<tr class="hl"><td class="l"><b>all: todos los cambios físicos</b></td><td>0.3576</td><td>+0.72</td><td>133.2</td><td>0.5633</td><td>+0.64</td><td>131.9</td></tr>
+</table>
+<p style="font-size:8.6pt;color:#555">σ es la anchura del núcleo gaussiano. El centro del pico se desplaza poco:</p>
+<ul style="font-size:8.6pt;color:#555">
+<li>base: −32 keV (g0) y 2221 keV (v0);</li>
+<li>voxThr y getReadout: −10 keV y 2241–2245 keV;</li>
+<li>portions y diffT: −42 y −44 keV (g0);</li>
+<li>all: −11 keV y 2235 keV.</li>
+</ul>
+
+<figure><img src="Outputs/analysis/bar_eff.png"><figcaption><b>Fig. 1.</b> Cambio relativo de la eficiencia integrada en el rango del ajuste L1 para cada variante, con error estadístico.</figcaption></figure>
+<figure><img src="Outputs/analysis/bar_sigma.png"><figcaption><b>Fig. 2.</b> σ(E<sub>x</sub>) por variante. La línea discontinua es la base de cada estado.</figcaption></figure>
+
+<div class="pb"></div>
+<h2>3. Eficiencia en función de θ<sub>CM</sub></h2>
+<figure><img src="Outputs/analysis/eff_ratio_g0.png"><figcaption><b>Fig. 3.</b> g0: ε(θ<sub>CM</sub>) de cada variante dividida por la base. Gris: rango del ajuste L1. Dentro del rango todas las curvas son planas. Las diferencias aparecen en los bordes de la aceptancia (θ<sub>CM</sub> &gt; 16°, donde ε es muy pequeña), y ahí los cocientes grandes no importan.</figcaption></figure>
+<figure><img src="Outputs/analysis/eff_ratio_v0.png"><figcaption><b>Fig. 4.</b> Lo mismo para v0.</figcaption></figure>
+<figure><img src="Outputs/analysis/eff_abs_g0.png" style="max-width:49%"><img src="Outputs/analysis/eff_abs_v0.png" style="max-width:49%"><figcaption><b>Fig. 5.</b> Eficiencia absoluta del original, la base y "all".</figcaption></figure>
+
+<div class="pb"></div>
+<h2>4. Cada cambio: qué se ha hecho y qué efecto tiene</h2>
+
+<div class="chg"><h3>1 · portions: porciones repartidas a lo largo del paso</h3>
+<p><b>Antes.</b> En <code>DivideSegmentInPortions</code> todas las porciones de carga de un paso se depositaban en el mismo punto. <b>Ahora</b> la porción i se coloca en centro + dir·((i+0.5)/n − 0.5)·paso, y la posición avanza paso a paso. <b>Efecto:</b> Δε nulo (−0.05 %, −0.16 %). El pico de g0 se desplaza −10 keV y σ no cambia. El efecto solo se ve en la forma fina del perfil de carga.</p></div>
+
+<div class="chg"><h3>2 · heavyE: pesado (8Li) depositado con su energía cinética</h3>
+<p><b>Antes</b> el pesado se depositaba con una energía que no era la de la cinemática. <b>Ahora</b> se usa <code>DepositTrackE</code> con T4Lab (longitud máxima 1000 mm). <b>Efecto:</b> +0.05 % (g0) y +0.65 % (v0, 2σ). El pesado solo contribuye al número de pads del trigger. Para los L1 casi siempre hay pads de sobra fuera de la zona de exclusión, así que el efecto es pequeño.</p></div>
+
+<div class="chg"><h3>3 · beamEmean: E<sub>x</sub> reconstruida con la energía media del haz</h3>
+<p><b>Antes</b> la cinemática inversa usaba la energía verdadera del haz en el vértice, con straggling. <b>Ahora</b> se reconstruye como en <code>Pipe2_Ex</code>: E<sub>haz</sub> = Slow(beam, E<sub>entrada,media</sub>, RP.x), sin straggling. <b>Efecto:</b> la eficiencia no cambia (+0.3 %, +0.2 %). <b>σ(E<sub>x</sub>) sube 103 → 123 keV (g0) y 168 → 183 keV (v0).</b> Es la contribución del straggling del haz, que en los datos existe y la simulación original no tenía en cuenta.</p></div>
+
+<div class="chg"><h3>4 · phiFix: corte en φ con la φ de los datos</h3>
+<p>Los datos definen φ = atan2(Y, Z) en el sistema del haz (<code>MergerData::fPhiLight</code>). En la rama con XS de la simulación se cortaba sobre phi3CM − π, es decir, desplazado 180°. <b>Ahora</b> se calcula atan2(dir.Y, dir.Z) igual que en los datos. <b>Efecto:</b> +0.04 % (g0) y +0.4 % (v0). El corte en φ es casi simétrico, por lo que el desplazamiento de 180° no tiene efecto. Aun así conviene corregirlo para que sea coherente.</p></div>
+
+<div class="chg"><h3>5 · polyaSeed: semilla de la Polya</h3>
+<p>La ganancia de Polya ya no reutiliza un generador con semilla fija: usa <code>gRandom</code>. <b>Efecto:</b> +0.1 % y +0.65 %, compatible con cero. No hay sesgo apreciable.</p></div>
+
+<div class="chg"><h3>6 · getTrigger: trigger con la amplitud de la señal GET</h3>
+<p><b>Antes</b> el umbral de pad (3·10<sup>4</sup> e) se comparaba con la carga integrada del pad. <b>Ahora</b> la carga de cada pad se deposita en tiempo fino (Δz = 0.71 mm). Se convoluciona con la respuesta del GET, h(t) = e<sup>−3t/τ</sup> sin(t/τ) (t/τ)³ con un tiempo de conformado de 1 µs muestreado cada 80 ns, y se compara la <i>amplitud de pico</i>. <b>Efecto:</b> +0.16 % y +0.36 %. Las trazas de protón dejan mucha carga por pad, de modo que integral o amplitud dan el mismo resultado.</p></div>
+
+<div class="chg"><h3>7a / 7b · voxThr y getReadout: umbral de vóxel y lectura GET</h3>
+<p><b>7a.</b> Se eliminan los vóxeles con carga·kCalib &lt; 60, que es el umbral de supresión de ceros de los datos. <b>7b.</b> El cluster de la partícula ligera se construye como en los datos: un vóxel por pad, con q = amplitud GET·kCalib, z = tiempo del pico, saturación en 3700 y umbral 60. También se descartan los pads donde domina la carga del haz o del pesado. <b>Efecto:</b> +0.7 % (g0) y +0.8–1.1 % (v0). El centro del pico de E<sub>x</sub> se desplaza +20 keV (g0 −32 → −10 keV; v0 2221 → 2241 keV). Al quitar los vóxeles débiles del final del rango, la traza "visible" se acorta un poco, y eso cambia el último punto usado para TL y la energía.</p></div>
+
+<div class="chg"><h3>8 · noise: ruido electrónico y ganancia pad a pad</h3>
+<p>Se añade un ruido gaussiano de σ = 4 unidades por pad y una dispersión de ganancia pad a pad del 5 % (mapa fijo). Los pads vacíos pueden dispararse por ruido. <b>Los dos valores son supuestos:</b> σ = 4 deja el umbral del trigger en ≈ 5σ. Probé σ = 10 y los pads vacíos se disparaban demasiado. <b>Efecto:</b> −0.02 % y +0.6 %. No es relevante.</p></div>
+
+<div class="chg"><h3>9a · rangeStrag: straggling longitudinal en el alcance</h3>
+<p>El alcance del protón se suaviza con Gaus(R, σ<sub>R</sub>), con σ<sub>R</sub> de <code>EvalLongStraggling</code> de SRIM. Así la energía reconstruida a partir de TL tiene la dispersión física. <b>Efecto:</b> la eficiencia no cambia. <b>σ(E<sub>x</sub>) sube 103 → 144 keV en g0</b> (en v0 168 → 180 keV, porque allí domina la resolución angular). Es el cambio que más afecta a la anchura de g0. Hay que compararlo con la anchura medida antes de adoptarlo junto con beamEmean.</p></div>
+
+<div class="chg"><h3>9b · rpReco: RP reconstruido</h3>
+<p>En vez del vértice verdadero se usa el punto de la línea del haz más cercano a la recta ajustada del protón. Ese punto se usa para TL, RawTL y el corte en rp.x. <b>Efecto:</b> resolución en RP.x σ<sub>68</sub> = 0.11 mm (g0) y 0.06 mm (v0), y Δε compatible con cero. El RP del cluster ideal es casi perfecto. Con todo activado (all) σ<sub>68</sub> sube a 1.2 mm (g0) y 0.5 mm (v0), que sigue siendo despreciable para la eficiencia.</p></div>
+
+<div class="chg"><h3>10 · thetaFit: θ del ajuste del cluster + dispersión múltiple</h3>
+<p><b>Antes</b> θ<sub>lab</sub> se suavizaba con una gaussiana de FWHM = 6° (σ = 2.55°). <b>Ahora</b> la traza sufre dispersión múltiple (Highland, por paso y con la energía local), θ se obtiene del ajuste lineal del cluster y E<sub>x</sub> se calcula con esa θ. <b>Efecto:</b> la eficiencia no cambia. El residuo en θ baja de 2.53° a 1.28°, y <b>σ(E<sub>x</sub>) se reduce a la mitad</b> (g0 55 keV, v0 89 keV).</p>
+<div class="warn">Si la anchura de 6° FWHM se ajustó para reproducir los picos de los datos, el modelo de dispersión múltiple + ajuste no explica toda la resolución angular. Faltan contribuciones: la dirección del haz, la deriva y la dispersión de la recta del haz, el algoritmo de ajuste de ActRoot, etc. La fórmula de Highland además está fuera de su rango de validez para un gas a 1 bar de ~10<sup>−3</sup> X<sub>0</sub>. No recomiendo sustituir el suavizado empírico por este modelo sin añadir un término extra.</div></div>
+
+<div class="chg"><h3>11 · PID: corte en la variable medida (punto 12 de tu nota)</h3>
+<p>El corte de los datos es 2D en (RawTL, Q<sub>tot</sub>), con <code>PostAnalysis/Cuts/pid_p_l1_7Li.root</code>, o en (TL<sub>vis</sub>, Q<sub>tot</sub>) por clases de |ε|. RawTL va del primer al último vóxel del cluster de la ligera. La simulación original medía RawTL desde el RP y solo aplicaba el rango en X del corte [16.9, 80.0]. Para hacerlo como en los datos he construido el <b>cluster visible</b> en cada evento:</p>
+<ul>
+<li>Lectura GET (un vóxel por pad, umbral 60, saturación 3700). Cada pad se asigna a la partícula que deja más carga.</li>
+<li>Una dispersión de amplitud del 12 % por pad y del 5 % por traza, sacada del modelo del informe de perfiles de carga (Sec. 12).</li>
+<li>Se quitan los vóxeles que caen en la ventana del haz de <code>BreakChi2</code> (|Δy| &lt; 2.5 pads y |Δz| &lt; 5 bins respecto al centro de gravedad del haz en los primeros 5 pads, igual que <code>MultiStep::ManualIsInBeam</code>).</li>
+</ul>
+<p>De ese cluster salen:</p>
+<ul>
+<li>RawTL<sub>vis</sub>: del primer al último vóxel proyectados sobre la recta, en unidades de pad (+0.5);</li>
+<li>TL<sub>vis</sub> en mm;</li>
+<li>s<sub>first</sub>, la distancia del RP al primer vóxel visible;</li>
+<li>ε = asin|u<sub>z</sub>|;</li>
+<li>Q<sub>tot</sub>.</li>
+</ul>
+<p><b>Calibración de carga.</b> kCalib se fija con un protón paralelo: la carga máxima por pad en el pico de Bragg vale 3000 unidades. Después se multiplica por 1.20 para que el centro de la banda simulada coincida con el centro del corte oficial. La razón corte/simulación era 1.21, 1.21, 1.21, 1.19 y 1.18 para RawTL = 30–70, es decir, constante. Resultado: kCalib = 7.89·10<sup>−4</sup> unidades/(e·ganancia), y el umbral del trigger queda en 23.7 unidades (por debajo de la supresión de ceros de 60).</p>
+<p><b>Validación de s<sub>first</sub></b> para |ε| &lt; 20°:</p>
+<ul>
+<li>simulación g0: 11.9 ± 5.1 mm;</li>
+<li>simulación v0: 6.9 ± 1.7 mm;</li>
+<li>datos: 8.6 ± 4.8 mm.</li>
+</ul>
+<p>El orden de magnitud es correcto. Sin la ventana de <code>BreakChi2</code> salía 3 mm.</p>
+<ul>
+<li><b>11a · Corte 1D</b> (rango en X sobre RawTL<sub>vis</sub>): +0.07 % y +0.5 %. Medir RawTL desde el primer vóxel visible en vez de desde el RP no cambia la eficiencia en el rango del ajuste. Fuera del rango sí: la ε total de g0 pasa de 0.1555 a 0.1621.</li>
+<li><b>11b · Corte 2D oficial (RawTL<sub>vis</sub>, Q<sub>tot</sub>): −3.4 % (g0) y −5.3 % (v0).</b> Es la parte de la banda simulada que cae fuera del corte en la dirección de la carga.</li>
+<li><b>11c · Cortes TL<sub>vis</sub> por |ε|</b> (ε ≥ 60° se rechaza): −3.2 % y −4.9 %.</li>
+</ul>
+<p>Los efectos son significativos (&gt; 10σ) y dependen del estado: v0 pierde más que g0, probablemente porque sus protones son más cortos y tienen más ángulo ε (no lo he separado). El resultado depende de la anchura de la banda en Q, es decir, de las dispersiones del 12 % y el 5 % y del factor 1.20. Por eso conviene tomarlo como una estimación de la pérdida real por el corte de PID, con una incertidumbre del orden del 1–2 %.</p></div>
+<figure><img src="Outputs/analysis/pid_g0.png"><img src="Outputs/analysis/pid_v0.png"><figcaption><b>Fig. 6.</b> Planos de PID simulados con el cluster visible, antes del corte. Izquierda: (RawTL<sub>vis</sub>, Q<sub>tot</sub>) con el corte oficial. Derecha: (TL<sub>vis</sub>, Q<sub>tot</sub>) con los cortes por |ε|.</figcaption></figure>
+
+<div class="chg"><h3>Extras</h3>
+<ul>
+<li><b>diffT</b>: difusión transversal medida, σ<sub>T</sub>² = 0.006·d, en vez de σ = 0.06·√d. Hay más pads encendidos (⟨nPads⟩ 83 → 96 en g0 y 64 → 74 en v0) y Δε es +0.4 % y +1.1 %. El pico de g0 se desplaza −12 keV.</li>
+<li><b>rpx240</b> (prueba de sensibilidad, no es una corrección): g0 se corta en rp.x &lt; 230 mm porque en los datos no aparecen eventos de g0 más allá. Los protones de g0 van más inclinados (mayor θ<sub>lab</sub>) y el clustering falla a rp.x altos, cosa que no pasa con los estados más perpendiculares, que se cortan en 240 mm. Si se pone 240 mm también para g0, <b>Δε = +8.4 %</b>, es decir, ≈ 0.8 % por mm. El corte de 230 mm es correcto; lo que indica la prueba es que la incertidumbre en la posición de ese borde (o que el fallo del clustering sea gradual y no un escalón) se traslada directamente a la eficiencia de g0. Se puede acotar comparando la forma del borde en rp.x de g0 en los datos con la de la simulación.</li>
+<li><b>beamCharge</b>: se añade la carga del haz al recuento de pads del trigger. Δε es nulo (el haz está en la zona de exclusión).</li>
+</ul></div>
+
+<figure><img src="Outputs/analysis/ex_g0.png" style="max-width:49%"><img src="Outputs/analysis/ex_v0.png" style="max-width:49%"><figcaption><b>Fig. 7.</b> Espectros de E<sub>x</sub> para las variantes que cambian la resolución.</figcaption></figure>
+<figure><img src="Outputs/analysis/residuals_g0.png"><figcaption><b>Fig. 8.</b> g0: residuo θ<sub>rec</sub> − θ<sub>verdadero</sub> (izquierda) y RP.x<sub>rec</sub> − RP.x<sub>verdadero</sub> (derecha).</figcaption></figure>
+<figure><img src="Outputs/analysis/npads_g0.png" style="max-width:49%"><img src="Outputs/analysis/npads_v0.png" style="max-width:49%"><figcaption><b>Fig. 9.</b> Pads encendidos fuera de la zona de exclusión antes del corte del trigger (≥ 10). Casi todos los eventos quedan muy por encima del umbral, y por eso los cambios en el trigger apenas afectan.</figcaption></figure>
+
+<h2>5. Supuestos y limitaciones</h2>
+<ul>
+<li>El ruido (σ = 4 unidades) y la dispersión de ganancia (5 %) son supuestos, no medidos.</li>
+<li>El factor de carga 1.20 y las dispersiones de amplitud (12 % y 5 %) se han ajustado a la banda de PID. Equivalen a una calibración global de Q, no a un modelo microscópico.</li>
+<li>La fase del muestreo GET no se aleatoriza y la difusión longitudinal es cero.</li>
+<li>Highland está fuera de su rango de validez (fracciones de X<sub>0</sub> muy pequeñas).</li>
+<li>En las variantes de PID, el cluster visible solo se usa para el corte. TL, E<sub>x</sub> y el resto de cortes salen del cluster de la base.</li>
+<li>Se ha probado solo con el haz de 7Li. Estadística: g0 2·10<sup>6</sup> por variante (8·10<sup>6</sup> en el original) y v0 8·10<sup>6</sup>.</li>
+<li>No se ha leído nada de <code>RootFiles</code>. Los parámetros de los datos se han sacado de los resultados ya existentes: el informe de perfiles de carga, los cortes y los histogramas de emitancia.</li>
+</ul>
+
+<h2>6. Recomendaciones</h2>
+<ol>
+<li><b>Aplicar el corte de PID en la variable visible.</b> Es el único cambio con un efecto real en la eficiencia: −3 a −5 % y distinto para cada estado. Hay dos formas: incorporar el cluster visible (variante 11b u 11c) a la simulación de producción, o aplicar a la eficiencia una corrección por estado con su incertidumbre.</li>
+<li><b>Mantener rp.x &lt; 230 mm para g0</b>, que emula el fallo del clustering. Conviene estimar una incertidumbre sistemática a partir de la nitidez del borde en los datos: ±1 mm equivale a ≈ ±0.8 % en ε(g0).</li>
+<li>Para la resolución, adoptar <b>beamEmean</b> y <b>rangeStrag</b>, que son física real, y luego volver a ajustar la FWHM angular con los picos medidos. No sustituir el suavizado empírico por thetaFit sin añadir un término extra.</li>
+<li>Los cambios en el depósito de carga y el trigger (portions, heavyE, polyaSeed, getTrigger, noise, beamCharge) y el corte en φ no hacen falta para la eficiencia. Se pueden adoptar para que el código sea más correcto (sobre todo phiFix y heavyE), sin cambios en los resultados.</li>
+<li>voxThr/getReadout y diffT dan un sesgo de ≈ +1 % y desplazan el pico de E<sub>x</sub> ~20 keV. Merece la pena incluirlos si se busca precisión de ~1 %.</li>
+</ol>
+
+<h2>Anexo: ficheros y uso</h2>
+<ul>
+<li><code>do_simuL1.cxx</code> y <code>runnerL1.cxx</code>: copia del original (solo rutas cambiadas). Se ejecuta con <code>root -l -b -q 'runnerL1.cxx("simu")'</code>.</li>
+<li><code>do_simuL1_variants.cxx</code>: <code>do_simuL1_variants(beam, target, light, heavy, nPS, pPS, Tbeam, Ex, inspect, outFile, "variante1,variante2", nIter)</code>. Interruptores:
+  <ul>
+  <li>portions, heavyE, beamEmean, phiFix, polyaSeed, getTrigger, voxThr, getReadout, noise, rangeStrag, rpReco, thetaFit;</li>
+  <li>pidRawTL1D, pidRawTL2D, pidTLvis;</li>
+  <li>diffT, rpx240, beamCharge, all.</li>
+  </ul></li>
+<li><code>runtest.sh</code> (una variante) y <code>runVariants.sh</code> (todas). Los logs están en <code>logs/</code> y <code>Outputs/variants/*.log</code>.</li>
+<li><code>analyze.py</code> → <code>Outputs/analysis/</code>. El flujo de cortes (<code>hFlow</code>) está en cada fichero de salida: generados, L1 geométrico, φ, pads, rp.x, bordes, z, TL y PID/aceptados.</li>
+</ul>
+
+</body>
+</html>

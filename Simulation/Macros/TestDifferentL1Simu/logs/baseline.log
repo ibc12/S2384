@@ -1,0 +1,112 @@
+
+Processing runnerL1.cxx("simu")...
+
+Processing do_simuL1.cxx("7Li","2H","1H","8Li",0,0,52.906000,0.000000,0,"./Outputs/7Li/2H_1H_TRIUMF_Eex_0.000_nPS_0_pPS_0_L1_part4.root")...
+
+Processing do_simuL1.cxx("7Li","2H","1H","8Li",0,0,52.906000,2.255000,0,"./Outputs/7Li/2H_1H_TRIUMF_Eex_2.255_nPS_0_pPS_0_L1_part4.root")...
+
+Processing do_simuL1.cxx("7Li","2H","1H","8Li",0,0,52.906000,2.255000,0,"./Outputs/7Li/2H_1H_TRIUMF_Eex_2.255_nPS_0_pPS_0_L1_part2.root")...
+
+Processing do_simuL1.cxx("7Li","2H","1H","8Li",0,0,52.906000,2.255000,0,"./Outputs/7Li/2H_1H_TRIUMF_Eex_2.255_nPS_0_pPS_0_L1_part3.root")...
+
+Processing do_simuL1.cxx("7Li","2H","1H","8Li",0,0,52.906000,0.000000,0,"./Outputs/7Li/2H_1H_TRIUMF_Eex_0.000_nPS_0_pPS_0_L1_part1.root")...
+
+Processing do_simuL1.cxx("7Li","2H","1H","8Li",0,0,52.906000,2.255000,0,"./Outputs/7Li/2H_1H_TRIUMF_Eex_2.255_nPS_0_pPS_0_L1_part1.root")...
+
+Processing do_simuL1.cxx("7Li","2H","1H","8Li",0,0,52.906000,0.000000,0,"./Outputs/7Li/2H_1H_TRIUMF_Eex_0.000_nPS_0_pPS_0_L1_part3.root")...
+
+Processing do_simuL1.cxx("7Li","2H","1H","8Li",0,0,52.906000,0.000000,0,"./Outputs/7Li/2H_1H_TRIUMF_Eex_0.000_nPS_0_pPS_0_L1_part2.root")...
+Angular resolution FWHM for light = 1H: 6 deg
+TPC: 256 256 235
+Angular resolution FWHM for light = 1H: 6 deg
+TPC: 256 256 235
+Angular resolution FWHM for light = 1H: 6 deg
+TPC: 256 256 235
+Angular resolution FWHM for light = 1H: 6 deg
+TPC: 256 256 235
+Angular resolution FWHM for light = 1H: 6 deg
+TPC: 256 256 235
+Z margins runs 66-82 (16 runs): pad = 4.92104 mm, cathode = 5.51187 mm
+[1m[32m-> RawTL range for 1Hl1: [16.8933, 80.0221][0m
+Total xs: 688.246
+Z margins runs 66-82 (16 runs): pad = 4.92104 mm, cathode = 5.51187 mm
+[1m[32m-> RawTL range for 1Hl1: [16.8933, 80.0221][0m
+Total xs: 688.246
+Alpha: 0.0759574
+Alpha: 0.0759574
+Angular resolution FWHM for light = 1H: 6 deg
+TPC: 256 256 235
+Z margins runs 66-82 (16 runs): pad = 4.92104 mm, cathode = 5.51187 mm
+[1m[32m-> RawTL range for 1Hl1: [16.8933, 80.0221][0m
+Total xs: 688.246
+Alpha: 0.0759574
+Angular resolution FWHM for light = 1H: 6 deg
+TPC: 256 256 235
+Angular resolution FWHM for light = 1H: 6 deg
+TPC: 256 256 235
+Z margins runs 66-82 (16 runs): pad = 4.92104 mm, cathode = 5.51187 mm
+[1m[32m-> RawTL range for 1Hl1: [16.8933, 80.0221][0m
+Total xs: 688.246
+Alpha: 0.0759574
+Z margins runs 66-82 (16 runs): pad = 4.92104 mm, cathode = 5.51187 mm
+[1m[32m-> RawTL range for 1Hl1: [16.8933, 80.0221][0m
+[1m[35mRunning for Ex = 2.255 MeV[0m
+[1m[32m|5%Z margins runs 66-82 (16 runs): pad = 4.92104 mm, cathode = 5.51187 mm
+[1m[32m-> RawTL range for 1Hl1: [16.8933, 80.0221][0m
+[1m[35mRunning for Ex = 2.255 MeV[0m
+[1m[32m|5%Z margins runs 66-82 (16 runs): pad = 4.92104 mm, cathode = 5.51187 mm
+[1m[32m-> RawTL range for 1Hl1: [16.8933, 80.0221][0m
+[1m[35mRunning for Ex = 2.255 MeV[0m
+[1m[32m|5%Z margins runs 66-82 (16 runs): pad = 4.92104 mm, cathode = 5.51187 mm
+[1m[32m-> RawTL range for 1Hl1: [16.8933, 80.0221][0m
+[1m[35mRunning for Ex = 2.255 MeV[0m
+[1m[32m|5%||10%||10%||10%||10%|||15%|||15%|||15%|||15%||||20%||||20%||||20%||||20%|||||25%|||||25%|||||25%|||||25%||||||30%||||||30%||||||30%||||||30%|||||||35%|||||||35%|||||||35%|||||||35%||||||||40%[1m[35mRunning for Ex = 0 MeV[0m
+[1m[32m|5%||||||||40%||||||||40%||||||||40%|||||||||45%[1m[35mRunning for Ex = 0 MeV[0m
+[1m[32m|5%|||||||||45%[1m[35mRunning for Ex = 0 MeV[0m
+[1m[32m|5%[1m[35mRunning for Ex = 0 MeV[0m
+[1m[32m|5%|||||||||45%|||||||||45%||||||||||50%||||||||||50%||||||||||50%||||||||||50%|||||||||||55%|||||||||||55%|||||||||||55%|||||||||||55%||||||||||||60%||||||||||||60%||||||||||||60%||||||||||||60%|||||||||||||65%|||||||||||||65%|||||||||||||65%|||||||||||||65%||||||||||||||70%||||||||||||||70%||||||||||||||70%||||||||||||||70%|||||||||||||||75%|||||||||||||||75%|||||||||||||||75%|||||||||||||||75%||||||||||||||||80%||||||||||||||||80%||10%||||||||||||||||80%||||||||||||||||80%|||||||||||||||||85%|||||||||||||||||85%|||||||||||||||||85%|||||||||||||||||85%||10%||10%||10%||||||||||||||||||90%||||||||||||||||||90%||||||||||||||||||90%||||||||||||||||||90%|||||||||||||||||||95%|||||||||||||||||||95%|||||||||||||||||||95%|||||||||||||||||||95%[0m
+Events rejected for invalid TL: 0
+Events rejected by z fiducial cut: 641
+[0m
+Events rejected for invalid TL: 0
+Events rejected by z fiducial cut: 665
+[0m
+Events rejected for invalid TL: 0
+Events rejected by z fiducial cut: 645
+[0m
+Events rejected for invalid TL: 0
+Events rejected by z fiducial cut: 649
+hadd Target file: ./Outputs/7Li/2H_1H_TRIUMF_Eex_2.255_nPS_0_pPS_0_L1.root
+hadd compression setting for all output: 101
+hadd Source file 1: ./Outputs/7Li/2H_1H_TRIUMF_Eex_2.255_nPS_0_pPS_0_L1_part1.root
+hadd Source file 2: ./Outputs/7Li/2H_1H_TRIUMF_Eex_2.255_nPS_0_pPS_0_L1_part2.root
+hadd Source file 3: ./Outputs/7Li/2H_1H_TRIUMF_Eex_2.255_nPS_0_pPS_0_L1_part3.root
+hadd Source file 4: ./Outputs/7Li/2H_1H_TRIUMF_Eex_2.255_nPS_0_pPS_0_L1_part4.root
+hadd Target path: ./Outputs/7Li/2H_1H_TRIUMF_Eex_2.255_nPS_0_pPS_0_L1.root:/
+|||15%|||15%|||15%|||15%||||20%||||20%||||20%||||20%|||||25%|||||25%|||||25%|||||25%||||||30%||||||30%||||||30%||||||30%|||||||35%|||||||35%|||||||35%|||||||35%||||||||40%||||||||40%||||||||40%||||||||40%|||||||||45%|||||||||45%|||||||||45%|||||||||45%||||||||||50%||||||||||50%||||||||||50%||||||||||50%|||||||||||55%|||||||||||55%|||||||||||55%|||||||||||55%||||||||||||60%||||||||||||60%||||||||||||60%||||||||||||60%|||||||||||||65%|||||||||||||65%|||||||||||||65%|||||||||||||65%||||||||||||||70%||||||||||||||70%||||||||||||||70%||||||||||||||70%|||||||||||||||75%|||||||||||||||75%|||||||||||||||75%|||||||||||||||75%||||||||||||||||80%||||||||||||||||80%||||||||||||||||80%||||||||||||||||80%|||||||||||||||||85%|||||||||||||||||85%|||||||||||||||||85%|||||||||||||||||85%||||||||||||||||||90%||||||||||||||||||90%||||||||||||||||||90%||||||||||||||||||90%|||||||||||||||||||95%|||||||||||||||||||95%|||||||||||||||||||95%|||||||||||||||||||95%[0m
+Events rejected for invalid TL: 0
+Events rejected by z fiducial cut: 3625
+[0m
+Events rejected for invalid TL: 0
+Events rejected by z fiducial cut: 3685
+[0m
+Events rejected for invalid TL: 0
+Events rejected by z fiducial cut: 3573
+[0m
+Events rejected for invalid TL: 0
+Events rejected by z fiducial cut: 3664
+hadd Target file: ./Outputs/7Li/2H_1H_TRIUMF_Eex_0.000_nPS_0_pPS_0_L1.root
+hadd compression setting for all output: 101
+hadd Source file 1: ./Outputs/7Li/2H_1H_TRIUMF_Eex_0.000_nPS_0_pPS_0_L1_part1.root
+hadd Source file 2: ./Outputs/7Li/2H_1H_TRIUMF_Eex_0.000_nPS_0_pPS_0_L1_part2.root
+hadd Source file 3: ./Outputs/7Li/2H_1H_TRIUMF_Eex_0.000_nPS_0_pPS_0_L1_part3.root
+hadd Source file 4: ./Outputs/7Li/2H_1H_TRIUMF_Eex_0.000_nPS_0_pPS_0_L1_part4.root
+hadd Target path: ./Outputs/7Li/2H_1H_TRIUMF_Eex_0.000_nPS_0_pPS_0_L1.root:/
+Output file: ./Outputs/7Li/2H_1H_TRIUMF_Eex_2.255_nPS_0_pPS_0_L1.root
+Input files: ./Outputs/7Li/2H_1H_TRIUMF_Eex_2.255_nPS_0_pPS_0_L1_part1.root ./Outputs/7Li/2H_1H_TRIUMF_Eex_2.255_nPS_0_pPS_0_L1_part2.root ./Outputs/7Li/2H_1H_TRIUMF_Eex_2.255_nPS_0_pPS_0_L1_part3.root ./Outputs/7Li/2H_1H_TRIUMF_Eex_2.255_nPS_0_pPS_0_L1_part4.root 
+Output file: ./Outputs/7Li/2H_1H_TRIUMF_Eex_0.000_nPS_0_pPS_0_L1.root
+Input files: ./Outputs/7Li/2H_1H_TRIUMF_Eex_0.000_nPS_0_pPS_0_L1_part1.root ./Outputs/7Li/2H_1H_TRIUMF_Eex_0.000_nPS_0_pPS_0_L1_part2.root ./Outputs/7Li/2H_1H_TRIUMF_Eex_0.000_nPS_0_pPS_0_L1_part3.root ./Outputs/7Li/2H_1H_TRIUMF_Eex_0.000_nPS_0_pPS_0_L1_part4.root 
+
+real	342m48.000s
+user	1232m6.262s
+sys	2m12.834s
