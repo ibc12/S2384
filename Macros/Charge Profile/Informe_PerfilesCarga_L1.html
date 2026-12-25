@@ -75,6 +75,7 @@
 <li><b>Cortes propios en TL<sub>vis</sub> por |ε|</b> (Sec. 14): frente al corte oficial, g0 sube un 4–14 % (SF +8 %) al recuperar protones largos, g1 no cambia y v0 baja ~5 %. A cambio entran algo más de d en la ventana de 5.75 MeV (159 frente a 114 etiquetados en el mismo rango de ε).</li>
 <li><b>σ del ajuste SRIM fijada a σ(ε)</b> (Sec. 15): con el perfil de columna de pad, la separación p/d por la forma mejora mucho (con el 90 % de los protones, los d aceptados bajan de 27–28 % a 6–9 % a ε &lt; 30°, y de 92 % a 40 % a 60–75°). La resolución de g0 y g1 no cambia (R<sub>1/2</sub> se mueve 0.09 mm rms).</li>
 <li><b>Desfases en la coordenada z</b> (Sec. 16): hay desfases de tiempo por chip AGET (±0.3–0.6 mm, estables) que no afectan a E<sub>x</sub>, y una distorsión de z cerca del haz que crece hacia el final de la cámara (hasta +1.4 mm). Esa distorsión es el origen del sesgo de +0.2° a +1.7° en el ángulo de la pesada (Sec. 7.2), que no está en el algoritmo de ajuste de la recta.</li>
+<li><b>Datos de <sup>11</sup>Li</b> (Sec. 17): la identificación p/d/t con el perfil se calibra con los d elásticos del propio <sup>11</sup>Li (mismos cocientes de amplitud SRIM, 1.263 y 0.863) y COMB identifica bien el 94 % de los d. Los cortes d y t de PostAnalysis son limpios (97 % y 99 %); el p lleva un 26 % de d a 60–75°. ~21 % de los d elásticos con RawTL ≥ 16.9 quedan fuera del corte d, y el corte t pierde ~4/5 de los tritones (empieza en RawTL = 40 mm): con el perfil, la estadística de (d,t)<sup>10</sup>Li se multiplica por ~5.</li>
 </ul></li>
 <li><b>Machine Learning (Sec. 13).</b> Con solo (Q, rango, ε), el corte linealizado ya es prácticamente óptimo. El ML solo puede ganar con información nueva por evento (pad a pad, saturación, pesada), y el cuello de botella son las etiquetas. Lo viable: un BDT con variables físicas, entrenado con muestras etiquetadas por cinemática y pesada o con supervisión débil (CWoLa), vigilando que no deforme el espectro de E<sub>x</sub>. Ganancia esperable modesta, salvo quizá para los tritones.</li>
 </ol>
@@ -456,6 +457,7 @@
 <tr><td>16</td><td class="mono">root -l -b -q 'Step16_SigmaEps.cxx+(-1)'</td><td style="text-align:left">Reajuste de los perfiles de columna de pad con σ libre, σ(ε) común y σ<sub>h</sub>(ε) por especie (tablas de las medianas de <span class="mono">step14_data.root</span>); separación p/d por forma (AUC, aceptación de d) y anchuras de g0/g1 en E<sub>x</sub> → <span class="mono">step16_summary.txt</span>, <span class="mono">step16_{pid,ex}.png</span></td></tr>
 <tr><td>17</td><td class="mono">root -l -b -q 'Step17_TimeOffsets.cxx+O'</td><td style="text-align:left">Desfases en z: mapas por pad y por AGET con la pesada de los d elásticos (frente a la recta predicha) y con las ligeras (frente a su propia recta), estabilidad entre runs, time walk, barrido de la dirección del haz, dependencias del sesgo de la pesada, corrección con validación cruzada → <span class="mono">step17_summary.txt</span>, <span class="mono">step17_time_offsets.root</span>, <span class="mono">step17_{maps,profiles,heavy_columns,effect,runs}.png</span></td></tr>
 <tr><td>18</td><td class="mono">root -l -b -q 'Step18_DiffusionSil.cxx+(true,2)'</td><td style="text-align:left">Anchura transversal por trigger (L1, silicios laterales y frontales): réplica de <span class="mono">GetDiffusionParameters</span>, r<sub>1</sub>/r<sub>2</sub>, ajuste en la ventana común, anchura absoluta a 95–125 mm frente al toy de pads y barrido χ² de (a<sub>T</sub>, b<sub>T</sub>). Argumentos: (filtrado, cortes junto al RP excluidos) → <span class="mono">step18_diffusion_sil[_nofilter][_skip2].{txt,png}</span> (~2 min filtrado, ~15 min sin filtrar)</td></tr>
+<tr><td>19</td><td class="mono">root -l -b -q 'Step0_SkimL1.cxx(true,"11Li")' · 'Step19_11Li.cxx+O(0)' · 'Step19b_11Li_Analysis.cxx+O'</td><td style="text-align:left">Haz de <sup>11</sup>Li: skim de los L1 (<span class="mono">L1_skim_11Li_F.root</span>, con <span class="mono">inT</span>), ajustes p/d/t y cinemática (<span class="mono">step19_data.root</span>, ~17 min), calibración con los d elásticos, clasificación, composición de los cortes, arbitraje elástico y espectros → <span class="mono">step19_summary.txt</span>, <span class="mono">step19_{calib,pid_classes,ex,ex_total}.png</span></td></tr>
 </table>
 <p><b>Limitaciones.</b> Las eficiencias del veto se miden en muestras de control de los datos (no hay MC): la de los (d,p) genuinos en la ventana se toma de la banda 3–4.9 MeV, y a 60–75° la estadística es pequeña (94 eventos de banda, 16 protones ligados), así que esas cifras llevan ~±10 % de incertidumbre.  La "rugosidad" es un estimador empírico. La simulación usa una respuesta GET analítica, un umbral de saturación único y la parametrización de difusión de la tesis; no incluye attachment ni variaciones de ganancia pad a pad. La selección de núcleo se basa en el ajuste con la hipótesis p, así que tiene un ligero sesgo hacia formas de protón. Los ajustes de pico a 2.26 MeV no son fiables por la mezcla con estados vecinos y no se usan en las conclusiones. En la Sec. 10, las muestras verdad son de control: la P-verdad cubre solo E<sub>x</sub> &lt; 4.5 MeV y a 60–75° tiene ~45 protones, y la D-verdad hereda el ~6–13 % de etiquetado por azar del veto. Los intervalos con signo más extremos toman parte de la calibración de |ε|. En la Sec. 11, la energía «verdadera» de los d elásticos sale de la cinemática (ángulo y vértice), así que un sesgo angular dependiente del signo de u<sub>z</sub> se confundiría con el efecto de longitud. El toy usa un único umbral de saturación (3700) y una ganancia fija, y satura algo más que los datos. El límite de attachment depende de ese modelo. En la Sec. 3.3, «bien ajustado» depende del umbral de χ²<sub>norm</sub> (se dan dos) y la P-verdad solo cubre E<sub>x</sub> &lt; 4.5 MeV. En la Sec. 11.8, la réplica de <span class="mono">GetDiffusionParameters</span> se hace sobre el preprocesado de PostAnalysis, no sobre los ficheros de <span class="mono">RootFiles</span> que lee esa macro, y el toy de pads ignora la componente temporal y la respuesta GET. En la Sec. 12, el ruido del toy está ajustado a dos números de los datos (χ² y σ<sub>lnA</sub>) y no incluye straggling ni errores de la recta; la eficiencia para tritones se mide solo con los del g.s. de <sup>6</sup>Li; y la D-verdad conserva su ~6–13 % de etiquetado por azar, que puede explicar parte de los «D → p».</p>
 
@@ -1290,6 +1292,193 @@ Recordatorio: el etiquetado de la pesada solo ve una fracción de los d, así qu
   </ol></li>
 <li>Para corregir la pesada hay dos opciones: (a) un mapa empírico Δz(x, altura) en las filas del haz, sacado de los elásticos como en la Fig. 46, aplicado a la z de los vóxeles antes del ajuste; (b) más sencillo, corregir el ángulo de la pesada por (φ<sub>ligera</sub>, x del RP, longitud). Las dos son correcciones del análisis y no requieren tocar ActRoot.</li>
 <li>Para identificar el origen: comparar con la intensidad del haz por run (carga espacial), mirar la zona aguas abajo con eventos de solo haz, y comparar con la simulación del campo de la jaula.</li>
+</ul>
+
+<h2 class="pb">17. Aplicación al <sup>11</sup>Li: separación p/d/t con el perfil de carga (<span class="mono">Step19_11Li.cxx</span>, <span class="mono">Step19b_11Li_Analysis.cxx</span>)</h2>
+<p>El método de la Sec. 12 se aplica ahora a los datos reales del haz de <sup>11</sup>Li. La Sec. 12 solo pudo hacerlo con un toy. El método es el mismo:</p>
+<ul>
+<li>cada perfil L1 se ajusta con las curvas SRIM de p, d y t (A, R y σ libres);</li>
+<li>la ganancia esperada G(run)·f(ε con signo) se calibra con deuterones elásticos del propio <sup>11</sup>Li;</li>
+<li>la clasificación es COMB (z<sub>A</sub>² + χ²/c, Sec. 12.2), con los mismos requisitos que en la Sec. 12.6: RawTL ≥ 16.9, |z<sub>A</sub>| &lt; 4 para p y d, y «Z = 2» si la hipótesis t gana con |z<sub>A,t</sub>| ≥ 5.</li>
+</ul>
+<p>Solo hay un cambio respecto al <sup>7</sup>Li: los d elásticos se etiquetan con E<sub>x</sub>(d,d) y con el ángulo de la pesada, sin la coplanaridad. La pesada de <sup>11</sup>Li sale a pocos grados del haz y su φ está mal definido.</p>
+
+<h3>17.1 Muestra y calibración</h3>
+<p><b>Muestra.</b> <span class="mono">PostAnalysis/Outputs/tree_preprocess_F_11Li.root</span> con <span class="mono">Step0_SkimL1(true,"11Li")</span>: <b>251 392</b> L1 en 65 runs.</p>
+<ul>
+<li><b>Cortes de PostAnalysis</b> (<span class="mono">pid_{p,d,t}_l1_11Li</span>): 16 927 en el corte p, 185 392 en el d y 3 219 en el t.</li>
+<li><b>Ángulo:</b> casi todos están a θ<sub>lab</sub> ≈ 81° ± 2°.</li>
+<li><b>Fuera de la región validada:</b> el 24.5 % tiene RawTL &lt; 16.9 mm y no se clasifica.</li>
+</ul>
+<p><b>D-verdad.</b> Corte d, |E<sub>x</sub>(d,d)| &lt; 0.5 MeV (con TL) y |Δθ<sub>pesada</sub> − 0.23°| &lt; 1.5°: <b>129 578</b> eventos.</p>
+<ul>
+<li>El residuo angular de la pesada de los elásticos tiene una anchura de 0.62°, frente a 2.0° en el continuo inelástico.</li>
+<li>El fondo, estimado con la banda lateral E<sub>x</sub> = 0.7–1.7 MeV, es del 3.5 %.</li>
+<li>Calibran las entradas impares y se evalúa con las pares.</li>
+</ul>
+<table>
+<tr><th>Cantidad (perfil de columna de pad)</th><th><sup>11</sup>Li</th><th><sup>7</sup>Li (Sec. 12)</th></tr>
+<tr><td style="text-align:left">Ganancia G, d con |ε| &lt; 30° (carga/MeV)</td><td>64 700 (62 400–67 100 por run)</td><td>74 100</td></tr>
+<tr><td style="text-align:left">f(ε) a ±60–65° y a ±65–70°</td><td>0.81–0.84 · 0.76–0.80</td><td>misma forma (Sec. 10)</td></tr>
+<tr><td style="text-align:left">σ<sub>lnA</sub> de los d</td><td>0.039–0.046</td><td>0.04–0.057</td></tr>
+<tr><td style="text-align:left">A<sub>p</sub>/A<sub>d</sub> (corte p) · A<sub>t</sub>/A<sub>d</sub> (corte t)</td><td><b>1.263 · 0.863</b></td><td>1.26 · 0.89</td></tr>
+<tr><td style="text-align:left">z<sub>A</sub> mediano de la hipótesis propia: corte p / d / t</td><td>−0.23 / +0.06 / +0.65</td><td>— / ≈ 0 / −0.3</td></tr>
+<tr><td style="text-align:left">Separación en amplitud p–d · d–t</td><td><b>5.4 σ · 3.0–3.4 σ</b></td><td>4.6 σ · 2.3 σ</td></tr>
+</table>
+<p style="text-align:center;font-size:9pt">Tabla 30. Calibración con los d elásticos de <sup>11</sup>Li (<span class="mono">Outputs/step19_summary.txt</span>).</p>
+<p>Los cocientes de amplitud son los de SRIM, como se esperaba en la Sec. 12.4, y la forma de f(ε) es la misma que en el <sup>7</sup>Li. La dispersión de la amplitud es algo menor, así que la separación d–t mejora de 2.3 σ a ~3 σ.</p>
+<figure><img src="Outputs/step19_calib.png" style="width:100%">
+<figcaption><b>Fig. 48.</b> <sup>11</sup>Li. Izquierda: f(ε) = A<sub>d</sub>/G frente a ε con signo para los perfiles de ActRoot y de columna de pad. Centro: σ<sub>lnA</sub>. Derecha: fracción de d elásticos (mitad de evaluación) bien identificados frente a |ε| con SHAPE, AMPL y COMB.</figcaption></figure>
+
+<h3>17.2 Identificación de los d elásticos</h3>
+<table>
+<tr><th rowspan="2">|ε|</th><th rowspan="2">N</th><th>SHAPE (PC)</th><th>AMPL (PC)</th><th colspan="3">COMB (PC)</th><th>COMB (ActRoot)</th></tr>
+<tr><th>d ok</th><th>d ok</th><th>d ok</th><th>d→p</th><th>d→t</th><th>d ok</th></tr>
+<tr><td>0–15°</td><td>18 983</td><td>45.3</td><td>86.5</td><td><b>93.1</b></td><td>3.9</td><td>3.0</td><td>91.7</td></tr>
+<tr><td>15–30°</td><td>17 494</td><td>50.8</td><td>87.5</td><td><b>93.2</b></td><td>3.2</td><td>3.5</td><td>87.4</td></tr>
+<tr><td>30–45°</td><td>15 035</td><td>58.4</td><td>90.3</td><td><b>94.0</b></td><td>2.0</td><td>3.9</td><td>89.0</td></tr>
+<tr><td>45–60°</td><td>10 416</td><td>47.1</td><td>95.9</td><td><b>96.4</b></td><td>1.3</td><td>2.3</td><td>91.1</td></tr>
+<tr><td>60–75°</td><td>2 812</td><td>25.2</td><td>95.7</td><td><b>95.7</b></td><td>1.3</td><td>3.0</td><td>90.5</td></tr>
+<tr><td><b>todo</b></td><td>64 740</td><td>49.3</td><td>89.6</td><td class="good"><b>94.0</b></td><td>2.8</td><td>3.2</td><td>89.8</td></tr>
+</table>
+<p style="text-align:center;font-size:9pt">Tabla 31. D-verdad de <sup>11</sup>Li, mitad de evaluación, sin requisito de RawTL: fracción (%) clasificada d y confusiones (perfil de columna de pad salvo la última columna). En el <sup>7</sup>Li, COMB con el perfil de columna de pad daba un 90.3 % (Tabla 14).</p>
+<ul>
+<li>Como en el <sup>7</sup>Li, <b>la forma sola no identifica</b>: SHAPE acierta solo el 25–58 % de los d.</li>
+<li><b>La amplitud sí, y COMB es lo mejor en todo ε</b>: 93–96 % de los d bien identificados, con ~3 % hacia p y ~3 % hacia t. Las confusiones son un poco menores que en el <sup>7</sup>Li por la menor σ<sub>lnA</sub>.</li>
+<li>El perfil de columna de pad es mejor que el de ActRoot, sobre todo a 15–30°.</li>
+</ul>
+
+<h3>17.3 Qué hay dentro de cada corte de PostAnalysis</h3>
+<table>
+<tr><th rowspan="2">Corte</th><th rowspan="2">|ε|</th><th rowspan="2">N (RawTL ≥ 16.9)</th><th colspan="5">Clase final del perfil (%)</th></tr>
+<tr><th>p</th><th>d</th><th>t</th><th>Z = 2</th><th>rechazado</th></tr>
+<tr><td rowspan="3">p</td><td>0–60°</td><td>15 193</td><td><b>93.2</b></td><td>5.7</td><td>0.1</td><td>0</td><td>0.8</td></tr>
+<tr><td>60–75°</td><td>852</td><td>73.5</td><td class="bad"><b>25.9</b></td><td>0.1</td><td>0</td><td>0.5</td></tr>
+<tr><td>todo</td><td>16 050</td><td>92.2</td><td>6.9</td><td>0.1</td><td>0</td><td>0.8</td></tr>
+<tr><td>d</td><td>todo</td><td>127 977</td><td>0.5</td><td><b>96.9</b></td><td>2.6</td><td>0</td><td>0</td></tr>
+<tr><td>t</td><td>todo</td><td>3 219</td><td>0</td><td>0.7</td><td><b>99.2</b></td><td>0</td><td>0</td></tr>
+<tr><td>ninguno</td><td>todo</td><td>42 615</td><td>5.2</td><td>48.6</td><td>40.8</td><td>3.8</td><td>1.7</td></tr>
+</table>
+<p style="text-align:center;font-size:9pt">Tabla 32. Composición de los cortes de PostAnalysis según la clase final del perfil, antes del arbitraje de la Sec. 17.4. Por intervalos de |ε| en <span class="mono">step19_summary.txt</span>.</p>
+<ul>
+<li><b>Corte p:</b> el 92 % son p para el perfil.
+<ul>
+<li>Hay un 6.9 % de d, que sube al <b>26 % a 60–75°</b>, el mismo patrón que en el <sup>7</sup>Li (Secs. 6 y 10).</li>
+<li>El pico estrecho de E<sub>x</sub>(<sup>12</sup>Li) ≈ 4.1 MeV coincide con la imagen de los d elásticos en la cinemática (d,p). El perfil solo marca como d el ~20 % de sus eventos; el resto tiene amplitud de protón, con mucha dispersión. Se analiza en la Sec. 17.7: hay que tratarlo como ventana contaminada.</li>
+</ul></li>
+<li><b>Corte d:</b> un 96.9 % de d.
+<ul>
+<li>El 2.6 % de «t» coincide con la tasa de error d→t de la D-verdad (2–4 %), así que no hay indicio de tritones dentro del corte d más allá de la confusión.</li>
+<li>El 0.5 % de «p» también es compatible con la confusión d→p.</li>
+</ul></li>
+<li><b>Corte t:</b> limpio, con un 99.2 % de t. El z<sub>A,t</sub> mediano es +0.67, de modo que son partículas de Z = 1 y A = 3.</li>
+<li><b>Fuera de todos los cortes</b> hay 42 615 eventos con RawTL ≥ 16.9: casi la mitad d y un 40 % t. Las Secs. 17.4 y 17.5 los analizan.</li>
+</ul>
+<figure><img src="Outputs/step19_pid_classes.png" style="width:100%">
+<figcaption><b>Fig. 49.</b> PID del L1 de <sup>11</sup>Li (RawTL ≥ 16.9) separada por la clase final del perfil, después del arbitraje elástico de la Sec. 17.4. Líneas negras: cortes p, d y t de PostAnalysis. Abajo a la derecha: pull de amplitud de la hipótesis t para los eventos de cada corte: el corte d queda en −3.0 σ y el t en ≈ 0.</figcaption></figure>
+
+<h3>17.4 Deuterones elásticos fuera del corte d y arbitraje cinemático</h3>
+<p>Fuera de todos los cortes hay <b>22 419</b> eventos con RawTL ≥ 16.9 sobre la línea elástica (|E<sub>x</sub>(d,d)| &lt; 0.5 MeV). Su residuo angular de la pesada es estrecho, 0.66° frente a 0.62° de la D-verdad, así que <b>son d elásticos</b>. Equivalen al <b>21 %</b> de todos los d elásticos con RawTL ≥ 16.9 y quedan justo por encima del borde superior del corte d (Fig. 49, clase d).</p>
+<ul>
+<li><b>Más carga.</b> Tienen un 8 % más de carga por MeV que la D-verdad (Q<sub>total</sub>/E<sub>d</sub>: ×1.078; z<sub>A,d</sub> mediano +1.4 frente a +0.1). Solo a 60–75° es al revés (×0.93).</li>
+<li><b>Clasificación.</b> El perfil llama «d» al 67 %, «t» al 31 % y «p» al 2 %.</li>
+<li><b>Origen del exceso: no está establecido.</b> Puede ser carga de la zona del vértice (haz de Z = 3) añadida al cluster ligero, o simplemente que el borde superior del corte d es demasiado estrecho.</li>
+</ul>
+<p><b>Arbitraje cinemático para la clase t.</b> Un evento clasificado t pasa a d si:</p>
+<ul>
+<li>con el rango del ajuste d cae en la línea elástica (|E<sub>x</sub>(d,d)| &lt; 0.5 MeV);</li>
+<li>y tiene la firma estrecha de la pesada.</li>
+</ul>
+<p>Un tritón real no puede estar ahí: con la hipótesis t, esa línea corresponde a E<sub>x</sub>(<sup>10</sup>Li) ≈ −1.9 MeV, por debajo del estado fundamental. Antes del arbitraje, ese era el pico estrecho de −1.9 MeV del espectro de <sup>10</sup>Li. El arbitraje no se aplica a la clase p, porque en <sup>11</sup>Li el ángulo de la pesada no separa los elásticos de los (d,p).</p>
+<ul>
+<li><b>Clase t:</b> pasa de 23 941 a <b>15 258</b> eventos. Dentro del corte t se conservan 3 187 de 3 194.</li>
+<li><b>Muestra elástica (D-verdad):</b> ningún d termina como t tras el arbitraje. Es así por construcción, porque la D-verdad está sobre la línea elástica. Para los d no elásticos el error d→t sigue siendo del ~2–3 %.</li>
+</ul>
+
+<h3>17.5 Tritones fuera del corte t</h3>
+<p>Después del arbitraje quedan <b>12 071</b> eventos clasificados t fuera del corte t (mediana de RawTL 36 mm). Se comportan como los del corte:</p>
+<table>
+<tr><th>Clase t</th><th>N</th><th>z<sub>A,t</sub> mediano (anchura)</th><th>Δθ<sub>pesada</sub> (anchura)</th><th>RawTL mediano</th></tr>
+<tr><td>dentro del corte t</td><td>3 187</td><td>+0.67 (0.77)</td><td>+1.71° (2.04°)</td><td>65 mm</td></tr>
+<tr><td>fuera del corte t</td><td>12 071</td><td>−0.24 (0.89)</td><td>+1.51° (1.90°)</td><td>36 mm</td></tr>
+<tr><td>d elásticos (referencia)</td><td>—</td><td>z<sub>A,t</sub> ≈ −3.0</td><td>+0.22° (0.62°)</td><td>—</td></tr>
+</table>
+<p style="text-align:center;font-size:9pt">Tabla 33. Tritones del perfil dentro y fuera del corte t de PostAnalysis.</p>
+<ul>
+<li><b>Amplitud:</b> la de un tritón, a 3 σ de la de un d.</li>
+<li><b>Ángulo de la pesada:</b> ancho, como en una reacción con ruptura (<sup>10</sup>Li → <sup>9</sup>Li + n), no como en un elástico.</li>
+<li><b>Dónde están:</b> forman la continuación de la banda t por debajo de RawTL = 40 mm, donde empieza el corte t de PostAnalysis (Fig. 49, clase t).</li>
+<li><b>Contaminación:</b> de los ~50 000 d no elásticos, el ~2–3 % mal identificado como t daría ≲ 1 000–1 500 eventos, menos del ~10 %.</li>
+</ul>
+<p>En consecuencia, <b>el corte t conserva solo ~1/5 de los tritones identificables</b>.</p>
+<figure><img src="Outputs/step19_ex.png" style="width:100%">
+<figcaption><b>Fig. 50.</b> E<sub>x</sub> con la reacción de cada partícula (RawTL ≥ 16.9). Negro: corte de PostAnalysis (rango TL). Color: clase del perfil tras el arbitraje (rango R<sub>1/2</sub> de su ajuste). Relleno: los de la clase que están fuera del corte. Izquierda: <sup>11</sup>Li(d,p)<sup>12</sup>Li. Centro: <sup>11</sup>Li(d,d) (escala logarítmica). Derecha: <sup>11</sup>Li(d,t)<sup>10</sup>Li.</figcaption></figure>
+<table>
+<tr><th>Reacción</th><th>Corte de PostAnalysis</th><th>Clase del perfil</th><th>... de ellos fuera del corte</th></tr>
+<tr><td><sup>11</sup>Li(d,p)<sup>12</sup>Li</td><td>15 634</td><td>17 070</td><td>2 590</td></tr>
+<tr><td><sup>11</sup>Li(d,d)<sup>11</sup>Li</td><td>127 500</td><td>153 795</td><td>28 423</td></tr>
+<tr><td><sup>11</sup>Li(d,t)<sup>10</sup>Li</td><td>2 844</td><td><b>14 224</b></td><td>11 404</td></tr>
+</table>
+<p style="text-align:center;font-size:9pt">Tabla 34. Eventos en los espectros de E<sub>x</sub> de la Fig. 50 (RawTL ≥ 16.9).</p>
+<ul>
+<li><b>(d,t)<sup>10</sup>Li:</b> el perfil multiplica la estadística por ~5. Se ven las mismas estructuras que con el corte, a ~0.5, ~4.2 y ~5.4 MeV, más claras.
+<ul>
+<li>La de ~0.5 MeV está donde se espera la resonancia de baja energía del <sup>10</sup>Li. Habría que comprobar la referencia de masa del <sup>10</sup>Li que usa la cinemática.</li>
+<li>El origen de las de 4–5.5 MeV no lo he estudiado.</li>
+</ul></li>
+<li><b>(d,d):</b> se recuperan 28 000 d, sobre todo elásticos (Sec. 17.4). Si la eficiencia del corte d no está en la simulación, afecta directamente a la sección eficaz elástica.</li>
+<li><b>(d,p)<sup>12</sup>Li:</b> la clase p añade 2 590 eventos en el borde del corte, también en el pico de 4.1 MeV. Por otro lado, el perfil saca del corte p los d (el 26 % a 60–75°).</li>
+</ul>
+
+<h3>17.6 Partículas de Z = 2</h3>
+<p>La banda empinada con el doble de carga (Fig. 49, clase Z = 2) se separa sin ambigüedad: la hipótesis t gana con z<sub>A,t</sub> ≫ 5. Son ~1 600 eventos (el 3.8 % de lo que queda fuera de los cortes), sobre todo a |ε| &lt; 30°. Como en el <sup>7</sup>Li, no hay hipótesis para ellas (α, <sup>6</sup>He…). Se podría añadir una para identificarlas.</p>
+
+<h3>17.7 Espectros totales de E<sub>x</sub> y ventanas de contaminación</h3>
+<p>Cada L1 (los 251 392, sin ningún corte de PID) se reconstruye con las tres reacciones, con el rango TL igual que en PostAnalysis. Cada espectro se separa según la partícula que da el perfil, después del arbitraje: p, d sobre la línea elástica, d no elásticos, t, Z = 2 o rechazados, y RawTL &lt; 16.9 (sin clasificar). Así se ve <b>dónde cae cada especie cuando se reconstruye con la cinemática equivocada</b>, es decir, dónde empieza cada ventana de contaminación. La fila de abajo repite lo mismo dentro de cada corte de PostAnalysis.</p>
+<figure><img src="Outputs/step19_ex_total.png" style="width:100%">
+<figcaption><b>Fig. 51.</b> <sup>11</sup>Li. Arriba: espectros totales de E<sub>x</sub> de todos los L1 con la cinemática (d,p), (d,d) y (d,t), apilados por la especie del perfil (escala logarítmica). Abajo: lo mismo dentro de los cortes p, d y t de PostAnalysis. La leyenda de colores, común a los seis paneles, está en el primero (arriba a la izquierda). Gris: RawTL &lt; 16.9, sin clasificar.</figcaption></figure>
+<table>
+<tr><th>Espectro</th><th>Especie que contamina</th><th>Dónde cae (todos los L1)</th><th>Dentro del corte de PostAnalysis</th></tr>
+<tr><td rowspan="3"><b>(d,p)<sup>12</sup>Li</b></td><td>d elásticos</td><td>pico estrecho en <b>4.00 ± 0.14 MeV</b> (p2–p50: 3.70–3.99)</td><td><b>3.5–4.5 MeV: 15–22 %</b> de d elásticos identificados (695 eventos)</td></tr>
+<tr><td>d no elásticos (continuo de <sup>11</sup>Li(d,d))</td><td>desde ~3.6 MeV hacia arriba (p10 3.9, mediana 5.6)</td><td>2–4 % a 3.5–7.5 MeV, 7 % a 7.5–8 MeV</td></tr>
+<tr><td>t, Z = 2</td><td>t desde ~4 MeV (mediana 6.7); Z = 2 por encima de 7 MeV</td><td>&lt; 0.5 % (t) y 1–3 % (Z = 2/rechazados) por encima de 7 MeV</td></tr>
+<tr><td rowspan="2"><b>(d,d)<sup>11</sup>Li</b></td><td>p</td><td>cola hacia E<sub>x</sub> negativa (p10 −3.6 MeV), más una parte sobre el propio pico elástico (moda 0.05 MeV)</td><td>0.3–0.6 % en todo el espectro; 10–46 % a −2.5…−1 MeV (pocos eventos)</td></tr>
+<tr><td>t</td><td>desde ~1 MeV (p10 1.6), con un máximo en ~5 MeV</td><td>1–3 % hasta 4 MeV y <b>7–10 % a 4–5.5 MeV</b></td></tr>
+<tr><td rowspan="2"><b>(d,t)<sup>10</sup>Li</b></td><td>d elásticos</td><td>pico estrecho en <b>−1.8 MeV</b> (−2.4…−1.6), por debajo del umbral</td><td>13 eventos a −2.3…−1.6 MeV</td></tr>
+<tr><td>d no elásticos, p</td><td>d desde −1.6 MeV hacia arriba (mediana +2.3); p a E<sub>x</sub> negativa (mediana −1.0)</td><td>&lt; 1 % en todo el espectro (3–6 % en dos intervalos de 1–3.5 MeV con 30–50 eventos)</td></tr>
+</table>
+<p style="text-align:center;font-size:9pt">Tabla 35. Ventanas de contaminación de los tres espectros de <sup>11</sup>Li (RawTL ≥ 16.9; percentiles p2/p10/p50 de cada especie en <span class="mono">step19_summary.txt</span>, junto con la fracción de cada especie por intervalos de 0.5 MeV dentro de cada corte).</p>
+<ul>
+<li><b>(d,p):</b> por debajo de ~3.5 MeV el corte p está limpio (≥ 99 % p). La contaminación empieza en ~3.5–3.7 MeV con la imagen del elástico, y por encima sigue el continuo de <sup>11</sup>Li(d,d), con un 2–7 % de d no elásticos que el perfil reconoce. Es lo que esperabas.
+<ul>
+<li><b>La ventana de 3.5–4.5 MeV hay que tratarla como contaminada.</b> Allí el perfil solo identifica como d el ~20 % de los eventos del corte p. El resto tiene amplitud de protón, pero con una dispersión mucho mayor que la de los protones del continuo: pull z<sub>A,p</sub> con anchura 2.8 frente a 1.1. Es una mezcla.</li>
+<li><b>El pico coincide con la imagen de los elásticos.</b> Los d elásticos reconstruidos como (d,p) caen en 4.00 ± 0.14 MeV, justo donde está el pico.</li>
+<li><b>No puedo decir qué es la parte con amplitud de protón.</b> Puede ser d elásticos con menos carga o protones elásticos <sup>11</sup>Li(p,p) sobre hidrógeno del gas. A θ ≈ 80° caen en el mismo sitio: con cinemática (p,p), E<sub>x</sub> = −0.15 ± 0.18 MeV. El ángulo de la pesada no lo decide, porque es ancho en todos los casos (~1.5°).</li>
+<li>Matizo lo dicho en una versión anterior de la Sec. 17.3: el pico de ~4 MeV <b>sí</b> está ligado al elástico, al menos en parte.</li>
+</ul></li>
+<li><b>(d,d):</b> el corte d está limpio en el pico elástico (99.5 %). Los t contaminan sobre todo el continuo de 4–5.5 MeV, con un 7–10 %. Los p solo aparecen a E<sub>x</sub> negativa.</li>
+<li><b>(d,t):</b> la imagen del elástico queda a −1.8 MeV, por debajo de cualquier estado del <sup>10</sup>Li, y el continuo de d empieza en ~−1.6 MeV. Los tritones verdaderos empiezan en ~0 MeV. El corte t está limpio en todo el espectro (≥ 99 %). Si se amplía la estadística con la clase t del perfil (Sec. 17.5), la región por debajo de ~0 MeV es la que hay que vigilar.</li>
+</ul>
+
+<h3>17.8 Resumen y recomendaciones</h3>
+<ul>
+<li><b>El método se traslada al <sup>11</sup>Li sin cambios</b>: los mismos cocientes de amplitud SRIM y la misma forma de f(ε). La calibración solo necesita los d elásticos, que en <sup>11</sup>Li son abundantes (130 000). COMB identifica bien el 94 % de los d, con una separación p–d de 5.4 σ y d–t de ~3 σ.</li>
+<li><b>Cortes de PostAnalysis:</b> el d (97 %) y el t (99 %) son limpios. El p tiene un 7 % de d, un 26 % a 60–75°, que se pueden quitar con el perfil como en la Sec. 12.3.</li>
+<li><b>Ventanas de contaminación (Sec. 17.7):</b> en (d,p), el corte p está limpio por debajo de ~3.5 MeV; a 3.5–4.5 MeV está la imagen de los d elásticos (4.00 ± 0.14 MeV) y por encima el continuo de <sup>11</sup>Li(d,d) (2–7 % de d). En (d,d), los t contaminan el continuo de 4–5.5 MeV (7–10 %). En (d,t), la imagen elástica queda a −1.8 MeV y el corte t está limpio.</li>
+<li><b>Lo más relevante para el análisis del <sup>11</sup>Li:</b>
+<ol>
+<li>~21 % de los d elásticos con RawTL ≥ 16.9 quedan <b>fuera del corte d</b>, por encima en carga. Conviene revisar el borde superior del corte o tener en cuenta su eficiencia en la sección eficaz.</li>
+<li>El corte t empieza en RawTL = 40 mm y pierde ~4/5 de los tritones. El perfil los recupera y multiplica por ~5 la estadística de (d,t)<sup>10</sup>Li, con menos del ~10 % de d mal identificados.</li>
+<li>El 24.5 % de los L1 (RawTL &lt; 16.9) quedan fuera de la región validada y no se clasifican.</li>
+</ol></li>
+<li><b>No hecho aquí:</b>
+<ul>
+<li>la σ(ε) fija de la Sec. 15 (solo se calibró para p y d);</li>
+<li>un toy específico del <sup>11</sup>Li;</li>
+<li>la eficiencia de la clasificación en la simulación;</li>
+<li>una hipótesis de Z = 2;</li>
+<li>el origen del 8 % de carga extra de los d elásticos fuera del corte.</li>
+</ul></li>
 </ul>
 
 </body>

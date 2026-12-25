@@ -1,0 +1,22 @@
+
+Processing PlotGETImplementation.cxx+...
+Info in <TUnixSystem::ACLiC>: creating shared library /media/data/S2384/Simulation/Macros/TestDifferentL1Simu/./PlotGETImplementation_cxx.so
+Warning in cling::IncrementalParser::CheckABICompatibility():
+  Possible C++ standard library mismatch, compiled with __GLIBCXX__ '20240412'
+  Extraction of runtime standard library version was: '20240904'
+GET: x_peak = 1.1664  tau = 0.857339 us; samples = 100  iPeak = 13 (t = 1.04 us), h[iPeak] = 0.996397  sum(h) = 14.1073 buckets; last non-zero sample t = 2.64 us
+Info in <TCanvas::Print>: png file Outputs/analysis/get_impl_response.png has been created
+Info in <TCanvas::Print>: png file Outputs/analysis/get_impl_pad_example.png has been created
+Info in <TCanvas::Print>: png file Outputs/analysis/get_impl_AoverQ.png has been created
+Info in <TCanvas::Print>: png file Outputs/analysis/get_impl_pads.png has been created
+Info in <TCanvas::Print>: png file Outputs/analysis/get_impl_diffL.png has been created
+pad example 0: coarse voxels [25: 100000]  weighted z (bucket) = 101.5  GET amp = 99631.6 zpeak = 100
+pad example 1: coarse voxels [25: 23529.4] [26: 23529.4] [27: 23529.4] [28: 23529.4] [29: 5882.35]  weighted z (bucket) = 108.088  GET amp = 73128.2 zpeak = 109
+kCalib = 0.000783767  trigger threshold 3e4 e x gain = 23.513 units
+p: events 2658  <pads trigger integrated> = 83.9409  <pads trigger amplitude> = 83.8909  <diff> = 0.0500376 | pads >= 60: integrated 73.9981 amplitude 73.9375
+d: events 2732  <pads trigger integrated> = 53.5465  <pads trigger amplitude> = 53.4791  <diff> = 0.0673499 | pads >= 60: integrated 48.0966 amplitude 48.0055
+diffL flat pad z = 235: A/Q 0.995828 -> 0.969827
+diffL 0 p: kCalib(amp) = 0.000793163 kCalib(int) = 0.000788413 | <pads> trigger integrated 85.2187 amplitude 85.1647 | pads >= 60 (amplitude, kCalib amp) 75.1443 (kCalib int) 75.0766 | <A/Q> all pads 0.994298
+diffL 1 p: kCalib(amp) = 0.000798689 kCalib(int) = 0.000787087 | <pads> trigger integrated 85.2061 amplitude 85.0563 | pads >= 60 (amplitude, kCalib amp) 75.1081 (kCalib int) 74.9215 | <A/Q> all pads 0.984306
+diffL 0 d: kCalib(amp) = 0.000791175 kCalib(int) = 0.000787223 | <pads> trigger integrated 53.6335 amplitude 53.5639 | pads >= 60 (amplitude, kCalib amp) 48.1878 (kCalib int) 48.1576 | <A/Q> all pads 0.985446
+diffL 1 d: kCalib(amp) = 0.000798471 kCalib(int) = 0.000788217 | <pads> trigger integrated 53.6479 amplitude 53.523 | pads >= 60 (amplitude, kCalib amp) 48.1768 (kCalib int) 48.095 | <A/Q> all pads 0.975434

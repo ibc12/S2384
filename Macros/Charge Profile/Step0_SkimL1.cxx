@@ -18,6 +18,8 @@
 //
 // Usage: root -l -b -q Step0_SkimL1.cxx          (filtered, default)
 //        root -l -b -q 'Step0_SkimL1.cxx(false)'  (unfiltered, v1 of the study)
+//        root -l -b -q 'Step0_SkimL1.cxx(true,"11Li")'  (11Li run: L1_skim_11Li_F.root, adds inT with the
+//                                                         PostAnalysis triton L1 cut)
 // =============================================================================
 #include "ActCutsManager.h"
 #include "ActMergerData.h"
@@ -32,17 +34,19 @@
 #include <string>
 #include <vector>
 
-void Step0_SkimL1(bool filtered = true)
+void Step0_SkimL1(bool filtered = true, std::string beam = "7Li")
 {
     ROOT::EnableImplicitMT();
-    TString in = filtered ? "../../PostAnalysis/Outputs/tree_preprocess_F_7Li.root"
-                          : "../../PostAnalysis/Outputs/tree_preprocess_7Li.root";
-    TString out = filtered ? "./Outputs/L1_skim_7Li_F.root" : "./Outputs/L1_skim_7Li.root";
+    const bool is11 = beam == "11Li";
+    TString in = Form("../../PostAnalysis/Outputs/tree_preprocess%s_%s.root", filtered ? "_F" : "", beam.c_str());
+    TString out = Form("./Outputs/L1_skim_%s%s.root", beam.c_str(), filtered ? "_F" : "");
     ROOT::RDataFrame df {"PreProcessed_Tree", in.Data()};
 
     ActRoot::CutsManager<std::string> cuts;
-    cuts.ReadCut("p", "../../PostAnalysis/Cuts/pid_p_l1_7Li.root");
-    cuts.ReadCut("d", "../../PostAnalysis/Cuts/pid_d_l1_7Li.root");
+    cuts.ReadCut("p", Form("../../PostAnalysis/Cuts/pid_p_l1_%s.root", beam.c_str()));
+    cuts.ReadCut("d", Form("../../PostAnalysis/Cuts/pid_d_l1_%s.root", beam.c_str()));
+    if(is11)
+        cuts.ReadCut("t", "../../PostAnalysis/Cuts/pid_t_l1_11Li.root");
 
     auto dfL1 = df.Filter([](ActRoot::ModularData& mod, ActRoot::MergerData& m)
                           { return mod.Get("GATCONF") == 8 && m.fLightIdx != -1 && !m.fLight.IsFilled(); },
@@ -137,8 +141,18 @@ void Step0_SkimL1(bool filtered = true)
             .Define("inD", [&](ActRoot::MergerData& m) { return cuts.IsInside("d", m.fLight.fRawTL, m.fLight.fQtotal); },
                     {"MergerData"});
 
-    def.Snapshot("L1", out.Data(),
-                 {"run", "entry", "zDrift", "MergerData", "vx", "vy", "vz", "vzf", "vq", "vsat", "linePoint", "lineDir",
-                  "hx", "hy", "hz", "hq", "heavyPoint", "heavyDir", "beamPoint", "beamDir", "nClusters", "inP", "inD"});
+    std::vector<std::string> keep {"run", "entry", "zDrift", "MergerData", "vx", "vy", "vz", "vzf", "vq", "vsat",
+                                   "linePoint", "lineDir", "hx", "hy", "hz", "hq", "heavyPoint", "heavyDir",
+                                   "beamPoint", "beamDir", "nClusters", "inP", "inD"};
+    if(is11)
+    {
+        auto defT = def.Define("inT", [&](ActRoot::MergerData& m)
+                               { return cuts.IsInside("t", m.fLight.fRawTL, m.fLight.fQtotal); }, {"MergerData"});
+        keep.push_back("inT");
+        defT.Snapshot("L1", out.Data(), keep);
+        std::cout << "Saved " << out << '\n';
+        return;
+    }
+    def.Snapshot("L1", out.Data(), keep);
     std::cout << "Saved " << out << '\n';
 }

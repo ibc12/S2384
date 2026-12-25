@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Implementación de la respuesta GET en la simulación L1 (puntos 6 y 7)</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10pt; line-height: 1.4; color: #222; }
+  h1 { font-size: 18pt; margin: 0 0 4px 0; }
+  h2 { font-size: 13.5pt; border-bottom: 1.5px solid #346; padding-bottom: 2px; margin-top: 22px; color: #234; }
+  h3 { font-size: 11pt; margin: 14px 0 4px 0; color: #234; }
+  .sub { color: #555; margin-bottom: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.8pt; margin: 6px 0 10px 0; }
+  th, td { border: 1px solid #bbb; padding: 2.5px 5px; text-align: center; }
+  th { background: #e6ecf2; }
+  td.l { text-align: left; }
+  .box { background: #f3f6f9; border-left: 4px solid #346; padding: 6px 10px; margin: 8px 0; }
+  .warn { background: #fff6e6; border-left: 4px solid #d08a00; padding: 6px 10px; margin: 8px 0; }
+  .note { background: #eef5ff; border-left: 4px solid #3b6fb6; padding: 6px 10px; margin: 8px 0; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt; background: #f2f2f2; padding: 0 2px; }
+  pre { font-family: "DejaVu Sans Mono", monospace; font-size: 7.9pt; background: #f5f5f5; border: 1px solid #ddd; padding: 6px 8px; white-space: pre-wrap; page-break-inside: avoid; line-height: 1.25; }
+  figure { margin: 8px 0 12px 0; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 8.6pt; color: #444; text-align: left; margin-top: 2px; }
+  .pb { page-break-before: always; }
+  ul, ol { margin: 3px 0 6px 0; padding-left: 20px; }
+  li { margin: 1px 0; }
+</style>
+</head>
+<body>
+<h1>Implementación de la respuesta GET en la simulación L1</h1>
+<div class="sub">Puntos 6 (<code>getTrigger</code>) y 7a/7b (<code>voxThr</code>, <code>getReadout</code>) de la sección 4 de <i>Test de variantes de la simulación L1</i>. 7Li(d,p)8Li y (d,d), trigger L1, S2384. Código: <code>Simulation/Macros/TestDifferentL1Simu/do_simuL1_variants.cxx</code>. Figuras: <code>PlotGETImplementation.cxx</code>, <code>PlotEventGET.cxx</code>.</div>
+
+<div class="box"><b>Resumen.</b> En tu simulación, la carga de cada pad es la suma de la carga de todos los electrones que llegan al pad (integrada en el tiempo). Así se decide el trigger (pad &gt; 3·10<sup>4</sup> e×ganancia) y así se construye el cluster (todos los vóxeles 2×2×2.84 mm, varios por pad, sin umbral). En los datos, en cambio, cada pad da <b>la amplitud de pico</b> de la señal del AGET (shaper de 1 µs), un solo vóxel por pad, con supresión de ceros a 60 y saturación ≈ 3700. Para pasar de lo uno a lo otro:
+<ol>
+<li>Se guarda la carga con resolución de un <i>time bucket</i> (80 ns = 0.71 mm de deriva) en lugar del bin RebinZ = 4 (2.84 mm): el "mapa fino".</li>
+<li>Para cada pad, la serie temporal de carga se convoluciona con la respuesta del GET y se toma el máximo: la <b>amplitud</b>.</li>
+<li>Una calibración (kCalib) pasa de electrones×ganancia a las unidades calibradas de los datos, fijada con el pico de Bragg de un protón (3000) y la banda del PID (×1.20).</li>
+<li><code>getTrigger</code> usa la amplitud en lugar de la carga integrada para el trigger. <code>voxThr</code> elimina los vóxeles con carga &lt; 60. <code>getReadout</code> construye el cluster de la ligera como en los datos: un vóxel por pad, q = amplitud, z = tiempo del pico, umbral 60 y saturación 3700.</li>
+</ol>
+Efecto en la eficiencia: getTrigger +0.2/+0.4 % (g0/v0), −0.1 % en (d,d); voxThr +0.8 %; getReadout +0.7/+1.1 % y +0.5 % en (d,d), con un desplazamiento de E<sub>x</sub> de +20 keV. El número de pads del trigger no cambia (&lt; 0.2 pads) y no hace falta reajustar el umbral de 3·10<sup>4</sup>. El coste de CPU no es medible.</div>
+
+<h2>1. Punto de partida: tu implementación (<code>do_simuL1.cxx</code>)</h2>
+<h3>1.1 Depósito de carga</h3>
+<ul>
+<li>La traza se divide en pasos de 2 mm (<code>DivideTrackInSegments</code>). La pérdida de energía de cada paso sale de SRIM y se reparte en 5 porciones (<code>nSub = 5</code>). En tu versión las 5 porciones se colocan todas en el centro del paso; con la variante <code>portions</code> se reparten a lo largo de él.</li>
+<li>Cada porción produce N<sub>e</sub> ~ Poisson(E·10<sup>6</sup>/W) electrones, con W = 36.4·0.95 + 34.3·0.05 = 36.3 eV.</li>
+<li>Cada electrón se difunde transversalmente con σ<sub>T</sub> = 0.06·√z mm (z = distancia al plano de pads en mm). No hay difusión longitudinal (<code>diffL = 0</code>).</li>
+<li>El electrón se asigna al vóxel (ix, iy, iz) = (⌊x/2⌋, ⌊y/2⌋, ⌊z/2.84032⌋), con 2.84032 mm = 4 time buckets (RebinZ = 4).</li>
+<li>Para cada vóxel con n electrones, la carga amplificada se genera de una vez con la Polya: Gamma(k = n(θ+1), β = G/(θ+1)), con G = 3000 y θ = 0.7. Las unidades son <b>electrones × ganancia</b>.</li>
+</ul>
+<h3>1.2 Trigger L1</h3>
+<pre>// PadsOutExclusionZone (do_simuL1.cxx)
+for each voxel of light and heavy with iy outside [56, 71]:
+    padCharge[(ix, iy)] += voxel charge          // sum over ALL iz (integrated in time)
+for each pad: if (light + heavy) &gt; 3e4  -&gt; count it (light or heavy, whichever dominates)
+event accepted if nPads &gt;= 10</pre>
+<p>La magnitud que se compara con 3·10<sup>4</sup> es la <b>carga total recogida por el pad</b>, sin importar cómo se reparte en el tiempo.</p>
+<h3>1.3 Cluster de la ligera</h3>
+<p>Se usan todos los vóxeles de <code>voxelMapLight</code>, sin umbral y con su carga en e×ganancia. Un pad atravesado por una traza inclinada en z tiene varios vóxeles (uno por bin de 2.84 mm), y los vóxeles débiles del halo de difusión también entran. El cluster se ajusta con <code>Cluster::ReFit()</code>, que hace un ajuste de recta <b>ponderado por la carga</b> (<code>Line::FitVoxels(..., qWeighted = true)</code>). De ahí salen el último vóxel (TL, RawTL) y el ángulo.</p>
+
+<h2>2. Lo que mide el GET en los datos</h2>
+<ul>
+<li>Cada pad está conectado a un canal AGET. La corriente inducida por los electrones que llegan al plano de pads pasa por un preamplificador y un shaper semigaussiano (CR–RC<sup>n</sup> con polos complejos), con tiempo de pico de 1 µs. La salida se muestrea cada 80 ns (time bucket).</li>
+<li>En el análisis (ActRoot) cada pad da <b>un solo vóxel</b>: la amplitud del pico de la señal (calibrada, alineada pad a pad) y la posición z del tiempo del pico, en bins RebinZ = 4. Lo he comprobado en los datos: 1.00 vóxeles por pad (sección 6d del informe principal).</li>
+<li>Supresión de ceros: los pads con amplitud &lt; 60 unidades calibradas no se guardan.</li>
+<li>Saturación: los vóxeles saturados de la ligera tienen una mediana de 3721 (16–84 %: 3677–3764), sin dependencia con los pads de borde.</li>
+</ul>
+<p>La diferencia clave: si la carga de un pad llega repartida en el tiempo (traza inclinada en z), la señal del shaper es la suma de respuestas desplazadas y su <b>pico es menor que la carga total</b>. Si llega toda a la vez (traza paralela al plano de pads), el pico es igual a la carga, con la normalización elegida.</p>
+
+<h2>3. La respuesta del GET</h2>
+<h3>3.1 Forma funcional</h3>
+<p>Es la misma que usas en <code>Macros/Charge Profile/ChargeProfileUtils.h</code> (<code>GETResponse</code>), tomada de Giovinazzo et al., NIM A 840 (2016) 15, la respuesta del AGET:</p>
+<div class="box">h(t) = e<sup>−3x</sup> · sin(x) · x<sup>3</sup>, &nbsp; x = t/τ, &nbsp;&nbsp; t ≥ 0</div>
+<ul>
+<li><b>τ:</b> el máximo de e<sup>−3x</sup> sin x x<sup>3</sup> está en x<sub>p</sub> = 1.1664. Se fija τ = t<sub>peak</sub>/x<sub>p</sub> para que el pico esté en t<sub>peak</sub> = 1 µs: <b>τ = 0.857 µs</b>.</li>
+<li><b>Normalización:</b> se divide por el máximo de la función continua, así que max h = 1. Un depósito puntual de carga q da una amplitud ≈ q (exactamente q·h(t<sub>k</sub>) en el bucket más cercano al pico: 0.996·q).</li>
+<li><b>Un solo lóbulo:</b> para x &gt; π, sin x &lt; 0 y la función tendría un pequeño <i>undershoot</i>; se pone a 0 (h = 0 a partir de t = π·τ = 2.69 µs). Con esta forma, el undershoot es de ≈ 1 % del pico y no afecta a la amplitud.</li>
+<li><b>Muestreo:</b> se tabula en k·80 ns (k = 0…99), <code>GETTable</code>. El pico de la tabla está en el bucket <code>iPeak = 13</code> (t = 1.04 µs), y Σh = 14.1 buckets.</li>
+</ul>
+<figure><img src="Outputs/analysis/get_impl_response.png" style="max-width:75%"><figcaption><b>Fig. 1.</b> h(t) continua (negro) y la tabla muestreada cada 80 ns (rojo). 1 µs de tiempo de pico equivale a 8.9 mm de deriva (12.5 buckets, 3.1 bins RebinZ).</figcaption></figure>
+
+<h3>3.2 Relación tiempo ↔ z</h3>
+<ul>
+<li>Velocidad de deriva v<sub>d</sub> = 8.876 mm/µs (la de <code>ChargeProfileUtils.h</code>). Un time bucket corresponde a 80 ns · 8.876 mm/µs = <b>0.710 mm = 2.84032/4 mm</b>, exactamente un cuarto del bin RebinZ que ya usabas. Por eso el mapa fino y el mapa grueso son coherentes: <code>iz = izFine / 4</code>.</li>
+<li>z = 0 es el plano de pads. Un electrón a altura z llega en t = z/v<sub>d</sub>: el índice del bucket fino es ⌊z/0.71⌋. El origen de tiempos es común a todos los pads; el retardo del trigger no importa porque solo se usan diferencias o la posición relativa al pico.</li>
+</ul>
+
+<h2>4. Cambios en el depósito: el mapa fino</h2>
+<p>Para poder convolucionar hace falta la carga de cada pad <b>por time bucket</b>, no por bin de 2.84 mm. En <code>DivideSegmentInPortions</code> se añade un argumento opcional <code>FineMap* fineMap</code> (<code>std::map&lt;(ix, iy, izFine), carga&gt;</code>):</p>
+<pre>int iz = fineMap ? int(std::floor(z / kDzFine))        // kDzFine = 0.710 mm (1 time bucket)
+                 : int(std::floor(z / voxelSizeZ));    // 2.84 mm (tu versión)
+...
+for(auto&amp; [key, nElec] : electronsPerVoxel) {          // key with the fine iz
+    double totalGain = PolyaGamma(nElec * (theta + 1.0), Gmean / (theta + 1.0));
+    if(fineMap) {
+        (*fineMap)[key] += totalGain;                                    // fine map
+        voxelKey coarse {ix, iy, izFine / 4};                            // RebinZ = 4
+        AddChargeToVoxel(coarse, totalGain, voxelMap);                   // usual map, same charge
+    } else
+        AddChargeToVoxel(key, totalGain, voxelMap);
+}</pre>
+<ul>
+<li><b>Por qué no cambia nada estadísticamente:</b> la Polya se genera ahora por vóxel fino en lugar de por vóxel grueso. Por la aditividad de la Gamma (suma de Gamma(k<sub>i</sub>, β) = Gamma(Σk<sub>i</sub>, β)), la carga de cada vóxel grueso tiene exactamente la misma distribución que antes. El mapa grueso que sale con el mapa fino activado es, estadísticamente, el de tu simulación. Las demás variantes que no usan GET no se tocan.</li>
+<li>El mapa fino solo se rellena cuando lo necesita alguna variante (<code>NeedFine()</code>: getTrigger, getReadout o PID). Se rellena para la ligera, el pesado y, si hace falta, el haz (<code>fineLight</code>, <code>fineHeavy</code>, <code>fineBeam</code>).</li>
+<li>La difusión longitudinal sigue siendo cero (como en tu simulación). Por tanto, el reparto temporal de la carga en un pad es puramente geométrico: la extensión en z de la traza dentro del pad. No se ha tomado σ<sub>L</sub> = σ<sub>T</sub>: el valor se ha dejado como en tu simulación. Su efecto estimado está en la sección 10 y la tabla de supuestos (sección 12).</li>
+</ul>
+
+<h2>5. De la serie temporal a la amplitud: <code>GETPeak</code></h2>
+<pre>std::pair&lt;double, int&gt; GETPeak(const std::map&lt;int, double&gt;&amp; series)   // izFine -&gt; charge of one pad
+{
+    s[m - m0 + k] += q * h[k]     for every bucket m with charge q, k = 0..99   // discrete convolution
+    best = argmax(s)
+    return {s[best],               // amplitude (e x gain)
+            m0 + best - iPeak};    // peak time minus the shaper delay -&gt; z of the deposit (fine bucket)
+}</pre>
+<ul>
+<li><b>Amplitud:</b> el máximo de la señal muestreada, en e×ganancia. Siempre A ≤ Q (carga total del pad), con A = Q para un depósito puntual.</li>
+<li><b>z del vóxel:</b> el tiempo del pico menos el retardo del shaper (13 buckets). Para una carga repartida uniformemente, cae en el centro de la distribución de carga (Fig. 2, derecha: depósito en los buckets 100–116, z reconstruida = 109). Esto equivale a lo que hace el análisis de los datos, donde z es el tiempo del pico.</li>
+</ul>
+<figure><img src="Outputs/analysis/get_impl_pad_example.png"><figcaption><b>Fig. 2.</b> Un pad con Q = 10<sup>5</sup> e×ganancia (≈ 78 unidades calibradas con kCalib = 7.84·10<sup>−4</sup>). Columna izquierda: traza plana, carga en 2 buckets. Columna derecha: carga repartida en 12 mm de deriva (17 buckets). Arriba, implementación GET: azul, carga por bucket (mapa fino); rojo, señal GET; A/Q = 1.00 y 0.73. Abajo, el mismo depósito en tu simulación: verde, vóxeles RebinZ de 2.84 mm con la carga integrada de cada bin (el número encima de cada barra); discontinua, la carga por bucket como referencia.</figcaption></figure>
+<p><b>Cómo se ve el mismo pad en tu simulación (Fig. 2, abajo).</b> En <code>do_simuL1.cxx</code> no hay forma temporal: la carga de cada bin de 2.84 mm (4 buckets) se suma en un vóxel y ya está.</p>
+<ul>
+<li><b>Traza plana:</b> los 2 buckets caen en el mismo bin, así que hay <b>1 vóxel</b> con los 10<sup>5</sup>. GET da lo mismo: un vóxel de amplitud 99 632 (A/Q = 1.00). Para estas trazas las dos implementaciones coinciden.</li>
+<li><b>Traza inclinada:</b> los 17 buckets ocupan 5 bins, así que hay <b>5 vóxeles</b>: 4 de 23 529 y 1 de 5 882 (≈ 18 y 4.6 unidades calibradas). El cluster recibe los 5 vóxeles, sin umbral, y el ajuste los pondera por carga (z media ponderada = bucket 108.1). GET, en cambio, da <b>1 vóxel</b> de 73 128 (≈ 57 u) en el bucket 109.</li>
+<li><b>Trigger:</b> en tu simulación el pad cuenta si la suma de sus vóxeles supera 3·10<sup>4</sup>, en este caso 10<sup>5</sup>, igual en los dos casos. Con getTrigger se usa la amplitud: 99 632 y 73 128. Para este pad no cambia nada, porque los dos valores están muy por encima del umbral.</li>
+<li><b>Lo que cambia de verdad es el cluster:</b> si se exigiera ≥ 60 u a cada vóxel de tu simulación, este pad inclinado desaparecería entero (18 u por vóxel). En GET sobrevive con 57 u, justo en el límite. Por eso voxThr sobre los vóxeles RebinZ (sección 8) es solo una aproximación, y la versión fiel es getReadout (sección 9).</li>
+</ul>
+<figure><img src="Outputs/analysis/get_impl_AoverQ.png" style="max-width:75%"><figcaption><b>Fig. 3.</b> A/Q para una carga uniforme en una longitud de deriva Δz. La amplitud es ≥ 0.95·Q hasta Δz ≈ 4 mm, 0.8·Q a 10 mm y 0.5·Q a 20 mm. En una traza, Δz por pad ≈ 2 mm·|u<sub>z</sub>|/√(u<sub>x</sub><sup>2</sup>+u<sub>y</sub><sup>2</sup>): solo las trazas casi verticales tienen Δz grande en cada pad.</figcaption></figure>
+
+<h2>6. Unidades: kCalib</h2>
+<p>La simulación trabaja en e×ganancia y los datos en unidades calibradas (alineación de ganancia de ActRoot). Para comparar con el umbral 60 y la saturación 3700 hace falta un factor de conversión:</p>
+<pre>double CalibrateGain(SRIM* srim, int n = 200)
+{   // 200 protons, R = 100 mm, PARALLEL to the pad plane (u_z = 0) at z = 110 mm, random azimuth,
+    // portions on, same deposition / gain / diffusion as the simulation
+    for each proton: max over pads of the INTEGRATED pad charge  -&gt;  mean = &lt;Qmax&gt;
+    return 3000 / &lt;Qmax&gt;;
+}
+kCalib = CalibrateGain(srim) * kQScale;   // kQScale = 1.20</pre>
+<ul>
+<li><b>3000:</b> en los datos, el pad del pico de Bragg de un protón con R ≈ 100 mm paralelo al plano de pads da ≈ 3000 unidades (informe de perfiles de carga, sección 6).</li>
+<li><b>Por qué se calibra con la carga integrada aunque luego se aplique a la amplitud:</b> la traza de calibración es paralela al plano de pads, así que en cada pad la carga llega en uno o dos buckets y A = Q (Fig. 2 izquierda, Fig. 3 con Δz ≈ 0). Para esas trazas las dos definiciones coinciden y kCalib vale para las dos.</li>
+<li><b>kQScale = 1.20:</b> con solo la calibración del pico de Bragg, la banda simulada (RawTL, Q<sub>tot</sub>) de los protones queda un factor 1.20 por debajo del centro del corte oficial <code>pid_p_l1_7Li</code> (el mismo factor para RawTL entre 30 y 70). Se ajusta la escala global de carga a esa banda. Es una calibración global de Q, no un modelo microscópico.</li>
+<li><b>Valor:</b> kCalib ≈ 7.8–8.2·10<sup>−4</sup> unidades/(e×ganancia). Fluctúa ±3 % entre jobs porque solo usa 200 protones (cada job lo recalcula con su semilla).</li>
+<li><b>Consecuencia para el trigger:</b> el umbral de 3·10<sup>4</sup> e×ganancia equivale a <b>≈ 24 unidades calibradas</b>, por debajo del 60 de la supresión de ceros. Ver sección 8.</li>
+</ul>
+
+<h2 class="pb">7. Punto 6: <code>getTrigger</code></h2>
+<h3>7.1 Qué cambia</h3>
+<pre>// PadsOutExclusionZone (do_simuL1_variants.cxx)
+std::map&lt;pad, std::map&lt;izFine, double&gt;&gt; series;
+if(gOpts.getTrigger)
+    for(fm : {&amp;fineLight, &amp;fineHeavy [, &amp;fineBeam if beamCharge]})
+        for((ix, iy, izFine), q) in *fm with iy outside [56, 71]:
+            series[(ix, iy)][izFine] += q;            // light + heavy in the SAME time series
+for each pad:
+    value = q_light + q_heavy;                         // your version (integrated)
+    if(gOpts.getTrigger) value = GETPeak(series[pad]).first;   // amplitude
+    if(value &gt; 3e4) count (light if q_light &gt;= q_heavy, else heavy)</pre>
+<ul>
+<li>El umbral se mantiene en <b>3·10<sup>4</sup> e×ganancia</b>, ahora aplicado a la amplitud. No se cambia porque es el valor que ajustaste a los datos y la pregunta era si la nueva magnitud cambia el resultado.</li>
+<li>La ligera y el pesado se suman en la misma serie temporal del pad antes de la convolución (la electrónica ve la suma de las corrientes). Si llegan en tiempos distintos, la amplitud es menor que la suma de amplitudes. Se cuenta como ligera o pesado según quién tenga más carga integrada, como en tu versión.</li>
+<li>Por defecto no se incluye el haz, igual que en tu versión. La variante <code>beamCharge</code> lo añade.</li>
+<li>La condición sigue siendo ≥ 10 pads fuera de la zona de exclusión (y 56–71).</li>
+</ul>
+<h3>7.2 Por qué apenas cambia</h3>
+<figure><img src="Outputs/analysis/get_impl_pads.png"><figcaption><b>Fig. 4.</b> Arriba: amplitud GET frente a carga integrada de cada pad fuera de la zona de exclusión (×kCalib), para protones tipo g0 (θ<sub>lab</sub> 130–170°) y deuterones tipo (d,d) (θ<sub>lab</sub> 76–84°), 3000 trazas cada uno. La diagonal es A = Q. Abajo: ⟨A/Q⟩ por pad frente a |u<sub>z</sub>| de la traza.</figcaption></figure>
+<ul>
+<li>En L1 las trazas recorren muchos pads, así que la extensión en z <b>dentro de cada pad</b> es pequeña. A/Q &gt; 0.98 para |u<sub>z</sub>| &lt; 0.6 y solo baja a ≈ 0.91 para deuterones casi verticales (|u<sub>z</sub>| ≈ 0.9).</li>
+<li>Los pads que deciden el trigger están lejos del umbral: la carga típica de un pad es de cientos a miles de unidades, frente a 24. Un 2–9 % menos de amplitud no cambia el número de pads por encima del umbral.</li>
+<li>Número medio de pads por encima del umbral en este toy: protones 83.94 (integrada) frente a 83.89 (amplitud); deuterones 53.55 frente a 53.48. Menos de 0.1 pads de diferencia.</li>
+</ul>
+<h3>7.3 Resultados</h3>
+<table>
+<tr><th></th><th>g0 (θ<sub>CM</sub> 7–15.5°)</th><th>v0 (θ<sub>CM</sub> 16–22.5°)</th><th>(d,d) elástico</th></tr>
+<tr><td class="l">Δε (getTrigger − baseline)</td><td>+0.16 %</td><td>+0.36 %</td><td>−0.1 %</td></tr>
+<tr><td class="l">Error estadístico</td><td>±0.23 %</td><td>±0.32 %</td><td>±0.12 %</td></tr>
+<tr><td class="l">⟨nPads⟩ en el rango del ajuste del umbral (datos: 65.2 / 44.1)</td><td>62.50 (baseline 62.54)</td><td>–</td><td>39.79 (baseline 39.79)</td></tr>
+</table>
+<p>Las pendientes de nPads frente a θ<sub>lab</sub> y TL (las observables con las que ajustaste el umbral) no cambian. Con getTrigger se siguen reproduciendo los datos con el mismo umbral (sección 6b del informe principal).</p>
+
+<h2>8. Punto 7a: <code>voxThr</code></h2>
+<pre>for(const auto&amp; [key, voxel] : voxelMapLight)
+    if(!gOpts.voxThr || voxel.GetCharge() * kCalib &gt;= 60)    // zero suppression of the data
+        voxelsRaw.push_back(voxel);</pre>
+<ul>
+<li>Es la versión mínima: se mantienen tus vóxeles gruesos (varios por pad, carga integrada en 2.84 mm) y solo se eliminan los que tienen menos de 60 unidades calibradas.</li>
+<li>Lo que se elimina: el halo transversal de difusión (pads vecinos con poca carga) y los vóxeles débiles al final de la traza, más allá del pico de Bragg.</li>
+<li><b>Aproximación:</b> el umbral se aplica a la carga de un vóxel de 4 buckets, no a la amplitud del pad. Para un pad con varios vóxeles, cada uno se compara por separado. La versión completa es 7b.</li>
+<li><b>Efecto:</b> Δε = +0.75 % (g0), +0.82 % (v0); el pico de E<sub>x</sub> se desplaza +20 keV.</li>
+</ul>
+<div class="warn"><b>El umbral del trigger frente al umbral de vóxel.</b> 3·10<sup>4</sup> e×ganancia ≈ 24 unidades: la simulación cuenta para el trigger pads que en los datos ni siquiera se guardarían (&lt; 60). En el toy de la Fig. 4, los protones tienen 84 pads por encima de 24 unidades pero solo 74 por encima de 60 (deuterones: 53.5 y 48.1). Aun así, los datos tienen ≈ 4 pads más que la simulación en el rango del ajuste (con el criterio de 60). El umbral bajo compensa que las trazas simuladas son más estrechas que las reales: los datos encienden un 5–15 % más de pads por mm de traza (sección 6d del informe principal). No es un problema para la eficiencia, porque el umbral se ajustó a los datos, pero conviene saber que 3·10<sup>4</sup> es un parámetro efectivo y no el umbral físico de la electrónica.</div>
+
+<h2>9. Punto 7b: <code>getReadout</code></h2>
+<h3>9.1 Algoritmo</h3>
+<pre>std::vector&lt;Voxel&gt; ReadoutLight(const FineMap&amp; fineLight, otherCharge = nullptr, trackFactor = 1, padSpread = 0)
+{
+    series[(ix, iy)][izFine] += q           // light only
+    for each pad:
+        [optional, PID variants only] skip the pad if (beam + heavy) integrated charge &gt; light charge
+        [amp, izFine] = GETPeak(series[pad])
+        A = min(amp * kCalib * f, 3700)         // f = 1 here (amplitude spreads only in the PID variants)
+        if(A &lt; 60) skip                        // zero suppression
+        voxel at (ix, iy, floor(izFine / 4))    // ONE voxel per pad, z = RebinZ bin of the peak time
+        charge = A
+}
+// in the event loop
+if(gOpts.getReadout) voxelsRaw = ReadoutLight(fineLight);   // replaces your voxelMapLight
+clusterRaw.SetVoxels(voxelsRaw); clusterRaw.ReFit(); ...    // the rest of the chain is identical</pre>
+<h3>9.2 Diferencias con tu cluster</h3>
+<table>
+<tr><th></th><th>Tu versión (baseline)</th><th>getReadout</th></tr>
+<tr><td class="l">Vóxeles por pad</td><td>uno por bin de 2.84 mm con carga</td><td>uno</td></tr>
+<tr><td class="l">Carga del vóxel</td><td>integrada en el bin (e×ganancia)</td><td>amplitud GET × kCalib (unidades calibradas)</td></tr>
+<tr><td class="l">z del vóxel</td><td>la del bin</td><td>tiempo del pico − retardo (≈ centro de la carga en el pad)</td></tr>
+<tr><td class="l">Umbral</td><td>ninguno</td><td>60</td></tr>
+<tr><td class="l">Saturación</td><td>no</td><td>3700 (afecta a los pesos del ajuste en el pico de Bragg)</td></tr>
+<tr><td class="l">Pesos del ajuste de la recta</td><td>carga integrada</td><td>amplitud saturada</td></tr>
+</table>
+<ul>
+<li>El cluster solo contiene la ligera. En los datos, los pads compartidos con el haz o el pesado se los queda el otro cluster. Eso solo se emula en las variantes de PID (argumento <code>otherCharge</code>). En getReadout solo cambia la lectura de la ligera.</li>
+<li>No se añade ruido electrónico ni dispersión de ganancia pad a pad. Las dispersiones de amplitud (12 % pad a pad, 5 % traza a traza) se usan solo para Q<sub>tot</sub> en las variantes de PID.</li>
+<li>El resto de la cadena (orden de vóxeles, RP, TL, RawTL, último vóxel, cortes de bordes y z, Ex) no cambia.</li>
+</ul>
+<figure><img src="Outputs/analysis/event_charge_vs_GET.png"><figcaption><b>Fig. 5.</b> Un evento g0 simulado. Arriba: carga integrada por vóxel (luz + pesado) × kCalib, como en <code>plotTPCevent</code>. Abajo: lectura GET, un vóxel por pad con la amplitud de pico, umbral 60 y saturación 3700 (luz + pesado + haz). De <code>PlotEventGET.cxx</code> (Anexo B del informe principal).</figcaption></figure>
+<h3>9.3 Resultados</h3>
+<table>
+<tr><th></th><th>g0</th><th>v0</th><th>(d,d)</th></tr>
+<tr><td class="l">Δε (getReadout − baseline)</td><td>+0.66 %</td><td>+1.11 %</td><td>+0.5 %</td></tr>
+<tr><td class="l">Δε (getTrigger + getReadout)</td><td>–</td><td>–</td><td>+0.3 / +0.5 % (dos ejecuciones)</td></tr>
+<tr><td class="l">Pico de E<sub>x</sub></td><td>−32 → −10 keV (+20 keV)</td><td>2221 → 2241 keV (+20 keV)</td><td>–</td></tr>
+<tr><td class="l">⟨TL⟩, ⟨RawTL⟩</td><td colspan="2">ligeramente más cortos</td><td>63.4 → 62.7 mm, 28.9 → 28.6 mm</td></tr>
+</table>
+<ul>
+<li><b>Mecanismo:</b> al quitar los vóxeles débiles del final de la traza (por debajo de 60) y colocar un único vóxel por pad en el centro de su carga, el último vóxel queda un poco antes. TL se acorta ≈ 0.4–0.9 mm, la energía reconstruida baja y E<sub>x</sub> sube ≈ 20 keV. Probablemente, con el último punto algo más dentro, más trazas en el borde de la aceptancia pasan los cortes de bordes y de márgenes en z, y la eficiencia sube ≈ 0.5–1 %. Este mecanismo no se ha comprobado evento a evento.</li>
+<li>Es casi el mismo efecto que voxThr (7a): la parte importante es el umbral de 60, no la forma de la señal.</li>
+</ul>
+
+<h2 class="pb">10. Difusión longitudinal (σ<sub>L</sub>)</h2>
+<p>En tu simulación y en la implementación GET de las secciones anteriores, σ<sub>L</sub> = 0: los electrones llegan al plano de pads en el instante que corresponde a la z de su depósito. Físicamente σ<sub>L</sub> es del mismo orden que σ<sub>T</sub>. Su valor exacto en D<sub>2</sub> + CF<sub>4</sub> a este campo habría que sacarlo de Magboltz o medirlo. Se ha añadido la variante <code>diffL</code>, que pone σ<sub>L</sub> = σ<sub>T</sub> = 0.06·√z.</p>
+<h3>10.1 Qué se espera</h3>
+<ul>
+<li><b>En tu simulación (sin GET):</b> σ<sub>L</sub> ≤ 0.9 mm solo reparte la carga de cada pad entre bins de 2.84 mm vecinos. No cambia ni la carga integrada del pad, ni el número de pads, ni el trigger. Lo único que puede cambiar es la z de los vóxeles y, como el cluster no tiene umbral, el final de la traza en z.</li>
+<li><b>Con GET:</b> la carga de un pad llega más repartida en el tiempo, el pulso es algo más ancho y la amplitud baja. Pero lo que cuenta es σ<sub>L</sub> frente al tiempo de pico: 0.9 mm de σ<sub>L</sub> son 0.1 µs, frente a un pulso de 1 µs (FWHM 9.6 mm). Para una traza plana, A/Q baja de 0.996 a 0.970 a z = 235 mm (Fig. 6a). En trazas inclinadas el efecto relativo es aún menor, porque σ<sub>L</sub> se suma en cuadratura a la extensión geométrica de la carga en el pad (Fig. 6b).</li>
+<li><b>Calibración:</b> en los datos, el alineamiento de ganancia se hace sobre amplitudes. Con σ<sub>L</sub> ≠ 0, la amplitud de la traza de calibración (z = 110 mm) es un ≈ 1.3 % menor que su carga integrada. Si kCalib se fija con la amplitud (variante <code>calibAmp</code>), la pérdida media se compensa y solo queda la dependencia con z. kCalib pasa de 7.85·10<sup>−4</sup> (carga integrada) a 7.97·10<sup>−4</sup> (amplitud con σ<sub>L</sub>). Para que esta diferencia se vea, la calibración usa 3000 trazas (<code>CALIB_N=3000</code>). Con las 200 de antes, kCalib variaba alrededor de un ±1–2 % entre ejecuciones.</li>
+</ul>
+<figure><img src="Outputs/analysis/get_impl_diffL.png"><figcaption><b>Fig. 6.</b> Difusión longitudinal (σ<sub>L</sub> = σ<sub>T</sub> = 0.06·√z). (a) Pad de una traza plana a z = 235 mm: carga por bucket y señal GET, sin y con σ<sub>L</sub>. (b) A/Q frente a la distancia de deriva para cargas de Δz = 1.4, 4 y 10 mm, sin (discontinua) y con σ<sub>L</sub> (continua). (c, d) ⟨A/Q⟩ por pad frente a |u<sub>z</sub>| para protones tipo g0 y deuterones tipo (d,d), con las mismas trazas sin y con σ<sub>L</sub> (comparación emparejada, vértice a z = 110 mm).</figcaption></figure>
+<h3>10.2 Efecto pad a pad (trazas L1, comparación emparejada)</h3>
+<p>Son 3000 trazas de cada tipo, generadas con la misma semilla con y sin σ<sub>L</sub>. Así la diferencia no lleva ruido de muestra.</p>
+<table>
+<tr><th></th><th>⟨A/Q⟩ σ<sub>L</sub>=0 → σ<sub>T</sub></th><th>Pads de trigger (A &gt; 3·10<sup>4</sup>)</th><th>Pads ≥ 60, kCalib integrada</th><th>Pads ≥ 60, kCalib amplitud</th></tr>
+<tr><td class="l">Protones tipo g0</td><td>0.994 → 0.984</td><td>85.16 → 85.06 (−0.11)</td><td>75.08 → 74.92 (−0.16)</td><td>75.14 → 75.11 (−0.04)</td></tr>
+<tr><td class="l">Deuterones tipo (d,d)</td><td>0.985 → 0.975</td><td>53.56 → 53.52 (−0.04)</td><td>48.16 → 48.10 (−0.06)</td><td>48.19 → 48.18 (−0.01)</td></tr>
+</table>
+<h3>10.3 Efecto en la simulación completa</h3>
+<p>Simulaciones de 2·10<sup>6</sup> eventos (g0, (d,d)) y 4×2·10<sup>6</sup> (v0) por variante, con CALIB_N = 3000 (<code>runDiffL.sh</code> → <code>Outputs/diffL/</code>, análisis con <code>analyze_diffL.py</code> → <code>Outputs/analysis/diffL_summary.txt</code>). "GET" = getTrigger + getReadout. Δε se da respecto a la misma variante sin σ<sub>L</sub>. Las muestras son independientes, así que la referencia de ruido es la dispersión entre ejecuciones equivalentes: ±0.3 % en ε, ±0.3 keV (g0) y ±0.6 keV (v0) en E<sub>x</sub>.</p>
+<table>
+<tr><th></th><th>g0 ε</th><th>Δε</th><th>g0 E<sub>x</sub> (keV)</th><th>g0 ⟨TL⟩ (mm)</th><th>v0 ε</th><th>Δε</th><th>v0 E<sub>x</sub> (keV)</th><th>v0 ⟨TL⟩ (mm)</th></tr>
+<tr><td class="l">baseline (tu simulación)</td><td>0.3551</td><td>–</td><td>−31.8</td><td>119.05</td><td>0.5597</td><td>–</td><td>2220.8</td><td>88.01</td></tr>
+<tr><td class="l">baseline + σ<sub>L</sub></td><td>0.3550</td><td>−0.03 ± 0.23 %</td><td>−35.5</td><td>119.26</td><td>0.5624</td><td>+0.48 ± 0.32 %</td><td>2212.7</td><td>88.49</td></tr>
+<tr><td class="l">GET</td><td>0.3587</td><td>–</td><td>−9.9</td><td>118.39</td><td>0.5639</td><td>–</td><td>2243.2</td><td>87.58</td></tr>
+<tr><td class="l">GET + σ<sub>L</sub></td><td>0.3586</td><td>−0.01 ± 0.23 %</td><td>−10.3</td><td>118.36</td><td>0.5655</td><td>+0.29 ± 0.32 %</td><td>2242.3</td><td>87.72</td></tr>
+<tr><td class="l">GET + σ<sub>L</sub> + kCalib(amplitud)</td><td>0.3579</td><td>−0.22 ± 0.23 %</td><td>−10.9</td><td>118.39</td><td>0.5632</td><td>−0.12 ± 0.32 %</td><td>2242.2</td><td>87.75</td></tr>
+</table>
+<p>(d,d) elástico, 2·10<sup>6</sup> eventos por variante. ε es la eficiencia total, con error ±0.12 % relativo:</p>
+<table>
+<tr><th>(d,d)</th><th>ε</th><th>Δε</th><th>E<sub>x</sub> (keV)</th><th>⟨TL⟩ (mm)</th><th>⟨RawTL⟩ (mm)</th><th>⟨nPads⟩</th></tr>
+<tr><td class="l">baseline (tu simulación)</td><td>0.2644</td><td>–</td><td>−13.3</td><td>63.41</td><td>28.94</td><td>52.24</td></tr>
+<tr><td class="l">baseline + σ<sub>L</sub></td><td>0.2640</td><td>−0.13 ± 0.17 %</td><td>−18.1</td><td>63.93</td><td>29.07</td><td>52.25</td></tr>
+<tr><td class="l">GET</td><td>0.2658</td><td>–</td><td>−3.7</td><td>62.74</td><td>28.60</td><td>52.54</td></tr>
+<tr><td class="l">GET + σ<sub>L</sub></td><td>0.2657</td><td>−0.06 ± 0.17 %</td><td>−5.2</td><td>62.74</td><td>28.59</td><td>52.57</td></tr>
+<tr><td class="l">GET + σ<sub>L</sub> + kCalib(amplitud)</td><td>0.2652</td><td>−0.23 ± 0.17 %</td><td>−4.5</td><td>62.83</td><td>28.63</td><td>52.63</td></tr>
+</table>
+<p>En (d,d) se ve lo mismo que en (d,p). Con GET, σ<sub>L</sub> no cambia nada: Δε ≤ 0.23 % (dentro del error), E<sub>x</sub> ≤ 1.5 keV, TL ≤ 0.1 mm. En tu simulación original, TL se alarga 0.5 mm y E<sub>x</sub> baja 5 keV, con la eficiencia igual. El número de pads no cambia en ningún caso, así que la comparación con los datos (sección 6b del informe principal) y el umbral de 3·10<sup>4</sup> siguen valiendo.</p>
+<div class="note"><b>Calibración de (d,d) corregida.</b> Antes, <code>CalibrateGain</code> usaba la tabla SRIM de la partícula ligera de la reacción, así que en (d,d) calibraba con deuterones (kCalib ≈ 8.27·10<sup>−4</sup>, un 5 % más que con protones). En los datos la calibración es una sola, fijada con el pico de Bragg del protón. Ahora <code>CalibrateGain</code> usa siempre un protón, y (d,d) y (d,p) dan el mismo kCalib (7.87·10<sup>−4</sup> y 7.85·10<sup>−4</sup>, con CALIB_N = 3000). Todas las variantes de (d,d) que dependen de kCalib se han relanzado (esta tabla, la de la sección 9.3, la sección 6b del informe principal y la PID). El cambio es pequeño, como se esperaba, porque casi todos los pads están lejos del umbral de 60. Ejemplos con la calibración antigua → nueva: getReadout ε 0.2654 → 0.2658; GET 0.2649 → 0.2658, dentro del ruido entre ejecuciones (±0.3 %). E<sub>x</sub> −4.4 → −3.7 keV, y ⟨nPads⟩, TL y RawTL cambian menos de 0.05. Los resultados antiguos están en <code>Outputs/dd/old_calibD/</code> y <code>Outputs/diffL/old_calibD/</code>.</div>
+
+<ul>
+<li><b>Con GET, σ<sub>L</sub> no cambia los resultados.</b> Δε es compatible con cero (≤ 0.3 %), E<sub>x</sub> se mueve ≤ 1 keV y TL ≤ 0.15 mm, con o sin recalibrar kCalib. El motivo es el de 10.1: σ<sub>L</sub>/v<sub>d</sub> ≈ 0.05–0.1 µs ≪ 1 µs, así que el pico apenas se ensancha (−1 % de amplitud de media), y casi todos los pads están lejos del umbral de 60.</li>
+<li><b>En tu simulación original se nota algo, aunque no en la eficiencia.</b> Como el cluster usa todos los vóxeles de 2.84 mm sin umbral, la carga que σ<sub>L</sub> lleva a bins vecinos en z alarga ligeramente el final de la traza: ⟨TL⟩ +0.2 mm (g0) y +0.5 mm (v0), y E<sub>x</sub> −4 keV (g0) y −8 keV (v0), significativo frente a ±0.3–0.6 keV. La eficiencia no cambia (el +0.5 % de v0 es 1.5σ). Con la lectura GET (un vóxel por pad, umbral 60) este efecto desaparece, igual que en los datos.</li>
+<li><b>Conclusión:</b> con la implementación GET, poner σ<sub>L</sub> = σ<sub>T</sub> es inocuo y más realista. Si se adopta, lo coherente es calibrar kCalib con la amplitud (<code>calibAmp</code>), como en los datos.</li>
+</ul>
+
+<h2>11. ¿Es correcta esta interpretación del GET? Comparación con el criterio de T. Roger</h2>
+<p>T. Roger comentó que los preamplificadores GET son de carga: integran la corriente. Si el tiempo de colección de la carga en un pad es menor que el tiempo de pico (1 µs en S2384), tomar solo el máximo da la misma información que tener toda la distribución de electrones. Según él, eso se cumple hasta ángulos verticales de unos 60° o más. Esto <b>no contradice el modelo de este documento: es el mismo</b>.</p>
+<ul>
+<li><b>Cadena electrónica:</b> el preamplificador de carga integra la corriente y da un escalón de altura proporcional a Q. El shaper del AGET transforma ese escalón en un pulso con máximo a ~1 µs. h(t) = e<sup>−3x</sup>·sin x·x<sup>3</sup> (Giovinazzo et al. 2016) es la respuesta de la cadena completa a una carga instantánea. Si la carga llega repartida en Δt, la salida es la suma de pulsos desplazados, que es la convolución de la sección 5. Con Δt ≪ 1 µs, el máximo vale Q, que es el límite que describe Roger. Con Δt comparable a 1 µs, el máximo baja.</li>
+<li><b>Qué llega al análisis:</b> en ActRoot, <code>TPCDetector::ReadHits</code> (<code>ActTPCDetector.cxx:245-290</code>) lee de los datos reducidos solo <code>peakheight</code> y <code>peaktime</code> por hit (pad). La carga del vóxel es <code>peakheight</code> calibrada y z = <code>peaktime</code>/RebinZ. La simulación con getReadout hace lo mismo: amplitud máxima y tiempo del máximo.</li>
+<li><b>Cuantitativamente:</b> una revisión independiente, con un cálculo propio en numpy y no con la macro, da para un pad de 2 mm el tiempo de colección Δt = 2 mm·tan α / v<sub>d</sub> y el A/Q de la tabla siguiente. α es el ángulo de la traza respecto al plano de pads. "Lado" es una traza paralela al lado del pad y "diagonal" una en diagonal (2.83 mm).</li>
+</ul>
+<table>
+<tr><th>α</th><th>Δt lado (µs)</th><th>A/Q lado</th><th>Δt diagonal (µs)</th><th>A/Q diagonal</th><th>Longitud 3D de traza por pad (lado)</th></tr>
+<tr><td>0°</td><td>0</td><td>1.000</td><td>0</td><td>1.000</td><td>2.0 mm</td></tr>
+<tr><td>30°</td><td>0.13</td><td>0.997</td><td>0.18</td><td>0.994</td><td>2.3 mm</td></tr>
+<tr><td>45°</td><td>0.23</td><td>0.990</td><td>0.32</td><td>0.981</td><td>2.8 mm</td></tr>
+<tr><td>60°</td><td>0.39</td><td>0.971</td><td>0.55</td><td>0.944</td><td>4.0 mm</td></tr>
+<tr><td>70°</td><td>0.62</td><td>0.931</td><td>0.88</td><td>0.869</td><td>5.9 mm</td></tr>
+<tr><td>75°</td><td>0.84</td><td>0.878</td><td>1.19</td><td>0.781</td><td>7.7 mm</td></tr>
+<tr><td>80°</td><td>1.28</td><td>0.755</td><td>1.81</td><td>0.605</td><td>11.5 mm</td></tr>
+</table>
+<ul>
+<li><b>La afirmación de Roger es correcta a primer orden:</b> Δt &lt; 1 µs hasta α ≈ 77° (lado) o 71° (diagonal). A 60° el déficit no es exactamente cero: 3–6 %. Llega al 10 % hacia α ≈ 70–75°. Coincide con las Figs. 3 y 4 de este documento (A/Q = 0.96 a Δz = 4 mm y A/Q &gt; 0.98 para |u<sub>z</sub>| &lt; 0.6, es decir α &lt; 37°).</li>
+<li><b>La revisión del código no encontró errores:</b> los índices de la convolución, la normalización (un depósito puntual da A = Q salvo un ≤ 0.4 % de fase de muestreo), el truncado tras el primer lóbulo (&lt; 10<sup>−4</sup>) y la z del vóxel (sesgo ≤ 0.3 mm para Δz ≤ 6 mm). La difusión transversal ya alarga algo la colección en trazas inclinadas, porque mete en el pad electrones de tramos de la traza a otra z. El código lo incluye sin hacer nada especial, porque difunde en x,y y guarda la z original.</li>
+<li><b>Para tus puntos 2 y 3</b> (peor resolución y perfil de carga en trazas no paralelas): el "3D incorrecto" del GET explica poco, un 1–6 % de amplitud hasta 60°, casi constante a lo largo de una traza recta. Posibles causas más importantes, sin comprobar aquí:
+  <ul>
+  <li>la carga por pad crece con la longitud 3D de traza en el pad (∝ 1/cos α: ×2 a 60°);</li>
+  <li>por eso la saturación (3700) recorta antes el pico de Bragg en las trazas inclinadas;</li>
+  <li>el perfil se muestrea con un punto cada 2/cos α mm, lo que emborrona el pico de Bragg;</li>
+  <li>la dependencia de la carga recogida con la altura de la nube (probablemente lo que muestra el adjunto de Roger, que no se ha visto) deforma el perfil de una traza inclinada, porque cada tramo está a una z distinta. En una traza plana no pasa.</li>
+  </ul></li>
+</ul>
+<div class="warn"><b>Puntos que no se pueden comprobar desde la simulación</b> (dependen del convertidor que produce los datos reducidos, fuera de ActRoot):
+<ol>
+<li>Si <code>peakheight</code> es la muestra máxima (como aquí) o un ajuste del pulso. Un ajuste con la misma h(t) daría prácticamente lo mismo.</li>
+<li>Cómo se define el "1 µs" de peaking time del AGET: 0 → pico, como aquí, o 5–100 %. En el segundo caso el pico real estaría más tarde (~1.3 µs) y A/Q aún más cerca de 1, así que todo lo anterior sería una cota superior del efecto.</li>
+<li>El origen de z: en los datos z = <code>peaktime</code>, que incluye el retardo del shaper (~1 µs ≈ 8.9 mm). En la simulación ese retardo se resta. Conviene comprobar que los cortes en z de datos y simulación usan el mismo origen.</li>
+</ol></div>
+
+<h2>12. Supuestos y limitaciones</h2>
+<table>
+<tr><th>Supuesto</th><th>Valor</th><th>Origen / justificación</th><th>Impacto esperado</th></tr>
+<tr><td class="l">Forma de la respuesta</td><td>e<sup>−3x</sup> sin x x<sup>3</sup></td><td>Giovinazzo et al. 2016; tu <code>ChargeProfileUtils.h</code></td><td>Pequeño: A/Q ≈ 1 en L1</td></tr>
+<tr><td class="l">Tiempo de pico</td><td>1 µs</td><td>configuración GET del experimento (ChargeProfileUtils)</td><td>Un pico más corto haría A/Q aún más cercano a 1</td></tr>
+<tr><td class="l">Undershoot</td><td>truncado (un solo lóbulo)</td><td>simplificación</td><td>Despreciable para la amplitud</td></tr>
+<tr><td class="l">v<sub>d</sub>, bucket</td><td>8.876 mm/µs, 80 ns = 0.71 mm</td><td>ChargeProfileUtils; coherente con 2.84032 mm = 4 buckets</td><td>–</td></tr>
+<tr><td class="l">Fase de muestreo</td><td>no aleatorizada (depósito alineado con el bucket)</td><td>simplificación</td><td>Amplitud hasta ≈ 0.4 % baja en un depósito puntual</td></tr>
+<tr><td class="l">Difusión longitudinal</td><td>0 por defecto; variante <code>diffL</code>: σ<sub>L</sub> = σ<sub>T</sub> (sección 10)</td><td>tu modelo</td><td>Con σ<sub>L</sub> = σ<sub>T</sub> (0.06·√z), A/Q de una traza plana bajaría a 0.995 a z = 50 mm, 0.988 a 120 mm y 0.976 a 235 mm. Con σ<sub>T</sub><sup>2</sup> = 0.006·z bajaría a 0.961 a 235 mm. La respuesta tiene un FWHM de 9.6 mm. kCalib (z = 110 mm) absorbería la parte media del efecto; quedaría una dependencia con z de ±1–2 %. Para las trazas inclinadas el efecto es menor, porque se suma en cuadratura a la extensión geométrica.</td></tr>
+<tr><td class="l">Calibración</td><td>Bragg = 3000, ×1.20</td><td>perfiles de carga sec. 6; banda del PID</td><td>±3 % entre jobs; afecta al umbral 60 y a la saturación</td></tr>
+<tr><td class="l">Supresión de ceros</td><td>60</td><td>datos</td><td>Es lo que produce el efecto de 7a/7b</td></tr>
+<tr><td class="l">Saturación</td><td>3700</td><td>datos: mediana 3721</td><td>Solo cambia los pesos del ajuste en el pico de Bragg</td></tr>
+<tr><td class="l">Umbral del trigger</td><td>3·10<sup>4</sup> e×g ≈ 24 u.</td><td>tu ajuste a los datos (sin reajustar)</td><td>Parámetro efectivo (sección 8)</td></tr>
+<tr><td class="l">Ruido, ganancia por pad</td><td>no (salvo variante <code>noise</code>)</td><td>–</td><td>noise: ~0 / +0.6 %</td></tr>
+<tr><td class="l">Pads compartidos con haz o pesado</td><td>solo en las variantes de PID</td><td>–</td><td>Solo cambia el cluster visible del PID</td></tr>
+<tr><td class="l">Electrónica del trigger</td><td>multiplicidad = pads &gt; umbral, sin ventana temporal</td><td>tu modelo</td><td>Turn-on real 10–17 pads (sección 6c del informe principal)</td></tr>
+</table>
+
+<h2>13. Coste de CPU</h2>
+<p>Benchmark con la máquina libre, g0 con sección eficaz: 2·10<sup>4</sup> eventos tardan 30.0 s (baseline), 29.4 s (getTrigger), 29.0 s (getReadout) y 29.9 s (ambos); 10<sup>5</sup> eventos, 142.6 s frente a 138.5 s. No hay coste medible. La convolución solo se hace para los pads con carga de los eventos que llegan al trigger (unas decenas o centenares de pads de 100 muestras), mientras que el tiempo lo dominan la generación de electrones, la difusión y la Polya, que no cambian.</p>
+
+<h2>14. Cómo usarlo</h2>
+<ul>
+<li>Variantes en el argumento <code>variant</code> de <code>do_simuL1_variants</code>, separadas por comas: <code>"getTrigger"</code>, <code>"voxThr"</code>, <code>"getReadout"</code>, <code>"getTrigger,getReadout"</code>. Ejemplo: <code>root -l -b -q -x 'do_simuL1_variants.cxx+O("7Li","2H","1H","8Li",0,0,52.906,0.,false,"out.root","getTrigger,getReadout",2e6)'</code>.</li>
+<li>kCalib se calcula en cada job y se guarda en el fichero de salida (<code>TParameter kCalib</code>).</li>
+<li>Para llevarlo a la simulación de producción bastan cuatro piezas: <code>GETTable</code>/<code>GETPeak</code>, el mapa fino en <code>DivideSegmentInPortions</code>, <code>CalibrateGain</code> y <code>ReadoutLight</code>, más el cambio de una línea en el trigger.</li>
+<li>Difusión longitudinal y calibración con amplitud: añadir <code>diffL</code> y <code>calibAmp</code> a la lista de variantes, por ejemplo <code>"getTrigger,getReadout,diffL,calibAmp"</code>. La variable de entorno <code>CALIB_N</code> fija el número de trazas de calibración (200 por defecto; 3000 recomendado).</li>
+<li>Figuras de este documento: <code>root -l -b -q PlotGETImplementation.cxx+</code> y <code>PlotEventGET.cxx</code>.</li>
+</ul>
+
+<h2>15. Conclusión</h2>
+<ul>
+<li><b>getTrigger</b> es la descripción físicamente correcta del trigger, pero en L1 no cambia nada: A/Q &gt; 0.9 en todos los pads y los pads están lejos del umbral. Se puede adoptar sin reajustar los 3·10<sup>4</sup>.</li>
+<li><b>getReadout</b> (o su versión mínima voxThr) hace que el cluster simulado se parezca al de los datos. Da un sesgo pequeño pero sistemático: ε +0.5–1 % y E<sub>x</sub> +20 keV. Merece la pena adoptarlo si se busca una precisión del orden del 1 %, o al menos asignarlo como sistemática.</li>
+<li><b>Difusión longitudinal:</b> con GET, σ<sub>L</sub> = σ<sub>T</sub> no cambia ε (≤ 0.3 %, dentro del error) ni E<sub>x</sub> (≤ 1.5 keV), porque σ<sub>L</sub>/v<sub>d</sub> ≈ 0.1 µs ≪ 1 µs. En tu simulación original desplaza E<sub>x</sub> −4/−8/−5 keV (g0/v0/(d,d)), porque alarga el final de la traza en el cluster sin umbral.</li>
+<li><b>Validez del modelo:</b> es el mismo que describe T. Roger (preamplificador de carga más shaper; el máximo vale Q si la colección es más corta que el tiempo de pico). A/Q ≥ 0.97 hasta 60° y ≈ 0.9 a 70°. El "3D incorrecto" explica poco de la pérdida de resolución en trazas inclinadas.</li>
+<li>El umbral del trigger de 3·10<sup>4</sup> e×g (≈ 24 unidades) es un parámetro efectivo que compensa que las trazas simuladas son más estrechas. Si en el futuro se mejora la anchura de la traza (difusión), habrá que reajustarlo.</li>
+</ul>
+<h2 class="pb">Anexo A. PID L1: simulación frente a datos</h2>
+<p>PID (RawTL frente a Q<sub>tot</sub>) de la variante <code>pidRawTL2D</code>, con la calibración del protón para los dos canales, comparada con la PID L1 experimental. Los datos salen de <code>PostAnalysis/Outputs/tree_preprocess_F_7Li.root</code>, con GATCONF == 8 y cluster de la ligera, como en <code>Pipe1_PID.cxx</code>. Son 52 049 sucesos: 41 102 dentro del corte d y 4 670 dentro del corte p. Script: <code>plot_pid_L1.py</code>, texto en <code>Outputs/analysis/pid_L1_sim_vs_data.txt</code>.</p>
+<ul>
+<li><b>d:</b> (d,d) elástico, 2·10<sup>6</sup> sucesos.</li>
+<li><b>p:</b> (d,p) a los 7 estados simulados (0, 0.981, 2.255, 3.21, 5.4, 6.53 y 8.0 MeV). Cada suceso p experimental se asigna al estado más cercano en E<sub>x</sub> (422, 307, 490, 709, 1212, 712 y 818 sucesos), y cada nube simulada se pesa con ese número. Con solo 7 estados, la composición del continuo es aproximada.</li>
+<li><b>Muestreo:</b> las nubes simuladas se tratan como densidades de probabilidad y se muestrean tantos sucesos como en los datos: 41 102 d y 4 670 p.</li>
+</ul>
+<figure><img src="Outputs/analysis/pid_L1_sim_vs_data.png"><figcaption><b>Fig. A1.</b> Arriba: simulación (d,d) y (d,p) con toda la estadística, y PID L1 experimental. Abajo: simulación muestreada con el número de sucesos de los datos, los datos en la misma escala, y ⟨Q<sub>tot</sub>⟩ por bins de 10 pads de RawTL dentro de los cortes oficiales (rojo: d; naranja: p).</figcaption></figure>
+<table>
+<tr><th>RawTL (pads)</th><th>0–10</th><th>10–20</th><th>20–30</th><th>30–40</th><th>40–50</th><th>50–60</th><th>60–70</th><th>70–80</th></tr>
+<tr><td class="l">⟨Q<sub>tot</sub>⟩ sim/datos, d</td><td>1.03</td><td>1.00</td><td>0.99</td><td>0.99</td><td>0.99</td><td>0.99</td><td>1.00</td><td>–</td></tr>
+<tr><td class="l">⟨Q<sub>tot</sub>⟩ sim/datos, p</td><td>–</td><td>1.02</td><td>1.04</td><td>1.02</td><td>1.02</td><td>1.03</td><td>1.02</td><td>1.02</td></tr>
+</table>
+<ul>
+<li><b>Escala de carga:</b> la banda de deuterones se reproduce al 1 % en todo el rango. La de protones queda un 2 % por encima, también sin dependencia de RawTL. Con una sola calibración, que es la del protón, una diferencia d/p del 2–3 % es del orden de la incertidumbre del factor 1.20 y de las tablas SRIM.</li>
+<li><b>Fracción dentro de los cortes:</b> el 93.5 % de los d muestreados cae en el corte d y el 73 % de los p en el corte p. Casi todos los p que se pierden (724 de 1250) tienen RawTL &lt; 18 pads, donde el corte p empieza porque las bandas se solapan. 187 caen dentro del corte d. Esto es una propiedad de los cortes, no una discrepancia: los datos p ya están seleccionados con el corte.</li>
+<li><b>Lo que no está en la simulación:</b> la banda empinada de arriba a la izquierda (otras partículas o eventos con el haz), el fondo entre bandas y una cola de deuterones con RawTL &gt; 70. Parte de esto viene de la selección. La simulación aplica todos los cortes de aceptancia (rp.x, z, bordes) antes de la PID, y los datos de <code>Pipe1_PID</code> no.</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,10 @@
+
+Processing do_simuL1_variants.cxx+O("7Li","2H","1H","8Li",0,0,52.906,5.4,false,"Outputs/pid/dp_pidRawTL2D_Ex_5.4.root","pidRawTL2D",2e6)...
+[1m[36mVariant: pidRawTL2D  niter = 2000000[0m
+rp.x cut = 240 mm
+L1 pad multiplicity threshold: 10
+[1m[33mkCalib = 0.000786377 units / (e x gain); trigger threshold 30000 e  = 23.5913 units[0m
+[1m[35mRunning for Ex = 5.4 MeV[0m
+[1m[32m|5%||10%|||15%||||20%|||||25%||||||30%|||||||35%||||||||40%|||||||||45%||||||||||50%|||||||||||55%||||||||||||60%|||||||||||||65%||||||||||||||70%|||||||||||||||75%||||||||||||||||80%|||||||||||||||||85%||||||||||||||||||90%|||||||||||||||||||95%[0m
+Events rejected for invalid TL: 0
+Events rejected by z fiducial cut: 1021

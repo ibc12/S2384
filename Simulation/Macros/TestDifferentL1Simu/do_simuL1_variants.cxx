@@ -30,6 +30,10 @@
 //   diffT       (extra) transverse diffusion sigma^2 = 0.006 d (report Sec. 11.8) instead of 0.06 sqrt(d)
 //   rpx240      (extra) same rp.x cut (240 mm) for every state
 //   beamCharge  (extra) charge of the beam track (entrance -> vertex) included in the L1 pad multiplicity
+//   diffL       (extra) longitudinal diffusion sigma_L = sigma_T (it is 0 in do_simuL1.cxx); spreads the arrival
+//               time of the electrons, so it lowers the GET amplitude of the pads (getTrigger / getReadout)
+//   calibAmp    (extra) kCalib from the GET peak amplitude of the pads of the calibration track (as the gain
+//               alignment of the data) instead of the integrated pad charge
 // In the pid* variants the visible light cluster is built with the GET readout and "pad ownership": a pad
 // whose (beam + heavy) charge is larger than the light charge belongs to the beam/heavy cluster, as with the
 // one-voxel-per-pad readout of the data. Only the PID cut uses this cluster; TL, Ex and the other cuts are
@@ -97,7 +101,7 @@ struct SimOpts
 {
     bool portions {}, heavyE {}, beamEmean {}, phiFix {}, polyaSeed {}, getTrigger {}, voxThr {}, getReadout {},
         noise {}, rangeStrag {}, rpReco {}, thetaFit {}, pidRawTL1D {}, pidRawTL2D {}, pidTLvis {}, diffT {},
-        rpx240 {}, beamCharge {}, eps60 {};
+        rpx240 {}, beamCharge {}, eps60 {}, diffL {}, calibAmp {};
     bool Pid() const { return pidRawTL1D || pidRawTL2D || pidTLvis || eps60; }
     bool NeedFine() const { return getTrigger || getReadout || Pid(); }
     bool NeedBeamTrack() const { return beamCharge || Pid(); }
@@ -113,7 +117,8 @@ SimOpts ParseOpts(const std::string& variant)
         {"voxThr", &o.voxThr},         {"getReadout", &o.getReadout}, {"noise", &o.noise},
         {"rangeStrag", &o.rangeStrag}, {"rpReco", &o.rpReco},         {"thetaFit", &o.thetaFit},
         {"pidRawTL1D", &o.pidRawTL1D}, {"pidRawTL2D", &o.pidRawTL2D}, {"pidTLvis", &o.pidTLvis},
-        {"diffT", &o.diffT},           {"rpx240", &o.rpx240},         {"beamCharge", &o.beamCharge}, {"eps60", &o.eps60}};
+        {"diffT", &o.diffT},           {"rpx240", &o.rpx240},         {"beamCharge", &o.beamCharge}, {"eps60", &o.eps60},
+        {"diffL", &o.diffL},           {"calibAmp", &o.calibAmp}};
     std::stringstream ss(variant);
     std::string tok;
     while(std::getline(ss, tok, ','))
@@ -406,7 +411,7 @@ void DivideSegmentInPortions(double eLoss, int nPortions, const XYZPoint& center
 
     const double W = 36.4 * 0.95 + 34.3 * 0.05; // eV / electron in 95% D2 + 5% CF4
     const double diffT = gDiffT;                // mm / sqrt(mm)
-    const double diffL = 0;                     // mm / sqrt(mm) No diffusion in z direction
+    const double diffL = gOpts.diffL ? diffT : 0; // mm / sqrt(mm) [VAR diffL]; 0 in do_simuL1.cxx
 
     double h = center.Z();
     if(h <= 0)
@@ -803,8 +808,12 @@ std::vector<ActRoot::Voxel> ReadoutLight(const FineMap& fineLight,
 // ============================================================
 // Calibration of kCalib: parallel proton, R = 100 mm, z = 110 mm -> mean of the max pad charge = 3000
 // ============================================================
+// The calibration of the data (gain alignment) is ONE scale fixed with the Bragg peak of a proton, whatever the
+// reaction channel: the calibration track is always a proton (table "calibP"), also in (d,d) where "light" is 2H
 double CalibrateGain(ActPhysics::SRIM* srim, int n = 200)
 {
+    if(!srim->CheckKeyIsStored("calibP"))
+        srim->ReadTable("calibP", "../../../Calibrations/SRIM/1H_900mb_CF4_95-5.txt");
     bool oldPortions = gOpts.portions;
     gOpts.portions = true; // smooth deposition for the calibration
     double sumMax {};
@@ -815,10 +824,20 @@ double CalibrateGain(ActPhysics::SRIM* srim, int n = 200)
         double az = gRandom->Uniform(0, TMath::TwoPi());
         XYZVector dir {std::cos(az), std::sin(az), 0};
         XYZPoint rp {128 + gRandom->Uniform(0, 2), 128 + gRandom->Uniform(0, 2), 110};
-        DivideTrackInSegments(srim, 100, dir, rp, 2.0, 5, vm, dummy, tpc, "light");
+        FineMap fm;
+        DivideTrackInSegments(srim, 100, dir, rp, 2.0, 5, vm, dummy, tpc, "calibP", gOpts.calibAmp ? &fm : nullptr);
         std::map<std::pair<int, int>, double> pad;
-        for(auto& [k, v] : vm)
-            pad[{std::get<0>(k), std::get<1>(k)}] += v.GetCharge();
+        if(gOpts.calibAmp) // [VAR calibAmp]: GET peak amplitude of each pad
+        {
+            std::map<std::pair<int, int>, std::map<int, double>> series;
+            for(auto& [k, q] : fm)
+                series[{std::get<0>(k), std::get<1>(k)}][std::get<2>(k)] += q;
+            for(auto& [p, sr] : series)
+                pad[p] = GETPeak(sr).first;
+        }
+        else
+            for(auto& [k, v] : vm)
+                pad[{std::get<0>(k), std::get<1>(k)}] += v.GetCharge();
         double mx {};
         for(auto& [p, q] : pad)
             mx = std::max(mx, q);
@@ -866,7 +885,11 @@ void do_simuL1_variants(const std::string& beam, const std::string& target, cons
             throw std::runtime_error("Could not load beam emittance histogram for 7Li");
         h->SetDirectory(nullptr);
         const auto [rmin, rmax] = GetZRunRange(beam, "");
-        emittances.push_back({h, 1.0, nPadsThresholdDefault, GetZMargins(rmin, rmax)});
+        int nPadsThr = nPadsThresholdDefault; // env NPADS_THR overrides the L1 pad multiplicity (trigger turn-on study)
+        if(const char* e = std::getenv("NPADS_THR"))
+            nPadsThr = std::atoi(e);
+        std::cout << "L1 pad multiplicity threshold: " << nPadsThr << '\n';
+        emittances.push_back({h, 1.0, nPadsThr, GetZMargins(rmin, rmax)});
     }
 
     const double zMeanEntrance {110};
@@ -919,7 +942,10 @@ void do_simuL1_variants(const std::string& beam, const std::string& target, cons
     {
         auto seedState = gRandom->GetSeed();
         (void)seedState;
-        kCalib = CalibrateGain(srim) * kQScale;
+        int nCalib {200}; // env CALIB_N: more calibration tracks -> less run-to-run spread of kCalib (diffL study)
+        if(const char* e = std::getenv("CALIB_N"))
+            nCalib = std::atoi(e);
+        kCalib = CalibrateGain(srim, nCalib) * kQScale;
         std::cout << BOLDYELLOW << "kCalib = " << kCalib << " units / (e x gain); trigger threshold "
                   << thresholdPadCharge << " e  = " << thresholdPadCharge * kCalib << " units" << RESET << '\n';
     }

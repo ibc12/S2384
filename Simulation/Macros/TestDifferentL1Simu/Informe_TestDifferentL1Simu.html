@@ -45,7 +45,8 @@
   <li>corte 2D oficial: −3.4 % (g0) y −5.3 % (v0);</li>
   <li>cortes TL<sub>vis</sub> por |ε|: −3.2 % y −4.9 %.</li>
   </ul></li>
-<li>El corte rp.x &lt; 230 mm para g0 es correcto y se mantiene: emula que el clustering falla para los protones de g0, que van más inclinados, a rp.x altos (en los datos no hay g0 más allá). La prueba con 240 mm (+8.4 %) solo indica lo sensible que es la eficiencia a la posición de ese borde: ≈ 0.8 % por mm.</li>
+<li>El corte rp.x &lt; 230 mm para g0 se mantiene: emula el fallo del clustering para los protones más inclinados. El estudio por franjas de E<sub>x</sub> en los datos (Sec. 5) da un borde efectivo de <b>230 ± 3 mm para el g.s.</b> (240 mm queda excluido), compatible con 240 mm para 2.255–5.4 MeV, y un indicio de ≈ 237 mm para el 0.981. La eficiencia de g0 cambia ≈ 0.8 % por mm de corte.</li>
+<li>El corte |ε| &lt; 60° no cambia la eficiencia del g.s. (Sec. 6). La pérdida del corte PID 2D depende del ángulo (≈ 0 a 8°, ≈ −10 % a 15°).</li>
 <li>La resolución en E<sub>x</sub> sí cambia mucho:
   <ul>
   <li>straggling en alcance: g0 103 → 144 keV;</li>
@@ -132,13 +133,18 @@
 <p><b>Antes.</b> En <code>DivideSegmentInPortions</code> todas las porciones de carga de un paso se depositaban en el mismo punto. <b>Ahora</b> la porción i se coloca en centro + dir·((i+0.5)/n − 0.5)·paso, y la posición avanza paso a paso. <b>Efecto:</b> Δε nulo (−0.05 %, −0.16 %). El pico de g0 se desplaza −10 keV y σ no cambia. El efecto solo se ve en la forma fina del perfil de carga.</p></div>
 
 <div class="chg"><h3>2 · heavyE: pesado (8Li) depositado con su energía cinética</h3>
-<p><b>Antes</b> el pesado se depositaba con una energía que no era la de la cinemática. <b>Ahora</b> se usa <code>DepositTrackE</code> con T4Lab (longitud máxima 1000 mm). <b>Efecto:</b> +0.05 % (g0) y +0.65 % (v0, 2σ). El pesado solo contribuye al número de pads del trigger. Para los L1 casi siempre hay pads de sobra fuera de la zona de exclusión, así que el efecto es pequeño.</p></div>
+<p><b>Antes.</b> El pesado se seguía con un alcance fijo de 3000 mm, mayor que su alcance real, para asegurar que siempre sale de la cámara. Los puntos fuera de la cámara en z no se difunden. Esa idea es correcta. Lo único que cambia es la energía de partida: <code>EvalInverse(3000 mm)</code> da 70 MeV, mientras que la cinemática da T4 ≈ 50–51.5 MeV (alcance real ≈ 1.6–1.7 m, así que también sale siempre). Por eso el dE/dx dentro de la cámara era ≈ 0.0132 MeV/mm en vez de ≈ 0.0172 MeV/mm, unos <b>23 % menos de carga</b> por pad del pesado. <b>Ahora</b> se parte de T4Lab (<code>DepositTrackE</code>) y se sigue parando al salir. <b>Efecto:</b> +0.05 % (g0) y +0.65 % (v0, 2σ). El pesado va casi siempre dentro de la zona de exclusión y solo cuenta para los pads del trigger fuera de ella, así que el efecto es pequeño.</p></div>
 
 <div class="chg"><h3>3 · beamEmean: E<sub>x</sub> reconstruida con la energía media del haz</h3>
 <p><b>Antes</b> la cinemática inversa usaba la energía verdadera del haz en el vértice, con straggling. <b>Ahora</b> se reconstruye como en <code>Pipe2_Ex</code>: E<sub>haz</sub> = Slow(beam, E<sub>entrada,media</sub>, RP.x), sin straggling. <b>Efecto:</b> la eficiencia no cambia (+0.3 %, +0.2 %). <b>σ(E<sub>x</sub>) sube 103 → 123 keV (g0) y 168 → 183 keV (v0).</b> Es la contribución del straggling del haz, que en los datos existe y la simulación original no tenía en cuenta.</p></div>
 
 <div class="chg"><h3>4 · phiFix: corte en φ con la φ de los datos</h3>
-<p>Los datos definen φ = atan2(Y, Z) en el sistema del haz (<code>MergerData::fPhiLight</code>). En la rama con XS de la simulación se cortaba sobre phi3CM − π, es decir, desplazado 180°. <b>Ahora</b> se calcula atan2(dir.Y, dir.Z) igual que en los datos. <b>Efecto:</b> +0.04 % (g0) y +0.4 % (v0). El corte en φ es casi simétrico, por lo que el desplazamiento de 180° no tiene efecto. Aun así conviene corregirlo para que sea coherente.</p></div>
+<p>Los datos definen φ = atan2(Y, Z) en el sistema del haz, en (−180°, 180°] (<code>MergerData::fPhiLight</code>).</p>
+<ul>
+<li><b>Rama con XS.</b> Se genera φ<sub>CM</sub> uniforme en [0, 2π). <code>Kinematics</code> devuelve φ<sub>3Lab</sub> = φ<sub>CM</sub>, también con atan2(Y, Z) pero en [0, 2π), y la dirección se construye con esa φ. Para pasar al rango de los datos hay que restar 2π solo cuando φ &gt; π. Restar π a todos los valores, como hacía el código, deja el rango bien pero gira la dirección 180°: un protón hacia +Y (φ = 90°) se cortaba como si tuviera φ = −90°.</li>
+<li><b>Rama sin XS</b> (v0). Ya era correcta.</li>
+</ul>
+<p><b>Ahora</b> se calcula atan2(dir.Y, dir.Z) igual que en los datos. Equivale a <code>phi &gt; π ? phi − 2π : phi</code>. <b>Efecto:</b> +0.04 % (g0) y +0.4 % (v0). Con el giro de 180° solo se intercambian los huecos del corte: se rechazaba ±20° alrededor de 0° y ±16° alrededor de 180°, cuando debería ser al revés. El total rechazado es el mismo (72°), así que el efecto es casi nulo. Aun así conviene corregirlo para que sea coherente.</p></div>
 
 <div class="chg"><h3>5 · polyaSeed: semilla de la Polya</h3>
 <p>La ganancia de Polya ya no reutiliza un generador con semilla fija: usa <code>gRandom</code>. <b>Efecto:</b> +0.1 % y +0.65 %, compatible con cero. No hay sesgo apreciable.</p></div>
@@ -204,24 +210,172 @@
 <figure><img src="Outputs/analysis/residuals_g0.png"><figcaption><b>Fig. 8.</b> g0: residuo θ<sub>rec</sub> − θ<sub>verdadero</sub> (izquierda) y RP.x<sub>rec</sub> − RP.x<sub>verdadero</sub> (derecha).</figcaption></figure>
 <figure><img src="Outputs/analysis/npads_g0.png" style="max-width:49%"><img src="Outputs/analysis/npads_v0.png" style="max-width:49%"><figcaption><b>Fig. 9.</b> Pads encendidos fuera de la zona de exclusión antes del corte del trigger (≥ 10). Casi todos los eventos quedan muy por encima del umbral, y por eso los cambios en el trigger apenas afectan.</figcaption></figure>
 
-<h2>5. Supuestos y limitaciones</h2>
+<div class="pb"></div>
+<h2>5. Corte en rp.x por franjas de E<sub>x</sub> (datos)</h2>
+<p><b>Objetivo.</b> Estimar a partir de los datos dónde está el borde efectivo en rp.x para cada estado. En g0 el clustering falla a rp.x altos porque el protón va más inclinado, y para emularlo la simulación corta en 230 mm (240 mm en el resto).</p>
+<p><b>Datos.</b> <code>PostAnalysis/Outputs/tree_ex_F_7Li_d_p_filtered.root</code>, eventos L1 (sin silicios), rp.x = <code>MergerData.fRP.X()</code>, en franjas de 1 MeV de E<sub>x</sub> desde −0.5 MeV.</p>
+<p><b>Simulación.</b> Para cada franja se usan los estados simulados cuya E<sub>x</sub> cae dentro, con su E<sub>x</sub> reconstruida en la franja y todos con el mismo peso:</p>
+<ul>
+<li>producción L1 de <code>Simulation/Outputs/7Li</code>, con corte en 240 mm;</li>
+<li>para g0, la variante <code>rpx240</code>, que es la misma simulación pero con 240 mm.</li>
+</ul>
+<p>El corte se aplica al vértice verdadero y después se suaviza con σ = 1.5 mm, que es la resolución supuesta del RP de los datos. El script es <code>rpcut_study.py</code> y la salida <code>Outputs/analysis/rpcut_slices.csv/json</code>.</p>
+<p>Hay dos estimadores del corte efectivo rp.x<sub>c</sub>:</p>
+<ul>
+<li><b>Ajuste de forma.</b> Verosimilitud multinomial de los datos en rp.x ∈ [170, 250] mm (bins de 2.5 mm) frente a la plantilla simulada cortada en rp.x<sub>c</sub>, con un 2 % de fondo plano para que un solo evento en la cola no decida el resultado. rp.x<sub>c</sub> se barre de 210 a 245 mm en pasos de 0.5 mm, y el error de 1σ se toma de Δ(−2 ln L) = 1. Para la sistemática se repite con σ<sub>RP</sub> = 0.5, 1.5 y 3 mm y fondo de 0, 2 y 5 %; la banda clara de la Fig. 11 recoge esa variación.</li>
+<li><b>Conteo.</b> Se calcula la fracción de eventos con rp.x &gt; 215 mm dentro de la ventana y se busca el rp.x<sub>c</sub> con el que la simulación da la misma fracción (error binomial). Es más robusto frente a eventos sueltos en la cola, pero depende también de que la forma de la distribución entre 170 y 215 mm esté bien simulada.</li>
+</ul>
+<table>
+<tr><th>E<sub>x</sub> [MeV]</th><th>Estados sim.</th><th>N (L1)</th><th>N &gt; 220</th><th>N &gt; 230</th><th>máx. rp.x</th><th>Ajuste forma [mm]</th><th>Sist. (σ<sub>RP</sub>, fondo)</th><th>Conteo [mm]</th><th>Δ(−2lnL) en 230 / 240</th></tr>
+<tr class="hl"><td>[−0.5, 0.5)</td><td>0.000</td><td>420</td><td>38</td><td>9</td><td>237.3</td><td><b>232.0</b> <sub>−1.0</sub><sup>+1.5</sup></td><td>231.0–235.5</td><td>227.4 <sub>−1.9</sub><sup>+2.1</sup></td><td>4.3 / <b>33.5</b></td></tr>
+<tr><td>[0.5, 1.5)</td><td>0.981</td><td>303</td><td>33</td><td>12</td><td>237.2</td><td>237.0 <sub>−1.0</sub><sup>+0.5</sup></td><td>236.0–237.0</td><td>239.6 (≥ 235.5)</td><td>49.2 / 7.5</td></tr>
+<tr><td>[1.5, 2.5)</td><td>2.255</td><td>405</td><td>36</td><td>15</td><td>241.0</td><td>≥ 239.5</td><td>238.0–240.0</td><td>235.5 <sub>−3.3</sub><sup>+3.7</sup></td><td>51.1 / 0</td></tr>
+<tr><td>[2.5, 3.5)</td><td>2.700/3.210</td><td>433</td><td>40</td><td>26</td><td>242.0</td><td>≥ 239.5</td><td>239.0–240.0</td><td>239.2 (≥ 235.5)</td><td>98.6 / 0</td></tr>
+<tr><td>[3.5, 4.5)</td><td>4.100</td><td>451</td><td>47</td><td>23</td><td>241.9</td><td>≥ 240.0</td><td>240.0</td><td>≥ 237.4</td><td>111.9 / 0</td></tr>
+<tr><td>[4.5, 5.5)</td><td>4.600/5.400</td><td>537</td><td>43</td><td>18</td><td>241.8</td><td>≥ 239.5</td><td>239.0–240.0</td><td>238.0 (≥ 233.4)</td><td>62.2 / 0</td></tr>
+<tr><td>[5.5, 6.5)</td><td>6.100</td><td>963</td><td>30</td><td>8</td><td>236.8</td><td colspan="4">sin sensibilidad: la simulación apenas llega a 230 mm (percentil 99.5: 229 mm)</td></tr>
+<tr><td>≥ 6.5</td><td>6.53–10.0</td><td>1156</td><td>2</td><td>0</td><td>225.8</td><td colspan="4">sin sensibilidad: la cinemática no llega al corte (percentil 99.5 de la sim.: 221–107 mm)</td></tr>
+</table>
+<p style="font-size:8.6pt">Las simulaciones de E<sub>x</sub> &gt; 0 solo existen con el corte en 240 mm, así que por encima de 240 la verosimilitud es plana y solo se puede dar un límite inferior. Los datos llegan hasta 242 mm porque el RP reconstruido tiene resolución.</p>
+
+<figure><img src="Outputs/analysis/rpcut_slices.png"><figcaption><b>Fig. 10.</b> rp.x de los datos L1 por franja de E<sub>x</sub> (puntos) frente a la simulación cortada en 240 mm (naranja), en 230 mm (verde) y en el mejor valor del ajuste (azul), normalizadas a los datos en [170, 250] mm.</figcaption></figure>
+<figure><img src="Outputs/analysis/rpcut_scan.png"><figcaption><b>Fig. 11.</b> Izquierda: Δ(−2 ln L) frente al corte para las franjas con sensibilidad. Derecha: corte efectivo frente a E<sub>x</sub>. Azul: ajuste de forma (círculos vacíos = solo límite inferior; banda clara = sistemática). Rojo: conteo.</figcaption></figure>
+
+<h3>Conclusiones del corte rp.x</h3>
+<ul>
+<li><b>g.s.</b> El borde efectivo está claramente por debajo de 240 mm: Δ(−2 ln L) = 33.5 en 240 mm, unas 5.8σ.
+  <ul>
+  <li>Ajuste de forma: 232 mm (231–233.5 estadístico, 231–235.5 con la sistemática).</li>
+  <li>Conteo: 227.4 ± 2 mm.</li>
+  </ul>
+  Los dos estimadores rodean los 230 mm, así que <b>el corte de 230 mm es compatible con los datos</b>. Una estimación razonable es <b>230 ± 3 mm</b>.</li>
+<li><b>0.981 MeV.</b> Hay indicios de un borde algo más bajo que 240: 237 ± 1 mm, con 240 desfavorecido a ≈ 2.7σ (Δ = 7.5). El conteo es compatible con 240. Encaja con tu explicación: este estado también va bastante inclinado (θ<sub>lab</sub> mediana ≈ 135°, frente a 145° del g.s. y 120° del 2.255). Si quieres afinar, podrías probar 236–237 mm para el 0.981.</li>
+<li><b>2.255–5.4 MeV.</b> El ajuste de forma es compatible con 240 mm (≥ 239.5). En v0 el conteo da 235.5 ± 3.5 mm (1.3σ por debajo de 240), pero ese estimador depende de la forma de la distribución en 170–215 mm. No veo motivo claro para cambiar el corte de 240 en estos estados.</li>
+<li><b>E<sub>x</sub> ≥ 5.5 MeV.</b> La cinemática no deja que los protones lleguen al corte, así que el valor del corte no importa.</li>
+<li><b>Estadística.</b> Es la limitación principal: solo hay 9–26 eventos con rp.x &gt; 230 mm por franja. El error estadístico es de ±1–1.5 mm con el ajuste de forma y de ±2–4 mm con el conteo, y la dependencia con el método (σ<sub>RP</sub>, fondo, estimador) es de ±2–3 mm. Franjas más estrechas que 1 MeV no aportarían nada.</li>
+<li><b>Impacto en la eficiencia</b> (simulación, rango del ajuste L1):
+  <ul>
+  <li>g0: ε cambia un <b>0.77 % por mm</b> de corte (−7.7 % de 240 a 230).</li>
+  <li>v0: 0.54 % por mm.</li>
+  </ul>
+  ±3 mm en g0 equivalen a <b>±2.3 %</b> de sistemática en ε(g0). Para el 0.981, pasar de 240 a 237 mm bajaría ε en torno a un 2 %.</li>
+</ul>
+
+<h2>6. Eficiencia del g.s.: original, |ε| &lt; 60° y corte PID 2D</h2>
+<p>El pad se genera con <code>root -l PlotEffGS.cxx</code> y se guarda en <code>Outputs/analysis/eff_gs_orig_eps60_pid2D.png/.root</code> (canvas <code>cEffGS</code>). Las curvas son:</p>
+<ul>
+<li><b>Original:</b> <code>do_simuL1.cxx</code> sin cambios, 8·10<sup>6</sup> eventos.</li>
+<li><b>Original + |ε| &lt; 60°:</b> nueva variante <code>eps60</code>, 2·10<sup>6</sup> eventos. Mantiene el corte original en RawTL y añade el corte en ε, calculado con la recta ajustada al cluster visible igual que en los datos.</li>
+<li><b>Corte PID 2D oficial:</b> variante <code>pidRawTL2D</code>.</li>
+</ul>
+<table>
+<tr><th>g.s., θ<sub>CM</sub> 7–15.5°</th><th>ε</th><th>Δε relativo al original</th><th>ε total (0–180°)</th></tr>
+<tr><td class="l">Original</td><td>0.3557 ± 0.0003</td><td>–</td><td>0.1558</td></tr>
+<tr><td class="l">Original + |ε| &lt; 60°</td><td>0.3558 ± 0.0006</td><td>+0.02 % (nulo)</td><td>0.1557</td></tr>
+<tr><td class="l">Corte PID 2D (RawTL<sub>vis</sub>, Q<sub>tot</sub>)</td><td>0.3430 ± 0.0006</td><td class="neg"><b>−3.6 %</b></td><td>0.1510</td></tr>
+<tr><td class="l">(Cortes TL<sub>vis</sub> por |ε|, como referencia)</td><td>0.3439 ± 0.0006</td><td class="neg">−3.3 %</td><td>0.1581</td></tr>
+</table>
+<figure><img src="Outputs/analysis/eff_gs_orig_eps60_pid2D.png" style="max-width:80%"><figcaption><b>Fig. 12.</b> Eficiencia del g.s. frente a θ<sub>CM</sub>: original (negro), original + |ε| &lt; 60° (azul) y corte PID 2D oficial (rojo). Gris: rango del ajuste L1.</figcaption></figure>
+<ul>
+<li><b>|ε| &lt; 60° no cuesta nada en el g.s.</b> Los protones L1 del g.s. van hacia atrás (θ<sub>lab</sub> 130–180°) y todos tienen |ε| &lt; 45°. Por tanto, la pérdida de los cortes TL<sub>vis</sub> viene del corte en (TL<sub>vis</sub>, Q<sub>tot</sub>) y no del corte en ε.</li>
+<li><b>La pérdida del corte PID 2D depende del ángulo:</b> es ≈ 0 para θ<sub>CM</sub> &lt; 9° y llega a ≈ −10 % hacia 15–16°. Por eso no basta con un factor global: <b>cambia la forma de la distribución angular</b> dentro del rango del ajuste, y conviene aplicar la corrección bin a bin (usando directamente la eficiencia de <code>pidRawTL2D</code>) o asignar una sistemática que dependa del ángulo.</li>
+</ul>
+
+<h2>6b. Trigger GET: ¿se siguen reproduciendo los datos? Prueba con (d,d) y (d,p)</h2>
+<p>El umbral de 3·10<sup>4</sup> del trigger L1 (≥ 10 pads fuera de la zona de exclusión) se eligió para reproducir los datos, comparando el número de pads encendidos con θ<sub>lab</sub> y con TL (<code>Macros/Charge Threshold/PlotCorrelations_Simu_Exp_ChargeThreshold.cxx</code>). Con <b>getTrigger</b>, ese umbral se compara con la amplitud de pico GET y no con la carga integrada. Hay que comprobar que con el mismo umbral se siguen reproduciendo esas mismas observables, en especial para los deuterones, que tienen más dE/dx y son el canal con el que se ajustó el umbral.</p>
+<p>Se ha simulado (d,d) elástico L1 (E<sub>x</sub> = 0, con sección eficaz) con 2·10<sup>6</sup> eventos por variante: baseline, getTrigger, getReadout y getTrigger + getReadout (<code>runDD.sh</code> → <code>Outputs/dd/</code>). Las observables se calculan con <code>compare_npads.py</code> igual que en la macro del umbral: pads fuera de y 56–71, nPads entre 8 y 100, pol1 frente a θ<sub>lab</sub> (d: 76–84°, p: 135–170°) y pol2 frente a TL (10–120 mm). En (d,p), los datos se restringen al g.s. (−0.5 &lt; E<sub>x</sub> &lt; 0.5).</p>
+<table>
+<tr><th></th><th>(d,d) ⟨nPads⟩ θ</th><th>(d,d) pendiente θ</th><th>(d,d) ⟨nPads⟩ TL</th><th>(d,p) g.s. ⟨nPads⟩ θ</th><th>(d,p) g.s. ⟨nPads⟩ TL</th></tr>
+<tr><td class="l">Datos</td><td>44.10</td><td>−6.36</td><td>42.98</td><td>65.16</td><td>62.63</td></tr>
+<tr><td class="l">Original</td><td>39.87</td><td>−6.01</td><td>39.05</td><td>62.53</td><td>59.00</td></tr>
+<tr><td class="l">baseline</td><td>39.79</td><td>−6.03</td><td>38.96</td><td>62.54</td><td>59.06</td></tr>
+<tr><td class="l">getTrigger</td><td>39.79</td><td>−6.02</td><td>38.96</td><td>62.50</td><td>58.92</td></tr>
+<tr><td class="l">getReadout</td><td>39.79</td><td>−6.05</td><td>39.00</td><td>62.56</td><td>59.28</td></tr>
+<tr><td class="l">getTrigger + getReadout</td><td>39.79</td><td>−6.00</td><td>39.02</td><td>–</td><td>–</td></tr>
+</table>
+<figure><img src="Outputs/analysis/npads_data_vs_sim_GET.png"><figcaption><b>Fig. 13.</b> Número de pads fuera de la zona de exclusión frente a θ<sub>lab</sub> y frente a TL: datos L1 comparados con la simulación original y con las variantes GET, para (d,d) y para el g.s. de (d,p).</figcaption></figure>
+<table>
+<tr><th>(d,d) elástico</th><th>ε total</th><th>Δε relativo a baseline</th><th>Tras el trigger (de 2·10<sup>6</sup>)</th><th>⟨nPads⟩</th><th>⟨RawTL⟩ (mm)</th><th>⟨TL⟩ (mm)</th></tr>
+<tr><td class="l">Original</td><td>0.2642</td><td>−0.1 %</td><td>–</td><td>52.4</td><td>29.0</td><td>63.6</td></tr>
+<tr><td class="l">baseline</td><td>0.2644</td><td>–</td><td>1 210 421</td><td>52.2</td><td>28.9</td><td>63.4</td></tr>
+<tr><td class="l">getTrigger</td><td>0.2641</td><td>−0.1 %</td><td>1 209 659</td><td>52.3</td><td>29.0</td><td>63.4</td></tr>
+<tr><td class="l">getReadout</td><td>0.2658</td><td>+0.5 %</td><td>1 210 591</td><td>52.6</td><td>28.6</td><td>62.7</td></tr>
+<tr><td class="l">getTrigger + getReadout</td><td>0.2651</td><td>+0.3 %</td><td>1 210 774</td><td>52.6</td><td>28.6</td><td>62.7</td></tr>
+</table>
+<p>getReadout y getTrigger + getReadout recalculadas con kCalib fijado con un protón, como en los datos (antes, en (d,d), se calibraba con un deuterón, +5 %; ver el informe de GET, sección 10.3). Con la calibración antigua daban 0.2654 y 0.2657: el cambio está dentro del ruido entre ejecuciones (±0.3 %). Error estadístico de ε: ≈ ±0.12 % relativo. θ<sub>lab</sub> (79.9 ± 2.3°) y E<sub>x</sub> (0.15 ± 0.12 MeV) son iguales en todas las variantes.</p>
+<ul>
+<li><b>getTrigger con el umbral de 3·10<sup>4</sup> no cambia las observables del ajuste.</b> ⟨nPads⟩ cambia menos de 0.2 pads, las pendientes no cambian, y el número de eventos que pasan el trigger varía un −0.06 %, dentro del error estadístico. Esto se cumple para (d,d) y para (d,p). No hace falta volver a ajustar el umbral.</li>
+<li>La simulación queda ≈ 4 pads por debajo de los datos en (d,d) y ≈ 3 pads en (d,p). Esa diferencia ya existía en la simulación original, así que no la introduce el trigger GET.</li>
+<li><b>getReadout</b> sube la eficiencia de (d,d) un +0.3–0.5 % y acorta RawTL/TL ≈ 0.4–0.9 mm, porque el último vóxel visible cae antes. Es el mismo efecto que en (d,p) (+0.7 a +1.1 %, sección 2). Como aparece en los dos canales, en una normalización (d,d)/(d,p) se cancelaría en parte.</li>
+<li><b>Bordes en la comprobación de saturación:</b> en el cluster de la ligera casi no hay vóxeles en el borde del pad plane. Solo 15 están en x o y = 0/127 y 138 a ≤ 1 pad del borde, y ninguno satura. A ≤ 2 pads hay 809, con 1 solo saturado. Sin ellos, la mediana de saturación sigue en 3721 (16–84 %: 3677–3764), así que el valor de 3700 no depende de los bordes.</li>
+</ul>
+
+<h2>6c. Dependencia de los datos con el umbral de pads del trigger L1</h2>
+<p>El GET estaba configurado nominalmente para ≥ 8 pads, pero en los datos el número de eventos empieza a subir a partir de 10 pads fuera de la zona de exclusión, y por eso la simulación usa ≥ 10. Para comprobarlo se han simulado (d,d) elástico y el g.s. de (d,p) (baseline, 4×1.25·10<sup>5</sup> cada uno) <b>sin corte en pads</b>, usando la variable de entorno <code>NPADS_THR=0</code> que se ha añadido a <code>do_simuL1_variants.cxx</code> (<code>runTrig.sh</code> → <code>Outputs/trig/</code>). Se compara con la distribución de los datos L1 (pads = vóxeles de clúster con y fuera de 56–71 y umbral 60, igual que en la macro del umbral). La eficiencia de trigger efectiva es el cociente datos/simulación, calculado en franjas de θ<sub>lab</sub> para que no influya la diferencia de distribución angular. Cada franja se normaliza en n ≥ 14 (<code>trig_turnon.py</code>, <code>trig_data*.py</code>, <code>trig_scan.py</code>, <code>trig_dep.py</code>).</p>
+<figure><img src="Outputs/analysis/trigger_turnon.png"><figcaption><b>Fig. 14.</b> Izquierda: distribución de pads fuera de la zona de exclusión en los datos L1 (d,d) y en la simulación sin corte de pads. Derecha: datos/simulación por franja de θ<sub>lab</sub>, es decir, la eficiencia de trigger efectiva. Rojo: corte actual ≥ 10. Verde: ≥ 8 nominal del GET.</figcaption></figure>
+<table>
+<tr><th>n pads</th><th>&lt; 8</th><th>8–9</th><th>10</th><th>11</th><th>12–13</th><th>14–16</th><th>17–19</th><th>≥ 20</th></tr>
+<tr><td class="l">Datos (d,d) L1 (39 737 sucesos)</td><td>10</td><td>10</td><td>128</td><td>522</td><td>1172</td><td>1990</td><td>1937</td><td>–</td></tr>
+<tr><td class="l">Datos/sim (6 franjas θ<sub>lab</sub> 77–85°)</td><td>0.00</td><td>0.01</td><td>0.10–0.17</td><td>0.55–0.61</td><td>0.65–0.82</td><td>0.74–0.99</td><td>0.8–1.0</td><td>≈ 1</td></tr>
+</table>
+<ul>
+<li><b>El corte efectivo está en 10, no en 8.</b> Por debajo de 10 hay 20 sucesos de 39 737 (0.05 %), mientras que la simulación tiene ahí muchos sucesos de traza corta. Con un umbral ≥ 8 en la simulación, la eficiencia de (d,d) subiría ≈ +10 %, y los datos lo descartan. La elección de ≥ 10 está justificada.</li>
+<li><b>No es un corte de software.</b> Se han revisado el clustering (<code>Continuity MinPoints 15</code>: la ligera ya tiene ≈ 14 vóxeles dentro de la zona de exclusión, así que no limita), <code>CleanDeltas</code>, <code>ValidateL1</code> del merger y los Pipes de PostAnalysis. Ninguno corta en el número de pads fuera de la zona de exclusión. Las fases anteriores a Pipe0 no se han revisado porque están en <code>RootFiles</code>.</li>
+<li><b>Es estable:</b> el escalón está en 10 en todos los runs (67–82), en todas las franjas de inclinación en z (dispersión temporal de 0 a 25 bins), en los dos lados del haz, para cualquier rp.x y en todo θ<sub>lab</sub>. Lo único que varía es la ocupación del bin n = 10 (N<sub>10</sub>/N<sub>11</sub> ≈ 0.12–0.38). Un recuento hardware en una ventana temporal se movería con la inclinación en z, y eso no se observa.</li>
+<li><b>No es un escalón perfecto:</b> hay una subida que va de ≈ 0.13 en n = 10 a ≈ 0.6 en 11 y ≈ 0.85 en 14–16, hasta la meseta hacia 17–20.</li>
+<li><b>Una zona enmascarada distinta no lo explica.</b> Si se ensancha la zona una fila a cada lado (55–72), el escalón baja a 7–8 pero se vuelve mucho más difuso. El escalón más nítido aparece exactamente con 56–71, ≥ 10 y umbral 60. La interpretación más probable es que el discriminador del GET tenga un umbral algo mayor que el de análisis y no cuente los 1–2 pads de menor carga: el ≥ 8 del hardware equivale a ≈ 10–14 en las unidades del análisis.</li>
+<li><b>Límites:</b> la <code>nPads</code> de la simulación (carga integrada &gt; 3·10<sup>4</sup>) no es exactamente la variable de los datos, y los datos encienden un 5–15 % más de pads por mm de proyección (sección 6d). Los bins 10–13 son robustos: reescalar la simulación un 5–15 % los cambia muy poco. A partir de n ≈ 20 el cociente sigue variando ligeramente por diferencias de forma globales.</li>
+</ul>
+<table>
+<tr><th>Pérdida de eficiencia si se aplicara la curva medida en vez de ≥ 10</th><th>Δε</th></tr>
+<tr><td class="l">(d,d) total</td><td class="neg">−6.6 %</td></tr>
+<tr><td class="l">(d,d) θ<sub>lab</sub> 77–79° / 79–81° / 81–83° / 83–90°</td><td class="neg">−1.8 % / −5.2 % / −11.5 % / −20 %</td></tr>
+<tr><td class="l">(d,p) g0, θ<sub>CM</sub> 7–15.5°</td><td>−0.6 %</td></tr>
+<tr><td class="l">(d,p) v0, θ<sub>CM</sub> 16–22.5°</td><td>−0.5 %</td></tr>
+</table>
+<p>En (d,p) el efecto es pequeño porque los protones dejan trazas largas (el mínimo en el g.s. de los datos es de 12 pads). En (d,d) sí cambia la forma de la distribución angular a θ<sub>lab</sub> grande (trazas cortas). Esto importa si el elástico se usa para normalizar. <b>No se ha implementado en la simulación</b> (decisión del usuario); queda como sistemática a considerar.</p>
+
+<h2>6d. Por qué el número de pads no se reproduce a θ<sub>lab</sub> &lt; 76° ni a TL &gt; 120 mm ((d,d))</h2>
+<p>En la Fig. 13, fuera de los rangos del ajuste del umbral, los datos caen a ≈ 50–60 pads a θ<sub>lab</sub> &lt; 76° (en la simulación sigue subiendo hasta ≈ 75) y se quedan planos en ≈ 80 pads a TL &gt; 120 mm (en la simulación sigue subiendo hasta ≈ 95). Diagnóstico en <code>nPadsMismatch/</code> (<code>extract_data.py</code>, <code>diag_nPads.py</code>, <code>check_zdrift.py</code>; tablas en <code>diag_nPads_summary.txt</code>).</p>
+<ol>
+<li><b>El corte 8 ≤ nPads ≤ 100 del perfil exagera la discrepancia.</b> Fuera de los rangos de ajuste, muchos sucesos tienen más de 100 pads: el 44–48 % de los datos a θ 72–76° y el 60–76 % a TL 120–160 mm. Al quitarlos, la media del perfil solo refleja la cola baja. Sin el corte, a θ 74–76° los dos coinciden: 99.5 pads en los datos y 100.1 en la simulación.</li>
+<li><b>TL &gt; 120 mm: la ventana en z de la simulación es menor que la de los datos.</b> En la simulación, <code>TPCParameters("Actar")</code> tiene <code>fZ = 235</code> mm con el RP a 110 mm. En los datos, con <code>DriftFactor</code> 2.84 y el RP en 110 mm, el final de las trazas llega desde −10.6 hasta 256 mm (≈ 267 mm en total). Las trazas largas y muy inclinadas en z, que tienen poca proyección XY y por tanto pocos pads, solo caben en la ventana de los datos y aplanan la curva. Fuera de la ventana de la simulación queda el 7 % de los datos a TL 120–130, el 35 % a 140–150 y el 85 % a 160–170. Sin ellos, la meseta desaparece.</li>
+<li><b>θ<sub>lab</sub> &lt; 76°: sucesos mal reconstruidos o contaminación en los datos.</b> Hay 62 sucesos con θ &lt; 72° (la simulación espera ≈ 2). Tienen E<sub>x</sub> de +1 a +1.5 MeV y un TL demasiado corto para su ángulo (106 mm a 72–74°, frente a 124 mm en la simulación). Con |E<sub>x</sub>| &lt; 0.5 y la misma ventana en z, datos y simulación coinciden: 68.1 frente a 69.6 a 74–76°.</li>
+</ol>
+<figure><img src="nPadsMismatch/fig2_z_acceptance.png"><figcaption><b>Fig. 15.</b> z final de la traza para TL &gt; 120 mm (izquierda) y z frente a TL en datos y simulación. Las líneas rojas marcan la ventana de la simulación (fZ = 235 mm). Los datos se extienden ≈ 15 mm más allá por cada lado.</figcaption></figure>
+<figure><img src="nPadsMismatch/fig3_corrected_profiles.png"><figcaption><b>Fig. 16.</b> ⟨nPads⟩ frente a θ<sub>lab</sub> y frente a TL, sin el corte 8–100 (arriba) y con él (abajo). Se muestran los datos completos, los datos dentro de la ventana en z de la simulación y además con |E<sub>x</sub>| &lt; 0.5, junto con la simulación. Con las mismas condiciones, la forma coincide fuera de los rangos de ajuste.</figcaption></figure>
+<ul>
+<li><b>Descartado:</b> saturación (0.83 vóxeles saturados por suceso fuera de la zona de exclusión), roturas de clúster (siempre 3 clústeres; haz y otros aportan 0.01 pads), diferencias en la definición de nPads (1 vóxel por pad; el filtro quita ≈ 1.7 pads de ruido, uniforme en TL), aceptancia en los bordes en x/y.</li>
+<li><b>Diferencia de ≈ 4 pads dentro del rango del ajuste:</b> los datos encienden un 5–15 % más de pads por mm de proyección XY (por ejemplo, 45.3 frente a 40.4 a L<sub>xy</sub> 40–60 mm). Puede ser una traza algo más ancha o un umbral efectivo distinto. Afecta al nivel, no a la forma.</li>
+<li><b>Impacto en la eficiencia:</b> dentro de los rangos del ajuste es casi nulo, porque fuera de la ventana en z de la simulación está el 1.4 % de los datos en θ 76–84° y el 0.14 % en TL 10–120. En el borde de θ<sub>lab</sub> bajo (θ<sub>CM</sub> pequeño), en cambio, la simulación pierde trazas inclinadas que los datos aceptan: la eficiencia simulada se subestima ≈ 10 % a 74–76°, 7 % a 76–77°, 3.5 % a 77–78° y 1.5 % a 78–79°.</li>
+<li><b>Pendiente de decidir:</b> cuál es la deriva física de ACTAR. Si son 235 mm, el <code>DriftFactor</code> de los datos debería ser ≈ 2.50 en vez de 2.84. Hay un indicio en esa dirección: en los datos E<sub>x</sub> depende algo más de la inclinación de la traza que en la simulación. Si la geometría real es ≈ 267 mm, hay que cambiar <code>fZ</code> en la simulación.</li>
+</ul>
+
+<h2>7. Supuestos y limitaciones</h2>
 <ul>
 <li>El ruido (σ = 4 unidades) y la dispersión de ganancia (5 %) son supuestos, no medidos.</li>
 <li>El factor de carga 1.20 y las dispersiones de amplitud (12 % y 5 %) se han ajustado a la banda de PID. Equivalen a una calibración global de Q, no a un modelo microscópico.</li>
 <li>La fase del muestreo GET no se aleatoriza y la difusión longitudinal es cero.</li>
 <li>Highland está fuera de su rango de validez (fracciones de X<sub>0</sub> muy pequeñas).</li>
 <li>En las variantes de PID, el cluster visible solo se usa para el corte. TL, E<sub>x</sub> y el resto de cortes salen del cluster de la base.</li>
-<li>Se ha probado solo con el haz de 7Li. Estadística: g0 2·10<sup>6</sup> por variante (8·10<sup>6</sup> en el original) y v0 8·10<sup>6</sup>.</li>
+<li>Se ha probado solo con el haz de 7Li; el canal (d,d) solo se ha simulado para las variantes GET (sección 6b). Estadística: g0 2·10<sup>6</sup> por variante (8·10<sup>6</sup> en el original) y v0 8·10<sup>6</sup>.</li>
 <li>No se ha leído nada de <code>RootFiles</code>. Los parámetros de los datos se han sacado de los resultados ya existentes: el informe de perfiles de carga, los cortes y los histogramas de emitancia.</li>
 </ul>
 
-<h2>6. Recomendaciones</h2>
+<h2>8. Recomendaciones</h2>
 <ol>
 <li><b>Aplicar el corte de PID en la variable visible.</b> Es el único cambio con un efecto real en la eficiencia: −3 a −5 % y distinto para cada estado. Hay dos formas: incorporar el cluster visible (variante 11b u 11c) a la simulación de producción, o aplicar a la eficiencia una corrección por estado con su incertidumbre.</li>
 <li><b>Mantener rp.x &lt; 230 mm para g0</b>, que emula el fallo del clustering. Conviene estimar una incertidumbre sistemática a partir de la nitidez del borde en los datos: ±1 mm equivale a ≈ ±0.8 % en ε(g0).</li>
 <li>Para la resolución, adoptar <b>beamEmean</b> y <b>rangeStrag</b>, que son física real, y luego volver a ajustar la FWHM angular con los picos medidos. No sustituir el suavizado empírico por thetaFit sin añadir un término extra.</li>
-<li>Los cambios en el depósito de carga y el trigger (portions, heavyE, polyaSeed, getTrigger, noise, beamCharge) y el corte en φ no hacen falta para la eficiencia. Se pueden adoptar para que el código sea más correcto (sobre todo phiFix y heavyE), sin cambios en los resultados.</li>
-<li>voxThr/getReadout y diffT dan un sesgo de ≈ +1 % y desplazan el pico de E<sub>x</sub> ~20 keV. Merece la pena incluirlos si se busca precisión de ~1 %.</li>
+<li>Los cambios en el depósito de carga y el trigger (portions, heavyE, polyaSeed, getTrigger, noise, beamCharge) y el corte en φ no hacen falta para la eficiencia. Se pueden adoptar para que el código sea más correcto (sobre todo phiFix, y en heavyE basta con calcular el alcance a partir de T4Lab en vez de fijarlo en 3000 mm), sin cambios en los resultados.</li>
+<li>voxThr/getReadout y diffT dan un sesgo de ≈ +0.4 a +1.1 % en ε. voxThr/getReadout desplazan el pico de E<sub>x</sub> ≈ +20 keV y diffT ≈ −12 keV en g0. Merece la pena incluirlos si se busca precisión de ~1 %.</li>
+<li><b>rpReco</b> (RP reconstruido en lugar del vértice verdadero): no cambia ε (+0.1 %, +0.3 %) ni σ(E<sub>x</sub>). Con el cluster de la simulación el RP sale casi perfecto (σ<sub>68</sub> 0.1 mm; 1.2 mm con todo activado). No es necesario.</li>
+<li><b>pidRawTL1D</b> (solo el rango en X del corte, pero sobre RawTL visible): no cambia ε en el rango del ajuste. Si se mantiene un corte 1D, da igual medir RawTL desde el RP o desde el primer vóxel visible. El efecto real viene de la dimensión Q<sub>tot</sub> del corte 2D (punto 1).</li>
+<li><b>eps60</b> (|ε| &lt; 60°): no cambia la eficiencia del g.s. Si se usan los cortes TL<sub>vis</sub>, la pérdida viene del corte en (TL<sub>vis</sub>, Q<sub>tot</sub>) y no del corte en ε.</li>
+<li><b>getTrigger</b>: con el umbral de 3·10<sup>4</sup> se siguen reproduciendo las observables con las que se ajustó, tanto en (d,d) como en (d,p) (sección 6b). Se puede adoptar sin volver a ajustar el umbral.</li>
+<li><b>Umbral de pads del trigger (sección 6c):</b> mantener ≥ 10, que reproduce el corte efectivo de los datos (≥ 8 los contradice). La subida gradual entre 10 y ≈ 17 pads no está implementada: supone ≈ −0.5 % en g0/v0, despreciable, pero hasta −10/−20 % en (d,d) a θ<sub>lab</sub> &gt; 81°. Hay que tenerlo en cuenta como sistemática si se normaliza con el elástico.</li>
+<li><b>Ventana en z (sección 6d):</b> aclarar si la deriva es de 235 mm (y corregir el DriftFactor de los datos) o de ≈ 267 mm (y cambiar fZ en la simulación). Afecta a la eficiencia en el borde de θ<sub>lab</sub> bajo (hasta ≈ 10 %), no dentro de los rangos del ajuste.</li>
+<li><b>all</b> (todos los cambios físicos juntos, sin PID): Δε = +0.7 % (g0) y +0.6 % (v0). σ(E<sub>x</sub>) pasa a 133 keV en g0 y a 132 keV en v0: en g0 dominan rangeStrag y beamEmean, que la ensanchan, y en v0 domina thetaFit, que la estrecha. Como el efecto en ε es pequeño, lo importante de adoptarlos es la resolución (punto 3).</li>
 </ol>
 
 <h2>Anexo: ficheros y uso</h2>
@@ -236,6 +390,40 @@
 <li><code>runtest.sh</code> (una variante) y <code>runVariants.sh</code> (todas). Los logs están en <code>logs/</code> y <code>Outputs/variants/*.log</code>.</li>
 <li><code>analyze.py</code> → <code>Outputs/analysis/</code>. El flujo de cortes (<code>hFlow</code>) está en cada fichero de salida: generados, L1 geométrico, φ, pads, rp.x, bordes, z, TL y PID/aceptados.</li>
 </ul>
+
+<div class="pb"></div>
+<h2>Anexo B: un evento, carga integrada frente a lectura GET y cálculo de TL<sub>vis</sub></h2>
+<p>La macro es <code>PlotEventGET.cxx</code>:</p>
+<p><code>root -l 'PlotEventGET.cxx+(thetaCM, phiDeg, Ex, vertexX, seed, "variante")'</code></p>
+<ul>
+<li>Incluye <code>do_simuL1_variants.cxx</code>, de modo que el depósito, la respuesta GET, la lectura y la geometría son exactamente las funciones de la simulación.</li>
+<li>φ va en la convención de los datos, atan2(y, z) en (−180°, 180°].</li>
+<li>El haz va a lo largo de X, en y = 128 mm y z = 110 mm, con la energía media.</li>
+<li>Las figuras se guardan en <code>Outputs/analysis/event_*.png</code> y los valores se imprimen por pantalla.</li>
+</ul>
+<p>El ejemplo es un evento del g.s. con θ<sub>CM</sub> = 10°, φ = 60°, RP.x = 120 mm y semilla 7. Sus valores son:</p>
+<ul>
+<li>RawTL = 54.6 pads y TL = 110.6 mm, medidos desde el RP;</li>
+<li>RawTL<sub>vis</sub> = 50.3 pads y TL<sub>vis</sub> = 101.9 mm;</li>
+<li>s<sub>first</sub> = 8.7 mm;</li>
+<li>ε = 13.8° y Q<sub>tot</sub> = 7.1·10<sup>4</sup>;</li>
+<li>queda dentro del corte 2D y del corte TL<sub>vis</sub>.</li>
+</ul>
+<figure><img src="Outputs/analysis/event_charge_vs_GET.png"><figcaption><b>Fig. B1.</b> Arriba: carga como en <code>plotTPCevent</code>, integrada por vóxel (luz + pesado) y multiplicada por kCalib. Abajo: lectura tipo GET, un vóxel por pad con la amplitud de pico, umbral 60 y saturación 3700 (luz + pesado + haz).</figcaption></figure>
+<figure><img src="Outputs/analysis/event_TLvis.png"><figcaption><b>Fig. B2.</b> Cálculo de TL<sub>vis</sub>:
+<ul>
+<li><b>Arriba:</b> cluster visible de la luz en XY y XZ.
+  <ul>
+  <li>Banda naranja: ventana del haz de BreakChi2.</li>
+  <li>×: vóxeles quitados por esa ventana.</li>
+  <li>□: pads que se quedan el haz o el pesado, o que caen bajo el umbral.</li>
+  <li>★: RP.</li>
+  <li>Verde y rojo: primer y último vóxel visible.</li>
+  <li>Flechas: s<sub>first</sub> y TL<sub>vis</sub> sobre la recta ajustada.</li>
+  </ul></li>
+<li><b>Abajo a la izquierda:</b> perfil de carga a lo largo de la recta con s = 0 en el RP. Líneas verticales: inicio de TL<sub>vis</sub> (verde), fin de TL<sub>vis</sub> (rojo) y TL desde el RP (negro).</li>
+<li><b>Abajo a la derecha:</b> el evento en los planos de PID con el corte oficial y el corte TL<sub>vis</sub> de su clase de |ε|.</li>
+</ul></figcaption></figure>
 
 </body>
 </html>

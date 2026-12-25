@@ -1,0 +1,25 @@
+data L1 events: 52049; inside d cut: 41102; inside p cut: 4670
+(d,p) L1 data events with Ex: 4670; assigned to simulated states: {0.0: 422, 0.981: 307, 2.255: 490, 3.21: 709, 5.4: 1212, 6.53: 712, 8.0: 818}
+sampled sim: d 41102 events, 38423 inside the d cut (93.5 %); p 4670 events, 3420 inside the p cut (73.2 %)
+RawTL bin | <Qtot> d data | d sim | ratio || <Qtot> p data | p sim | ratio   (inside the official cuts)
+  0- 10 |     28583 ( 3316) |     29311 |  1.03 ||       nan (   0) |       nan |   nan
+ 10- 20 |     44191 (13523) |     44375 |  1.00 ||     39262 ( 261) |     40002 |  1.02
+ 20- 30 |     63396 ( 9976) |     62998 |  0.99 ||     48742 (1264) |     50586 |  1.04
+ 30- 40 |     79522 ( 6676) |     78664 |  0.99 ||     60623 (1104) |     61851 |  1.02
+ 40- 50 |     93456 ( 4416) |     92513 |  0.99 ||     70540 ( 919) |     71986 |  1.02
+ 50- 60 |    105610 ( 2585) |    104571 |  0.99 ||     79030 ( 689) |     81102 |  1.03
+ 60- 70 |    114592 (  610) |    114353 |  1.00 ||     86671 ( 300) |     88540 |  1.02
+ 70- 80 |       nan (    0) |       nan |   nan ||     93038 ( 133) |     95130 |  1.02
+ 80- 90 |       nan (    0) |       nan |   nan ||       nan (   0) |       nan |   nan
+ 90-100 |       nan (    0) |       nan |   nan ||       nan (   0) |       nan |   nan
+100-110 |       nan (    0) |       nan |   nan ||       nan (   0) |       nan |   nan
+110-120 |       nan (    0) |       nan |   nan ||       nan (   0) |       nan |   nan
+sim p outside the p cut: 1250; RawTL > 80: 36; inside the d cut: 187; RawTL < 18: 724
+  sim p Ex=0.0: fraction RawTL > 80 = 0.033
+  sim p Ex=0.981: fraction RawTL > 80 = 0.001
+  sim p Ex=2.255: fraction RawTL > 80 = 0.000
+  sim p Ex=3.21: fraction RawTL > 80 = 0.000
+  sim p Ex=5.4: fraction RawTL > 80 = 0.000
+  sim p Ex=6.53: fraction RawTL > 80 = 0.000
+  sim p Ex=8.0: fraction RawTL > 80 = 0.021
+data L1, RawTL > 80 and Qtot < 1.2e5 (p-like long tracks): 138
